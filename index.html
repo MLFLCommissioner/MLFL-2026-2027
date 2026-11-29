@@ -598,6 +598,32 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .card.game .rows.nores{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card.game .rows.nores .res{display:none}
 .pleg.void{opacity:.55}.pleg.void .llab b{text-decoration:line-through}
 .ptrack i.void{background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 4px,transparent 4px 8px);border-style:solid}
+.rg{margin:0 10px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.rg .injs{font-size:.8rem;font-weight:700;opacity:.85;text-align:right}
+.rgbody{padding:0 12px 10px;display:grid;gap:8px}
+.rggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.rgc{border-radius:9px;background:rgba(255,255,255,.05);padding:7px 9px;font-size:.82rem;border:1px solid transparent}
+.rgc b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgc span{opacity:.65;font-weight:700;font-size:.74rem;letter-spacing:.03em}
+.rgc.now{border-color:rgba(92,201,120,.55)}
+.rgc.now b:after{content:' · now';font-weight:700;font-size:.7rem;color:#7fdc97}
+.rgln{font-size:.8rem;opacity:.75;margin:0}
+.rgln.sw{opacity:1;background:rgba(63,193,204,.12);color:#9fe3e9;border-radius:9px;padding:6px 9px;font-weight:700}
+.rgtop{background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.14);margin:0 0 14px;overflow:hidden}
+.rgtop .injbar{padding:12px 14px}
+.rgtop .injl{font-size:.7rem}
+.rgtop .rgsub{font-size:1rem;font-weight:800;opacity:1;letter-spacing:0;text-transform:none;flex:1;text-align:right}
+.rgrows{display:flex;flex-direction:column;gap:6px;padding:0 12px 12px}
+.rgr{border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.05);border-left:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.rgr .t{font-weight:800;font-size:.88rem;min-width:0}
+.rgr .t small{font-weight:700;opacity:.6;font-size:.72rem;margin-left:4px}
+.rgr .st{font-weight:800;font-size:.8rem;white-space:nowrap;text-align:right}
+.rgr .why{grid-column:1 / -1;font-size:.76rem;opacity:.7}
+.rgr.good{background:rgba(92,201,120,.14)}.rgr.good .st{color:#7fdc97}
+.rgr.mid{background:rgba(242,201,76,.13)}.rgr.mid .st{color:#f2c94c}
+.rgr.bad{background:rgba(229,83,75,.14)}.rgr.bad .st{color:#ff8f84}
+.rgr.wait .st{opacity:.6}
+.rgr .pl{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:rgba(242,201,76,.2);color:#f2c94c;border-radius:5px;padding:1px 5px;margin-right:2px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -1574,6 +1600,7 @@ function viewPicks(){
   // A signed-in player sees everyone's locked picks for a game once their own picks for it are locked in (approved).
   const visible=g=>!!S.isOwner||!open||kicked(g)||pastDeadline(g)||allIn(n,g)||meLocked(n,g);
   if(!games.length)h+='<div class="note"><p>No games on the board yet.</p></div>';
+  h+=rgTop(n,sel,week,games,visible);
   h+='<div class="games">'+games.map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
   h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
   h+=weekTable(week,n);
@@ -1822,6 +1849,100 @@ async function recLoad(week){
   }));
   if(changed)requestRender();
 }
+// ---- Rooting guide ----------------------------------------------------------------------------
+// Each game in progress has four ways to end (either team covers × over or under; a total that's already over can't
+// go under). For each player we know what they'd score in each, so "swing" between two players is how far apart
+// those outcomes can push them. Parlays aren't counted in the swing; legs riding on a game are flagged instead.
+function rgOutcomes(g){
+  const L=g.live,t=L&&L.sa!=null?Number(L.sa)+Number(L.sh):null;
+  const ss=g.sp!=null?['away','home']:[null],oo=g.tot==null?[null]:(t!=null&&t>g.tot?['over']:['over','under']),out=[];
+  ss.forEach(a=>oo.forEach(b=>out.push([a,b])));return out;
+}
+function rgPts(p,o,mult){const sh=!!(p&&p.s&&p.s===o[0]),oh=!!(p&&p.o&&p.o===o[1]);return mult*(sh&&oh?3:(sh?1:0)+(oh?1:0));}
+// Swing = the most one of the two can gain on the other from this game.
+function rgSwing(g,pa,pb,mult){const d=rgOutcomes(g).map(o=>Math.abs(rgPts(pa,o,mult)-rgPts(pb,o,mult)));return Math.max(0,...d);}
+const rgLive=g=>kicked(g)&&!gscore(g,true)&&!g.nc&&!!(g.live&&g.live.state==='in'&&g.live.sa!=null);
+function rgPicks(n,gid){return players().map(p=>{const w=subWeek(p.key,n),pk=w&&w.p&&w.p[gid];return pk&&(pk.s||pk.o)?{p,pk}:null;}).filter(Boolean);}
+function rgLegs(week,n,key,gid){
+  const w=subWeek(key,n);if(!w||!hasParlay(week))return [];
+  const pj=projWeek(week,w,true);if(!pj||!pj.parlayAlive)return [];
+  return (w.parlay||[]).filter(l=>l.g===gid);
+}
+function rgFlip(g){
+  const L=g.live,a=Number(L.sa),h=Number(L.sh),out=[];
+  if(g.sp!=null){const m=h+g.sp-a,by=Math.abs(m),tm=m>0?g.home:g.away,ot=m>0?g.away:g.home;
+    out.push(m===0?'Spread is a push right now':tm+' covering by '+by+' · '+ot+' need '+(Number.isInteger(by)?by+1:Math.ceil(by))+' to flip it');}
+  if(g.tot!=null){const t=a+h;out.push(t>g.tot?'Over already hit ('+t+')':t===g.tot?'Total is even at '+t+' · any score sends it over':(Math.floor(g.tot-t)+1)+' more points sends it over');}
+  return out;
+}
+function rgCard(gid,g,n,sel,visible){
+  if(!rgLive(g)||!visible(g))return '';
+  const week=S.weeks[n],mult=weekMult(week),all=rgPicks(n,gid);if(all.length<2)return '';
+  let best=null;
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const sw=rgSwing(g,all[i].pk,all[j].pk,mult);
+    // Ties go to the pair that includes the player being viewed.
+    const pri=(all[i].p.key===sel||all[j].p.key===sel)?1:0;if(!best||sw>best.sw||(sw===best.sw&&pri>best.pri))best={sw,pri,a:all[i].p,b:all[j].p};}
+  const riders=all.map(x=>({x,legs:rgLegs(week,n,x.p.key,gid)})).filter(r=>r.legs.length);
+  const sum=best&&best.sw>0?esc(best.a.name)+' vs '+esc(best.b.name)+' · up to '+best.sw+' pt'+(best.sw===1?'':'s'):'Everyone needs the same result';
+  const open=S.rgOpen&&S.rgOpen[gid];
+  let body='';
+  if(open){
+    // Each player's points from this game if it ended right now, and what they could still get.
+    const LV=Object.assign({},g,{sa:g.live.sa,sh:g.live.sh}),now=[rgOutcomes(g).find(o=>(o[0]==null||evalSpread(LV,o[0])===true)&&(o[1]==null||evalOU(LV,o[1])===true))].filter(Boolean)[0];
+    const pairs=[];for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const sw=rgSwing(g,all[i].pk,all[j].pk,mult);if(sw>0)pairs.push({sw,a:all[i].p,b:all[j].p});}
+    pairs.sort((x,y)=>y.sw-x.sw);
+    const nowLine=now?'If it ended now: '+all.map(x=>({x,v:rgPts(x.pk,now,mult)})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).map(r=>esc(abbr(r.x.p))+' +'+r.v).join(' · '):'';
+    body='<div class="rgbody">'+
+      (best&&best.sw>0?'<p class="rgln sw">'+esc(best.a.name)+' and '+esc(best.b.name)+' are on opposite sides: either can gain up to '+best.sw+' pt'+(best.sw===1?'':'s')+' on the other here</p>':'')+
+      (nowLine&&nowLine!=='If it ended now: '?'<p class="rgln">'+nowLine+'</p>':'')+
+      (riders.length?'<p class="rgln">Parlay leg'+(riders.length>1?'s':'')+' on this game: '+riders.map(r=>esc(r.x.p.name)+' ('+r.legs.map(l=>esc(legLabel(week,l.g+'|'+l.m+'|'+l.v,l.l).replace(g.away+' vs '+g.home+' ',''))).join(', ')+')').join(' · ')+'</p>':'')+
+      rgFlip(g).map(t=>'<p class="rgln">'+esc(t)+'</p>').join('')+'</div>';
+  }
+  return '<div class="rg inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="'+esc(gid)+'" aria-expanded="'+!!open+'"><span class="injl">Rooting</span><span class="injs">'+sum+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+body+'</div>';
+}
+// The panel above the games: the selected player's picks in games not yet final, best news first.
+function rgTop(n,sel,week,games,visible){
+  if(S.season!=='cur'||weekComplete(week)||!games.some(([,g])=>kicked(g)))return '';
+  const sub=subWeek(sel,n);if(!sub||!countPicks(sub))return '';
+  const me=sel===S.me,mult=weekMult(week),rows=[];
+  games.forEach(([gid,g])=>{
+    if(g.nc||gscore(g,true))return;
+    const pk=sub.p&&sub.p[gid];if(!pk||!(pk.s||pk.o))return;
+    if(!me&&!visible(g))return;
+    const legs=rgLegs(week,n,sel,gid),live=rgLive(g);
+    const parts=[];if(pk.s&&g.sp!=null)parts.push(spreadLabel(g,pk.s));if(pk.o&&g.tot!=null)parts.push(ouLabel(g,pk.o));
+    const stake=pk.s&&pk.o?'+'+3*mult+' if both':'+'+mult;
+    let cls='wait',st='',why='';
+    if(live){
+      const cs=[pk.s?pickChance(g,'s',pk.s,null,true):null,pk.o?pickChance(g,'o',pk.o,null,true):null].filter(x=>x!=null);
+      const lo=Math.min(...cs),hi=Math.max(...cs);
+      cls=lo>=0.6?'good':hi<=0.4?'bad':'mid';
+      st=cls==='good'?'Going your way':cls==='bad'?'Slipping':'Toss-up';
+      if(cs.length===2&&cls==='mid'&&hi>=0.6)st='One of two';
+    }else st=g.kick?chi(g.kick,{weekday:'short',hour:'numeric',minute:'2-digit'}):'Later';
+    if(visible(g)){
+      let top=null;
+      players().forEach(p=>{if(p.key===sel)return;const w=subWeek(p.key,n),o=w&&w.p&&w.p[gid];if(!o||!(o.s||o.o))return;
+        const sw=rgSwing(g,pk,o,mult);if(!top||sw>top.sw)top={sw,p};});
+      why=top?(top.sw>0?'vs '+top.p.name+' ±'+top.sw:'everyone picked the same'):'';
+    }
+    rows.push({live,cls,k:g.kick||'',h:'<div class="rgr '+cls+'"><span class="t">'+esc(parts.join(' · '))+'</span><span class="st">'+esc(st)+'</span><span class="why">'+(legs.length?'<span class="pl">Parlay</span> ':'')+esc(stake)+(why?' · '+esc(why):'')+'</span></div>'});
+  });
+  if(!rows.length)return '';
+  const rank={good:0,mid:1,bad:2,wait:3};
+  rows.sort((a,b)=>(b.live-a.live)||(rank[a.cls]-rank[b.cls])||(a.k<b.k?-1:a.k>b.k?1:0));
+  // Games in progress, then the next few to kick off; the rest are summed up in one line.
+  const nLive=rows.filter(r=>r.live).length,keep=nLive+Math.max(0,(nLive?2:3)),more=rows.length-keep;
+  if(more>0){rows.splice(keep);rows.push({h:'<p class="rgln" style="padding:2px 4px 0">+ '+more+' more game'+(more===1?'':'s')+' later this week</p>'});}
+  // Where the player stands this week right now, against the others who've picked.
+  const tots=players().map(p=>{const w=subWeek(p.key,n);return w&&w.at?{p,t:scoreWeek(week,w,false).total}:null;}).filter(Boolean).sort((a,b)=>b.t-a.t);
+  const mine=tots.find(x=>x.p.key===sel);let line='';
+  if(mine&&tots.length>1){const pos=tots.filter(x=>x.t>mine.t).length+1,lead=tots.find(x=>x.p.key!==sel);
+    line=pos===1?(tots[1].t===mine.t?'Tied for 1st':'1st · up '+(mine.t-tots.find(x=>x.p.key!==sel).t)):ordinal(pos)+' · '+(tots[0].t-mine.t)+' behind '+tots[0].p.name;}
+  const open=!(S.rgOpen&&S.rgOpen.top===false);
+  return '<section class="rgtop inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="top" aria-expanded="'+open+'"><span class="injl">'+(me?'Your rooting guide':'Rooting guide · '+esc(pname(sel)))+'</span><span class="injl rgsub">'+esc(line)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    (open?'<div class="rgrows">'+rows.map(r=>r.h).join('')+'</div>':'')+'</section>';
+}
 function injBlock(gid,g){
   const r=S.inj&&S.inj[wxKey(g)];if(!r||kicked(g))return '';
   const all=r.away.concat(r.home);if(!all.length)return '';
@@ -2026,7 +2147,7 @@ function gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible){
   const hidden=hiddenLock?'<div class="opt masked" style="grid-column:1 / span 3">'+nl+' pick'+(nl===1?'':'s')+' locked in. '+(S.me&&S.me!==sel?'Lock in your own picks for this game to see '+(nl===1?'it':'them')+'.':'Hidden until picks lock.')+'</div>':'';
   const wx=wxTag(g);
   return '<article class="card game"><header'+(wx?' class="has-wx"':'')+'>'+wx+'<h3 class="matchup">'+teamTag(g.away)+'<span class="vs">vs</span>'+teamTag(g.home)+'</h3>'+whenLine(g)+'</header>'+scoreLine+fieldBar(g,L)+'<div class="rows'+(gscore(g,true)?'':' nores')+'">'+
-    cells[0]+cells[1]+(r.combo?'<div class="res combo">+'+3*sc.mult+'</div>':cell(r.sw))+cells[2]+cells[3]+(r.combo?'':cell(r.ow))+hidden+'</div>'+injBlock(gid,g)+'</article>';
+    cells[0]+cells[1]+(r.combo?'<div class="res combo">+'+3*sc.mult+'</div>':cell(r.sw))+cells[2]+cells[3]+(r.combo?'':cell(r.ow))+hidden+'</div>'+rgCard(gid,g,n,sel,visible)+injBlock(gid,g)+'</article>';
 }
 function legLabel(week,code,own){
   const [gid,m,v]=String(code).split('|'),g=legGame(week.games[gid],{m,v,l:own});if(!g)return '';
@@ -2912,6 +3033,7 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
+  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=k==='top'?S.rgOpen.top===false:!S.rgOpen[k];requestRender(true);},
   injtog(el){S.injOpen=S.injOpen||{};S.injOpen[el.dataset.g]=!S.injOpen[el.dataset.g];requestRender(true);},
   pkhide(el){if(S.pkShow)delete S.pkShow[el.dataset.k];requestRender(true);},
   async pkcopy(el){const pw=pkLocal(players().find(x=>x.key===el.dataset.k));try{await navigator.clipboard.writeText(pw);toast('Copied.');}catch(e){toast('Press and hold the passkey to copy it.');}},

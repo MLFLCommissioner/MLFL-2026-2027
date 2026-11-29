@@ -698,6 +698,22 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .lvtog .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
 .lvtog.on .sw{background:#e5534b}.lvtog.on .sw i{transform:translateX(14px)}
 .lvhid{font-size:.8rem;opacity:.65;font-weight:700}
+#tdalert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:69;width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.tda{pointer-events:auto;display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid rgba(242,201,76,.55);border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1d1a0c,#0c1416);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tdin .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes tdin{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+.tdl{flex:none;width:46px;height:46px;display:grid;place-items:center}.tdl .logo{width:44px;height:44px}
+.tdt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tde{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#f2c94c}
+.tdw{font-weight:800;font-size:.98rem;line-height:1.3;white-space:nowrap;overflow:hidden;position:relative}
+.tdw>span{display:inline-block;will-change:transform}
+.tdw.mq{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tdw.mq>span{animation:tdmq var(--dur,6s) ease-in-out 1.2s infinite alternate}
+.tdw.mq.end{-webkit-mask-image:none;mask-image:none}
+@keyframes tdmq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--shift,0))}}
+@media (prefers-reduced-motion:reduce){.tdw{white-space:normal}.tdw.mq>span{animation:none}}
+.tas{display:flex;gap:10px;align-items:baseline;font-size:.84rem;opacity:.85;font-variant-numeric:tabular-nums}.tas b{font-weight:700;opacity:.7}.tas b.hl{opacity:1;color:#f2c94c;font-weight:900}.tas small{opacity:.6;font-weight:700;margin-left:auto}
+.tdi{font-size:.76rem;opacity:.7;font-weight:700}
+.tdx{flex:none;align-self:flex-start;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;line-height:1;opacity:.6;background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -1152,6 +1168,8 @@ function tdTrack(g,m){
   let real=prev.real||'';
   // Timeouts and the end of a quarter aren't really plays: show the play before them, with a small tag.
   if(m.lp){if(m.lp.kind==='hold'||/end (of )?(quarter|period)|end quarter/i.test(m.lp.tt+' '+m.lp.play)){m.lp.endq=true;m.lp.prevPlay=real;m.lp.tag=/end (of )?(quarter|period)|end quarter/i.test(m.lp.tt+' '+m.lp.play)?'End of quarter':(m.lp.play||'Timeout');}else if(m.lp.play)real=m.lp.play;}
+  // A new touchdown in a game we were already following (not one that happened before the page opened): pop an alert.
+  if(td&&td.kind==='td'&&prev.sa!=null&&(!prev.td||prev.td.kind!=='td'||prev.td.side!==td.side||prev.td.pre!==td.pre))tdAlert(g,key);
   S.tdm.set(key,{td,sa:m.sa,sh:m.sh,lpId:m.lp&&m.lp.id,real});
   if(td)m.td=td;
 }
@@ -2139,6 +2157,33 @@ function todTrack(g,m){
   // Remember the down and possession that go with the newest play (ESPN can fill them in a poll or two later).
   if(lp&&!lp.endq&&id){if(!c||c.id!==id)S.todC[key]={hit:c&&c.hit,id,dd:m.dd,poss:m.poss};else if(m.dd&&m.poss){c.dd=m.dd;c.poss=m.poss;}}
 }
+// ---- Touchdown alerts: a banner at the top for each new touchdown in any game being followed. ----
+// Who scored and the extra point fill in as ESPN posts them; tap to jump to the game, or it goes away after 10s.
+function tdAlert(g,key){
+  if(ls.get('mlfl.tdalerts')==='0')return;
+  S.tdQ=(S.tdQ||[]).filter(a=>a.key!==key);S.tdQ.push({key,g,t:Date.now()});
+  setTimeout(tdDraw,0);
+}
+function tdDraw(){
+  let box=$('#tdalert');if(!box){box=document.createElement('div');box.id='tdalert';document.body.appendChild(box);}
+  const now=Date.now();S.tdQ=(S.tdQ||[]).filter(a=>now-a.t<10000&&!a.gone).slice(-2);
+  const html=S.tdQ.slice().reverse().map(a=>{
+    const g=a.g,c=S.tdm&&S.tdm.get(a.key),td=c&&c.td,L=g.live;if(!td||td.kind!=='td')return '';
+    const tm=td.side==='away'?g.away:g.home,p=td.pat;
+    const who=[td.who||'',p?(p.two?'2-pt '+(p.ok?'good':'failed'):'Extra point '+(p.ok?'good':'no good')):''].filter(Boolean).join(' · ');
+    const sc=L&&L.sa!=null?'<span class="tas"><b class="'+(td.side==='away'?'hl':'')+'">'+esc(L.aab||g.away)+' '+L.sa+'</b><b class="'+(td.side==='home'?'hl':'')+'">'+esc(L.hab||g.home)+' '+L.sh+'</b><small>'+esc(L.period?'Q'+L.period+(L.clock?' · '+L.clock:''):'')+'</small></span>':'';
+    let impact='';try{if(L&&L.sa!=null){const f=rgFlip(g);if(f[0])impact=f[0].replace(/ · .*/,'');}}catch(e){}
+    return '<button class="tda" data-act="tdgo" data-k="'+esc(a.key)+'"><span class="tdl">'+logo(tm)+'</span><span class="tdt"><span class="tde">Touchdown · '+esc(tm)+'</span>'+
+      '<span class="tdw"><span>'+(who?esc(who):'Finding out who scored…')+'</span></span>'+sc+(impact?'<span class="tdi">'+esc(impact)+'</span>':'')+'</span><span class="tdx" data-act="tdx" data-k="'+esc(a.key)+'" aria-label="Dismiss">×</span></button>';
+  }).join('');
+  if(S.tdHtml!==html){
+    S.tdHtml=html;box.innerHTML=html;
+    // Too long for one line: glide it across slowly (about 30px a second), pause, and glide back.
+    box.querySelectorAll('.tdw').forEach(w=>{const t=w.firstChild,over=t.scrollWidth-w.clientWidth;
+      if(over>2){w.classList.add('mq');w.style.setProperty('--shift',-(over+6)+'px');w.style.setProperty('--dur',Math.min(6.5,Math.max(3,(over+6)/30+1.5)).toFixed(1)+'s');}});
+  }
+  clearTimeout(S.tdT);if(S.tdQ.length)S.tdT=setTimeout(tdDraw,1000);
+}
 function lastPlayRow(L){
   const lp=L&&L.lp;if(!lp)return '';
   const tod=lp.tod?'<span class="qtag tod">Turnover on downs</span>':'';
@@ -2247,7 +2292,7 @@ function gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible){
   const nl=(lock.s?1:0)+(lock.o?1:0);
   const hidden=hiddenLock?'<div class="opt masked" style="grid-column:1 / span 3">'+nl+' pick'+(nl===1?'':'s')+' locked in. '+(S.me&&S.me!==sel?'Lock in your own picks for this game to see '+(nl===1?'it':'them')+'.':'Hidden until picks lock.')+'</div>':'';
   const wx=wxTag(g);
-  return '<article class="card game"><header'+(wx?' class="has-wx"':'')+'>'+wx+'<h3 class="matchup">'+teamTag(g.away)+'<span class="vs">vs</span>'+teamTag(g.home)+'</h3>'+whenLine(g)+'</header>'+scoreLine+fieldBar(g,L)+'<div class="rows'+(gscore(g,true)?'':' nores')+'">'+
+  return '<article class="card game" data-key="'+esc(g.away+'|'+g.home+'|'+g.kick)+'"><header'+(wx?' class="has-wx"':'')+'>'+wx+'<h3 class="matchup">'+teamTag(g.away)+'<span class="vs">vs</span>'+teamTag(g.home)+'</h3>'+whenLine(g)+'</header>'+scoreLine+fieldBar(g,L)+'<div class="rows'+(gscore(g,true)?'':' nores')+'">'+
     cells[0]+cells[1]+(r.combo?'<div class="res combo">+'+3*sc.mult+'</div>':cell(r.sw))+cells[2]+cells[3]+(r.combo?'':cell(r.ow))+hidden+'</div>'+rgCard(gid,g,n,sel,visible)+injBlock(gid,g)+'</article>';
 }
 function legLabel(week,code,own){
@@ -3455,6 +3500,10 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
+  tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},
+  tdgo(el){const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(!a)return;a.gone=true;tdDraw();
+    const card=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);
+    if(card)card.scrollIntoView({behavior:'smooth',block:'center'});else{S.view='picks';if(location.hash!=='#picks')history.pushState(null,'','#picks');requestRender(true);setTimeout(()=>{const c=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},300);}},
   liveonly(){ls.set('mlfl.liveonly',ls.get('mlfl.liveonly')==='1'?'0':'1');requestRender(true);},
   rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=!S.rgOpen[k];requestRender(true);},
   injtog(el){S.injOpen=S.injOpen||{};S.injOpen[el.dataset.g]=!S.injOpen[el.dataset.g];requestRender(true);},

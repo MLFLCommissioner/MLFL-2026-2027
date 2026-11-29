@@ -690,6 +690,14 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .hpv{margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .htab{width:100%;border-collapse:collapse;font-size:.85rem}.htab th,.htab td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}.htab .l{text-align:left}
 .htab td.up{color:#2f9e5b}.htab td.dn{color:#d0463d}
+.qtag.tod{background:rgba(229,83,75,.2);color:#ff9d93;margin-right:6px}
+.livebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.lvtog{display:inline-flex;align-items:center;gap:10px;background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 14px 8px 8px;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer}
+.lvtog small{font-weight:700;opacity:.55;font-size:.75rem}
+.lvtog .sw{width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;transition:background .2s}
+.lvtog .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.lvtog.on .sw{background:#e5534b}.lvtog.on .sw i{transform:translateX(14px)}
+.lvhid{font-size:.8rem;opacity:.65;font-weight:700}
 </style>
 </head>
 <body>
@@ -1183,7 +1191,7 @@ async function prevBackfill(g,m){
 async function ddFix(g,m){
   const lp=m.lp;if(m.state!=='in'||!lp||!lp.endq||!m.eid||!m.clock||!m.period)return;
   S.ddC=S.ddC||{};const key=g.away+'|'+g.home+'|'+g.kick,base=m.period+'|'+m.clock,now=Date.now(),c=S.ddC[key];
-  const apply=(L,c)=>{let ch=false;if(c.dd&&L.dd!==c.dd){L.dd=c.dd;ch=true;}if(c.poss&&(L.poss!==c.poss||L.spot!==c.spot)){L.poss=c.poss;L.spot=c.spot;ch=true;}if(c.prev&&L.lp&&L.lp.prevPlay!==c.prev){L.lp.prevPlay=c.prev;ch=true;}return ch;};
+  const apply=(L,c)=>{let ch=false;if(c.dd&&L.dd!==c.dd){L.dd=c.dd;ch=true;}if(c.poss&&(L.poss!==c.poss||L.spot!==c.spot)){L.poss=c.poss;L.spot=c.spot;ch=true;}if(c.prev&&L.lp&&L.lp.prevPlay!==c.prev){L.lp.prevPlay=c.prev;ch=true;}if(c.tod&&L.lp&&!L.lp.tod){L.lp.tod=true;ch=true;}return ch;};
   // Keep the last answer on screen, but look again every 20s while the stoppage lasts:
   // ESPN often logs the last play (or a replay reversal) a bit after the timeout starts.
   if(c&&c.base===base){if(g.live===m)apply(m,c);if(c.busy||now-c.t<20000)return;}
@@ -1219,6 +1227,8 @@ async function ddFix(g,m){
           dd=(gain>=sdist?'1st & '+(Number(e.yardsToEndzone)>0&&Number(e.yardsToEndzone)<=10?'Goal':'10'):ordinal(sd+1)+' & '+(sdist-gain))+(at?' at '+at:'');
         }
         if(dd)out.dd=dd;
+        // 4th down that came up short (and wasn't a punt, kick, turnover or score): the other team takes over.
+        out.tod=sd===4&&sdist>0&&gain<sdist&&!/penalty|fumble|intercept|touchdown|safety|punt|field goal|kneel/i.test(tt+' '+tx);
       }
       if(g.live===m&&apply(m,out))requestRender();
       return;
@@ -1271,7 +1281,7 @@ async function liveTick(){
     let changed=false,doneNotSaved=false;
     const miss=need.filter(g=>!liveMatch(list,g)).map(g=>g.away+' vs '+g.home);
     S.liveStatus='Scoreboard reached: '+list.length+' NFL games listed'+(miss.length?'; not matched: '+miss.join(', '):'; all games on now matched')+'.';S.liveAt=Date.now();changed=true;
-    need.forEach(g=>{const m=liveMatch(list,g);if(!m)return;tdTrack(g,m);tdBackfill(g,m);prevBackfill(g,m);const old=JSON.stringify(g.live||null);g.live=m;ddFix(g,m);if(JSON.stringify(m)!==old)changed=true;if(m.completed)doneNotSaved=true;});
+    need.forEach(g=>{const m=liveMatch(list,g);if(!m)return;tdTrack(g,m);tdBackfill(g,m);prevBackfill(g,m);todTrack(g,m);const old=JSON.stringify(g.live||null);g.live=m;ddFix(g,m);if(JSON.stringify(m)!==old)changed=true;if(m.completed)doneNotSaved=true;});
     if(doneNotSaved&&!S.isOwner&&Date.now()-(S.loadedAt||0)>5*60000){const keep=Object.values(w.games).map(g=>[g,g.live]);await loadData();keep.forEach(([g,l])=>{const ng=Object.values((S.weeks[n]||{}).games||{}).find(x=>x.away===g.away&&x.home===g.home);if(ng&&!ng.fin&&l)ng.live=l;});changed=true;}
     if(changed)requestRender();
   }catch(e){/* the feed could not be reached; the cards keep showing the saved scores */S.liveStatus='Could not reach the scoreboard ('+((e&&e.message)||'blocked')+').';S.liveAt=Date.now();requestRender();}
@@ -1677,8 +1687,11 @@ function viewPicks(){
   // A signed-in player sees everyone's locked picks for a game once their own picks for it are locked in (approved).
   const visible=g=>!!S.isOwner||!open||kicked(g)||pastDeadline(g)||allIn(n,g)||meLocked(n,g);
   if(!games.length)h+='<div class="note"><p>No games on the board yet.</p></div>';
+  // "Live games only": shown while any game this week is in progress; the choice is remembered on this device.
+  const liveG=games.filter(([,g])=>kicked(g)&&!gscore(g,true)&&!g.nc&&!(g.live&&g.live.completed)&&((g.live&&g.live.state==='in')||Date.now()-new Date(g.kick).getTime()<5*3600e3)),liveOnly=liveG.length>0&&ls.get('mlfl.liveonly')==='1';
+  if(liveG.length)h+='<div class="livebar"><button class="lvtog'+(liveOnly?' on':'')+'" data-act="liveonly" aria-pressed="'+liveOnly+'"><span class="sw" aria-hidden="true"><i></i></span>Live games only <small>'+liveG.length+' in progress</small></button>'+(liveOnly?'<span class="lvhid">'+(games.length-liveG.length)+' other game'+(games.length-liveG.length===1?'':'s')+' hidden</span>':'')+'</div>';
   h+=rgTop(n,sel,week,games,visible);
-  h+='<div class="games">'+games.map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
+  h+='<div class="games">'+(liveOnly?liveG:games).map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
   h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
   h+=weekTable(week,n);
   // Key, drawn with the same tiles the game cards use.
@@ -2016,7 +2029,7 @@ function rgTop(n,sel,week,games,visible){
   const mine=tots.find(x=>x.p.key===sel);let line='';
   if(mine&&tots.length>1){const pos=tots.filter(x=>x.t>mine.t).length+1,lead=tots.find(x=>x.p.key!==sel);
     line=pos===1?(tots[1].t===mine.t?'Tied for 1st':'1st · up '+(mine.t-tots.find(x=>x.p.key!==sel).t)):ordinal(pos)+' · '+(tots[0].t-mine.t)+' behind '+tots[0].p.name;}
-  const open=!(S.rgOpen&&S.rgOpen.top===false);
+  const open=!!(S.rgOpen&&S.rgOpen.top);
   return '<section class="rgtop inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="top" aria-expanded="'+open+'"><span class="injl">'+(me?'Your rooting guide':'Rooting guide · '+esc(pname(sel)))+'</span><span class="injl rgsub">'+esc(line)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
     (open?'<div class="rgrows">'+rows.map(r=>r.h).join('')+'</div>':'')+'</section>';
 }
@@ -2116,10 +2129,21 @@ function tdWhoRow(td){
   const p=td.pat,pt=p?'<span class="pat '+(p.ok?'ok':'bad')+'">'+(p.two?'2-pt '+(p.ok?'good':'failed'):'Extra point '+(p.ok?'good':'no good'))+'</span>':'';
   return td.who||pt?'<div class="tdwho">'+(td.who?'<span>'+esc(td.who)+'</span>':'')+pt+'</div>':'';
 }
+// Turnover on downs, seen live: the down before the newest play was 4th, and now the other team has the ball
+// without a punt, kick, turnover or score in between.
+function todTrack(g,m){
+  S.todC=S.todC||{};const key=g.away+'|'+g.home+'|'+g.kick,c=S.todC[key],lp=m.lp,id=lp&&lp.id;
+  if(c&&c.hit&&c.hit===id){if(lp)lp.tod=true;}
+  else if(c&&id&&c.id&&id!==c.id&&!lp.endq&&/^4th/i.test(c.dd||'')&&c.poss&&m.poss&&m.poss!==c.poss&&
+    !/punt|field goal|kick|fumble|intercept|touchdown|safety|penalty|kneel/i.test(String(lp.tt||'')+' '+String(lp.raw||lp.play||''))){lp.tod=true;c.hit=id;}
+  // Remember the down and possession that go with the newest play (ESPN can fill them in a poll or two later).
+  if(lp&&!lp.endq&&id){if(!c||c.id!==id)S.todC[key]={hit:c&&c.hit,id,dd:m.dd,poss:m.poss};else if(m.dd&&m.poss){c.dd=m.dd;c.poss=m.poss;}}
+}
 function lastPlayRow(L){
   const lp=L&&L.lp;if(!lp)return '';
-  if(lp.endq)return '<div class="lastplay">'+(lp.prevPlay?esc(lp.prevPlay)+' ':'')+'<span class="qtag">'+esc(lp.tag||'End of quarter')+'</span></div>';
-  return lp.play?'<div class="lastplay">'+esc(lp.play)+'</div>':'';
+  const tod=lp.tod?'<span class="qtag tod">Turnover on downs</span>':'';
+  if(lp.endq)return '<div class="lastplay">'+(lp.prevPlay?esc(lp.prevPlay)+' ':'')+tod+'<span class="qtag">'+esc(lp.tag||'End of quarter')+'</span></div>';
+  return lp.play?'<div class="lastplay">'+esc(lp.play)+(tod?' '+tod:'')+'</div>':'';
 }
 // After a kickoff ESPN has no ball spot until the first snap. The kickoff text says where the return ended
 // ("…from SF 35 to MIN 0. M.Price to MIN 17 for 17 yards"), so put the receiving team there.
@@ -3431,7 +3455,8 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
-  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=k==='top'?S.rgOpen.top===false:!S.rgOpen[k];requestRender(true);},
+  liveonly(){ls.set('mlfl.liveonly',ls.get('mlfl.liveonly')==='1'?'0':'1');requestRender(true);},
+  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=!S.rgOpen[k];requestRender(true);},
   injtog(el){S.injOpen=S.injOpen||{};S.injOpen[el.dataset.g]=!S.injOpen[el.dataset.g];requestRender(true);},
   pkhide(el){if(S.pkShow)delete S.pkShow[el.dataset.k];requestRender(true);},
   async pkcopy(el){const pw=pkLocal(players().find(x=>x.key===el.dataset.k));try{await navigator.clipboard.writeText(pw);toast('Copied.');}catch(e){toast('Press and hold the passkey to copy it.');}},

@@ -1137,7 +1137,7 @@ function playLine(tt,tx,ath){
 const SCORE_MIN={td:6,fg:3,sf:2};
 function tdTrack(g,m){
   S.tdm=S.tdm||new Map();const key=g.away+'|'+g.home+'|'+g.kick,prev=S.tdm.get(key)||{};
-  let td=prev.td||null;const k=m.lp&&m.lp.kind;
+  let td=prev.td||null,inferred=false;const k=m.lp&&m.lp.kind;
   if(m.state!=='in')td=null;
   else if(SCORE_MIN[k]&&m.lp.id&&m.lp.id===prev.lpId&&prev.td){if(m.lp.pat&&k==='td')td=Object.assign({},td,{pat:m.lp.pat});}
   else if(SCORE_MIN[k]){
@@ -1164,7 +1164,7 @@ function tdTrack(g,m){
   if(!td&&m.state==='in'&&k!=='other'&&prev.sa!=null&&m.sa!=null){
     const da=m.sa-prev.sa,dh=m.sh-prev.sh,side=da>0&&dh===0?'away':dh>0&&da===0?'home':null,inc=side==='away'?da:dh;
     const kind=inc===3?'fg':inc>=6&&inc<=8?'td':inc===2?'sf':null;
-    if(side&&kind)td={kind,side,who:'',pat:kind==='td'&&inc===7?{two:false,ok:true}:kind==='td'&&inc===8?{two:true,ok:true}:null,pre:kind==='td'?(side==='away'?prev.sa:prev.sh):null};
+    if(side&&kind)inferred=true,td={kind,side,who:'',pat:kind==='td'&&inc===7?{two:false,ok:true}:kind==='td'&&inc===8?{two:true,ok:true}:null,pre:kind==='td'?(side==='away'?prev.sa:prev.sh):null};
   }
   // ESPN doesn't always post the extra point as its own play. If the scoring team is up 7 (or 8) from before the touchdown, the try was good.
   if(td&&td.kind==='td'&&!td.pat&&td.pre!=null&&m.sa!=null){const d=(td.side==='away'?m.sa:m.sh)-td.pre;if(d===7)td=Object.assign({},td,{pat:{two:false,ok:true}});else if(d===8)td=Object.assign({},td,{pat:{two:true,ok:true}});}
@@ -1173,8 +1173,12 @@ function tdTrack(g,m){
   // Timeouts and the end of a quarter aren't really plays: show the play before them, with a small tag.
   if(m.lp){if(m.lp.kind==='hold'||/end (of )?(quarter|period)|end quarter/i.test(m.lp.tt+' '+m.lp.play)){m.lp.endq=true;m.lp.prevPlay=real;m.lp.tag=/end (of )?(quarter|period)|end quarter/i.test(m.lp.tt+' '+m.lp.play)?'End of quarter':(m.lp.play||'Timeout');}else if(m.lp.play)real=m.lp.play;}
   // A new touchdown in a game we were already following (not one that happened before the page opened): pop an alert.
-  if(td&&td.kind==='td'&&prev.sa!=null&&(!prev.td||prev.td.kind!=='td'||prev.td.side!==td.side||prev.td.pre!==td.pre))tdAlert(g,key);
-  S.tdm.set(key,{td,sa:m.sa,sh:m.sh,lpId:m.lp&&m.lp.id,real});
+  // Only for touchdowns that happen while you're watching: the page is on screen, this game was checked in the last 20s
+  // (so not one that happened while the phone was locked or the tab was in the background), and it was the touchdown
+  // play itself or the score jump right after it (not just the extra point showing up).
+  const fresh=prev.t&&Date.now()-prev.t<20000&&document.visibilityState==='visible'&&!(S.awayUntil&&Date.now()<S.awayUntil);
+  if(fresh&&td&&td.kind==='td'&&(k==='td'||inferred)&&prev.sa!=null&&(!prev.td||prev.td.kind!=='td'||prev.td.side!==td.side||prev.td.pre!==td.pre))tdAlert(g,key);
+  S.tdm.set(key,{td,sa:m.sa,sh:m.sh,lpId:m.lp&&m.lp.id,real,t:Date.now()});
   if(td)m.td=td;
 }
 // Opening the page during a TV timeout or the extra point after a score: the scoreboard's last play no longer shows
@@ -2188,6 +2192,7 @@ async function todCheck(g,m,key,id,tries){
 }
 // ---- Touchdown alerts: a banner at the top for each new touchdown in any game being followed. ----
 // Who scored and the extra point fill in as ESPN posts them; tap to jump to the game, or it goes away after 10s.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')S.awayUntil=Date.now()+8000;});
 function tdAlert(g,key){
   if(ls.get('mlfl.tdalerts')==='0')return;
   S.tdQ=(S.tdQ||[]).filter(a=>a.key!==key);S.tdQ.push({key,g,t:Date.now()});
@@ -2198,8 +2203,8 @@ function tdDraw(){
   const now=Date.now();S.tdQ=(S.tdQ||[]).filter(a=>now-a.t<10000&&!a.gone).slice(-2);
   const html=S.tdQ.slice().reverse().map(a=>{
     const g=a.g,c=S.tdm&&S.tdm.get(a.key),td=c&&c.td,L=g.live;if(!td||td.kind!=='td')return '';
-    const tm=td.side==='away'?g.away:g.home,p=td.pat;
-    const who=[td.who||'',p?(p.two?'2-pt '+(p.ok?'good':'failed'):'Extra point '+(p.ok?'good':'no good')):''].filter(Boolean).join(' · ');
+    const tm=td.side==='away'?g.away:g.home;
+    const who=td.who||'';
     const sc=L&&L.sa!=null?'<span class="tas"><b class="'+(td.side==='away'?'hl':'')+'">'+esc(L.aab||g.away)+' '+L.sa+'</b><b class="'+(td.side==='home'?'hl':'')+'">'+esc(L.hab||g.home)+' '+L.sh+'</b><small>'+esc(L.period?'Q'+L.period+(L.clock?' · '+L.clock:''):'')+'</small></span>':'';
     let impact='';try{if(L&&L.sa!=null){const f=rgFlip(g);if(f[0])impact=f[0].replace(/ · .*/,'');}}catch(e){}
     return '<button class="tda" data-act="tdgo" data-k="'+esc(a.key)+'"><span class="tdl">'+logo(tm)+'</span><span class="tdt"><span class="tde">Touchdown · '+esc(tm)+'</span>'+

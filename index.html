@@ -624,6 +624,32 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .rgr.bad{background:rgba(229,83,75,.14)}.rgr.bad .st{color:#ff8f84}
 .rgr.wait .st{opacity:.6}
 .rgr .pl{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:rgba(242,201,76,.2);color:#f2c94c;border-radius:5px;padding:1px 5px;margin-right:2px;vertical-align:1px}
+.lbr[data-act="prof"]{cursor:pointer}
+.pfhead{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pfav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.05rem;background:rgba(242,201,76,.18);color:#f2c94c;border:1px solid rgba(242,201,76,.45);flex:none}
+.pfline{font-size:.88rem;opacity:.8;margin-top:2px}
+.pfsub{font-size:.72rem;opacity:.65;font-weight:700;letter-spacing:.04em;text-transform:none}
+.ttile .pfsub{white-space:normal}
+.ttile .pfsub.up{color:#7fdc97;opacity:1}.ttile .pfsub.dn{color:#ff8f84;opacity:1}
+.pfsplit{margin:4px 6px 12px}
+.pfsplit .lab{display:flex;justify-content:space-between;font-size:.86rem;font-weight:700}
+.pfsplit .lab small{display:block;opacity:.55;font-weight:700;font-size:.74rem}
+.pfbar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin:5px 0 3px;background:rgba(255,255,255,.08)}
+.pfbar i{display:block;background:var(--accent)}.pfbar i+i{background:#e0995e}
+.pfsplit .note2{font-size:.74rem;opacity:.55}
+.pfteams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pfteams>div{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+.pfteams h4{margin:0 0 6px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.pfteams .up{color:#7fdc97}.pfteams .dn{color:#ff8f84}
+.pfteams ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.86rem}
+.pfteams li{display:flex;align-items:center;gap:6px}.pfteams li .logo{width:18px;height:18px}.pfteams li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.pfchart{width:100%;height:auto;display:block}
+.pfchart .bar{fill:var(--accent)}.pfchart .bar.win{fill:#f2c94c}.pfchart .avg{stroke:rgba(255,255,255,.55);stroke-dasharray:4 4;stroke-width:1.5}
+.pfchart text{fill:currentColor;opacity:.55;font-size:10px;font-weight:700}
+.pfh2h{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0 6px;font-size:.92rem;align-items:center}.pfh2h .lbname{font-size:.95rem;font-weight:700}
+.pfh2h .r{font-weight:800;font-variant-numeric:tabular-nums}.pfh2h .r.up{color:#7fdc97}.pfh2h .r.dn{color:#ff8f84}
+.pfh2h .lbname{display:flex;align-items:center;gap:8px}
+.pffacts{margin:0 6px;padding-left:18px;font-size:.88rem;line-height:1.55;opacity:.9}
 </style>
 </head>
 <body>
@@ -1467,7 +1493,7 @@ function render(){
   S.isOwner=!!S.owner&&(S.view==='commish'||cmodeOn()||!(S.cfg&&gateOn()));
   buildDeadlines();
   S.me=whoAmI();
-  const tabs=[['picks','Picks'],['standings','Standings'],['futures','Futures'],['hof','Hall of Fame'],['commish','Commissioner']];
+  const tabs=[['picks','Picks'],['standings','Standings'],['futures','Futures'],['players','Players'],['hof','Hall of Fame'],['commish','Commissioner']];
   if(!tabs.some(t=>t[0]===S.view))S.view='picks';
   $('#nav').innerHTML=tabs.map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
   $('#season').textContent=((S.view==='picks'||S.view==='standings'||S.view==='futures')&&archSeason()?archSeason().id:curSeasonLabel())+' Season';
@@ -1479,7 +1505,7 @@ function render(){
   else if(!S.cfg)h='<div class="note warn"><p>The league has not been set up yet.</p></div>';
   else if(!S.meChecked)h='<p class="muted">Loading the league…</p>';
   else if(needGate()&&S.view!=='commish')h=viewGate();
-  else h=({picks:viewPicks,standings:viewStandings,futures:viewFutures,hof:viewHof,commish:viewCommish}[S.view])();
+  else h=({picks:viewPicks,standings:viewStandings,players:viewPlayers,futures:viewFutures,hof:viewHof,commish:viewCommish}[S.view])();
   document.body.classList.toggle('hof-on',S.view==='hof');
   // Remember where any sideways-scrolling table was scrolled to, so a live-score refresh doesn't snap it back.
   const scrKey=el=>{const sec=el.closest('section,details'),t=sec&&sec.querySelector('h3,summary'),all=[...(sec||$('#view')).querySelectorAll('.tw,.wrap,.scroll,[data-scroll]')];return S.view+'|'+(t?t.textContent:'')+'|'+all.indexOf(el);};
@@ -2368,7 +2394,7 @@ function archPicks(A){
 // ---- Shared pieces for the Standings and Futures tabs (same dark card look as Picks) ----
 function pageHero(o){
   return '<section class="wkhero phero"><div class="wkhero-top"><span class="wkeyebrow">'+esc(o.eyebrow)+'</span>'+(o.pill?'<span class="wkpill '+(o.pill.c||'')+'">'+esc(o.pill.t)+'</span>':'')+'</div>'+
-    '<div class="wkhero-main"><h2 class="weekhead">'+esc(o.title)+'</h2></div>'+(o.html||'')+'<div class="wkhero-ctl">'+seasonPicker()+'</div></section>';
+    '<div class="wkhero-main"><h2 class="weekhead">'+esc(o.title)+'</h2></div>'+(o.html||'')+(o.noSeason?'':'<div class="wkhero-ctl">'+seasonPicker()+'</div>')+'</section>';
 }
 function stInit(name){return String(name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();}
 function stAv(key,name){const p=players().find(x=>x.key===key);return '<span class="sav">'+esc(p?abbr(p):stInit(name))+'</span>';}
@@ -2379,7 +2405,8 @@ function stBoard(title,sub,list,meKey){
     const pos=1+list.filter(x=>x.points>r.points).length,w=Math.max(0,(r.points||0)/max*100),pb=top-r.points;
     const chips=[['Weeks won',r.won,r.won>0],['Correct',r.cpp==null?'–':(Math.round(r.cpp*10)/10)+'%']];
     if(r.fut)chips.push(['Futures','+'+r.fut,true]);
-    return '<li><div class="lbr st'+(pos<=3?' p'+pos:'')+(r.key===meKey?' sel':'')+'">'+
+    const prof=!archSeason()&&players().some(p=>p.key===r.key)?' data-act="prof" data-k="'+esc(r.key)+'" role="link" tabindex="0" title="See '+esc(r.name)+'\'s profile"':'';
+    return '<li><div class="lbr st'+(pos<=3?' p'+pos:'')+(r.key===meKey?' sel':'')+'"'+prof+'>'+
       '<span class="lbbar" style="width:'+w.toFixed(1)+'%"></span><span class="lbrank">'+ordinal(pos)+'</span>'+
       '<span class="lbwho">'+'<span class="lbname">'+stAv(r.key,r.name)+esc(r.name)+(r.key===meKey?' <small>(you)</small>':'')+'</span>'+
       '<span class="lbchips">'+chips.map(c=>'<span class="lbchip'+(c[2]?' hl':'')+'">'+esc(c[0])+' <b>'+esc(c[1])+'</b></span>').join('')+'</span></span>'+
@@ -2422,6 +2449,117 @@ function viewStandings(){
   return h;
 }
 
+/* ---------- Players ---------- */
+// One player's season, worked out from finished games only (so it never gives away a pick that is still hidden).
+function plStats(key){
+  const nums=Object.keys(S.weeks).map(Number).sort((a,b)=>a-b),out={key,picks:0,hits:0,combo:0,fav:[0,0,0],dog:[0,0,0],over:[0,0,0],under:[0,0,0],home:[0,0,0],away:[0,0,0],
+    teams:{},seq:[],weeks:[],parl:{tried:0,hit:0,lastLeg:0},wolf:0,best:null,h2h:{}};
+  const add=(a,r)=>{a[0]++;if(r===true)a[1]++;if(r==='push')a[2]++;};
+  nums.forEach(n=>{
+    const week=S.weeks[n],w=subWeek(key,n);if(!w||!w.at)return;
+    const games=Object.entries(week.games||{}).sort((a,b)=>String(a[1].kick||'').localeCompare(String(b[1].kick||'')));
+    games.forEach(([gid,g])=>{
+      if(g.nc)return;const pk=w.p&&w.p[gid];if(!pk)return;
+      const rs=pk.s?evalSpread(g,pk.s,true):null,ro=pk.o?evalOU(g,pk.o,true):null;
+      if(rs===true&&ro===true)out.combo++;
+      if(rs!==null){
+        if(rs!=='push'){out.picks++;if(rs)out.hits++;}
+        const line=pk.s==='away'?-g.sp:g.sp,tm=pk.s==='away'?g.away:g.home;
+        if(line!==0)add(line<0?out.fav:out.dog,rs);add(pk.s==='home'?out.home:out.away,rs);
+        const T=out.teams[tm]=out.teams[tm]||[0,0];if(rs===true)T[0]++;else if(rs===false)T[1]++;
+        out.seq.push({r:rs,n});
+      }
+      if(ro!==null){if(ro!=='push'){out.picks++;if(ro)out.hits++;}add(pk.o==='over'?out.over:out.under,ro);out.seq.push({r:ro,n});}
+      // Lone wolf: the only player on that side, and it hit.
+      [['s',rs],['o',ro]].forEach(([m,r])=>{if(r!==true)return;const others=players().filter(p=>p.key!==key).map(p=>{const x=subWeek(p.key,n);return x&&x.p&&x.p[gid];}).filter(Boolean);
+        if(others.length&&others.every(o=>o[m]&&o[m]!==pk[m]))out.wolf++;});
+    });
+    if(!weekComplete(week))return;
+    const sc=scoreWeek(week,w,true);
+    out.weeks.push({n,t:sc.total});if(!out.best||sc.total>out.best.t)out.best={n,t:sc.total};
+    if(!w.manual&&hasParlay(week)&&(w.parlay||[]).length===5){
+      out.parl.tried++;if(sc.parlayState==='hit')out.parl.hit++;
+      else if(sc.parlayState==='miss'){
+        // Died on the last leg: every leg but the latest-kicking one hit (or dropped), and that one lost.
+        const legs=(w.parlay||[]).map((l,i)=>({l,r:sc.legs[i],k:String((week.games[l.g]||{}).kick||'')})).sort((a,b)=>a.k.localeCompare(b.k));
+        const last=legs[legs.length-1];if(last.r===false&&legs.slice(0,-1).every(x=>x.r!==false))out.parl.lastLeg++;
+      }
+    }
+    players().forEach(p=>{if(p.key===key)return;const o=subWeek(p.key,n);if(!o||!o.at)return;const t=scoreWeek(week,o,true).total,H=out.h2h[p.key]=out.h2h[p.key]||[0,0,0];
+      if(sc.total>t)H[0]++;else if(sc.total<t)H[1]++;else H[2]++;});
+  });
+  let cur=0,best=0,bestN=null,start=null;out.seq.forEach(x=>{if(x.r==='push')return;if(x.r){if(!cur)start=x.n;cur++;if(cur>best){best=cur;bestN=[start,x.n];}}else cur=0;});
+  out.streak={best,weeks:bestN,cur};
+  return out;
+}
+function plLeague(){
+  const all=players().map(p=>plStats(p.key));
+  const avgW={};all.forEach(st=>st.weeks.forEach(w=>{(avgW[w.n]=avgW[w.n]||[]).push(w.t);}));
+  Object.keys(avgW).forEach(n=>{const a=avgW[n];avgW[n]=a.reduce((x,y)=>x+y,0)/a.length;});
+  const tp=all.reduce((a,x)=>a+x.picks,0),th=all.reduce((a,x)=>a+x.hits,0);
+  return {all,avgW,rate:tp?th/tp*100:null};
+}
+function viewPlayers(){
+  const ps=players();if(!ps.length)return '<p class="muted">No players yet.</p>';
+  if(!S.profKey||!ps.some(p=>p.key===S.profKey))S.profKey=ps.some(p=>p.key===S.me)?S.me:(S.selPlayer&&ps.some(p=>p.key===S.selPlayer)?S.selPlayer:ps[0].key);
+  const key=S.profKey,P=ps.find(p=>p.key===key),L=plLeague(),st=L.all.find(x=>x.key===key);
+  const cs=computeSeason(S.cfg,S.weeks,S.entries),row=cs.list.find(r=>r.key===key)||{points:0,won:0},pos=1+cs.list.filter(r=>r.points>row.points).length;
+  const hp=(()=>{try{return hofData().people.find(x=>x.key===key);}catch(e){return null;}})(),titles=hp?hp.titles.length:0;
+  const pct=(a,b)=>b?Math.round(a/b*1000)/10:null,fmt=v=>v==null?'–':v+'%';
+  const rate=pct(st.hits,st.picks),lr=L.rate==null?null:Math.round(L.rate*10)/10;
+  const mostCombo=L.all.length>1&&st.combo>0&&L.all.every(x=>x.key===key||x.combo<st.combo);
+  let h=pageHero({noSeason:true,eyebrow:curSeasonLabel()+' Season',title:'Players',pill:{t:ordinal(pos)+' · '+row.points+' pts',c:''},
+    html:'<div class="pfhead"><span class="pfav">'+esc(abbr(P))+'</span><div><div style="font-size:1.25rem;font-weight:800">'+esc(P.name)+(key===S.me?' <small style="opacity:.6;font-weight:700">(you)</small>':'')+'</div>'+
+      '<div class="pfline">'+[ordinal(pos)+' place',row.points+' pts',row.won+' week'+(row.won===1?'':'s')+' won',titles?titles+'× champ':''].filter(Boolean).join(' · ')+'</div></div></div>'});
+  h+=roster('profsel',ps.map(p=>({key:p.key,name:p.name,ab:abbr(p),sel:p.key===key,me:p.key===S.me,st:'all',sub:''})));
+  if(!st.picks&&!st.weeks.length)return h+'<section class="dcard"><p class="dfoot">'+esc(P.name)+'\'s stats will show up here once their first picked game is final.</p></section>';
+  const tile=(v,l,sub,cls,hl)=>'<div class="ttile'+(hl?' hl':'')+'"><span class="tv">'+v+'</span><span class="tl">'+l+'</span>'+(sub?'<span class="pfsub '+(cls||'')+'">'+sub+'</span>':'')+'</div>';
+  const sw=st.streak.weeks;
+  h+='<section class="dcard"><div class="thead">Season so far</div><div class="ttiles" style="margin-top:0">'+
+    tile(fmt(rate),'Pick hit rate',lr!=null?'League '+lr+'%':'',rate!=null&&lr!=null?(rate>lr?'up':rate<lr?'dn':''):'')+
+    tile(st.combo,'Both hit (+3)',mostCombo?'Most in league':'',null,mostCombo)+
+    tile(st.parl.hit+' of '+st.parl.tried,'Parlays hit',st.parl.lastLeg?'Died on the last leg '+st.parl.lastLeg+'×':'',null,st.parl.hit>0)+
+    tile(st.streak.best,'Picks in a row',sw?(sw[0]===sw[1]?wname(sw[0]):'Weeks '+sw[0]+'–'+sw[1]):'')+'</div></section>';
+  // How they pick
+  const split=(la,a,lb,b,note)=>{const ta=a[0]-a[2],tb=b[0]-b[2],sh=a[0]+b[0];if(!sh)return '';
+    return '<div class="pfsplit"><div class="lab"><span>'+la+' '+fmt(pct(a[1],ta))+'<small>'+a[1]+'–'+(ta-a[1])+'</small></span><span style="text-align:right">'+lb+' '+fmt(pct(b[1],tb))+'<small>'+b[1]+'–'+(tb-b[1])+'</small></span></div>'+
+      '<div class="pfbar"><i style="width:'+(a[0]/sh*100).toFixed(1)+'%"></i><i style="flex:1"></i></div><div class="note2">'+note(Math.round(a[0]/sh*100))+'</div></div>';};
+  h+='<section class="dcard"><div class="thead">How '+(key===S.me?'you pick':esc(P.name)+' picks')+'</div>'+
+    split('Favorites',st.fav,'Underdogs',st.dog,x=>'Takes the favorite '+x+'% of the time')+
+    split('Overs',st.over,'Unders',st.under,x=>x>=50?'Takes the over '+x+'% of the time':'Takes the under '+(100-x)+'% of the time')+
+    split('Home',st.home,'Away',st.away,x=>'Picks the home team '+x+'% of the time')+
+    '<div class="dfoot">Hit rates leave out pushes. Records are wins–losses.</div></section>';
+  // Teams
+  const tm=Object.entries(st.teams).filter(([,r])=>r[0]+r[1]>=3).map(([t,r])=>({t,w:r[0],l:r[1],d:r[0]-r[1]}));
+  if(tm.length>=2){
+    const li=x=>'<li>'+logo(x.t)+'<span>'+esc(x.t)+'</span><b>'+x.w+'–'+x.l+'</b></li>';
+    const good=tm.filter(x=>x.d>0).sort((a,b)=>b.d-a.d||b.w-a.w).slice(0,3),bad=tm.filter(x=>x.d<0).sort((a,b)=>a.d-b.d||b.l-a.l).slice(0,3);
+    h+='<section class="dcard"><div class="thead">Against the spread</div><div class="pfteams"><div><h4 class="up">Money teams</h4>'+(good.length?'<ul>'+good.map(li).join('')+'</ul>':'<p class="pfsub">None yet</p>')+'</div>'+
+      '<div><h4 class="dn">Kryptonite</h4>'+(bad.length?'<ul>'+bad.map(li).join('')+'</ul>':'<p class="pfsub">None yet</p>')+'</div></div><div class="dfoot">Teams picked to cover at least 3 times</div></section>';
+  }
+  // Weekly chart
+  if(st.weeks.length){
+    const W=320,H=90,n=st.weeks.length,bw=Math.min(22,(W-8)/n-4),mx=Math.max(1,...st.weeks.map(w=>w.t),...st.weeks.map(w=>L.avgW[w.n]||0)),y=v=>H-14-(v/mx)*(H-24);
+    let bars='',avg='';
+    st.weeks.forEach((w,i)=>{const x=4+i*((W-8)/n)+(((W-8)/n)-bw)/2,won=(cs.winners[w.n]||[]).includes(key);
+      bars+='<rect class="bar'+(won?' win':'')+'" x="'+x.toFixed(1)+'" y="'+y(w.t).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,(H-14)-y(w.t)).toFixed(1)+'" rx="3"><title>'+esc(wname(w.n))+': '+w.t+'</title></rect><text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle">'+w.n+'</text>';
+      const a=L.avgW[w.n];if(a!=null)avg+=(avg?' L':'M')+(x+bw/2).toFixed(1)+' '+y(a).toFixed(1);});
+    h+='<section class="dcard"><div class="thead">Points by week</div><svg class="pfchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Points each week">'+bars+(n>1?'<path class="avg" fill="none" d="'+avg+'"/>':'')+'</svg>'+
+      '<div class="dfoot">Gold = won the week · Dashed line = league average'+(st.best?' · Best: '+st.best.t+' in '+esc(wname(st.best.n)):'')+'</div></section>';
+  }
+  // Head to head
+  const hh=ps.filter(p=>p.key!==key&&st.h2h[p.key]);
+  if(hh.length){
+    h+='<section class="dcard"><div class="thead">Head to head</div><div class="pfh2h">'+hh.map(p=>{const r=st.h2h[p.key],c=r[0]>r[1]?'up':r[0]<r[1]?'dn':'';
+      return '<span class="lbname">'+stAv(p.key,p.name)+'vs '+esc(p.name)+'</span><span class="r '+c+'">'+r[0]+'–'+r[1]+(r[2]?'–'+r[2]:'')+'</span>';}).join('')+'</div><div class="dfoot">Weekly scores, finished weeks only</div></section>';
+  }
+  const facts=[];
+  if(st.wolf)facts.push(st.wolf+' lone-wolf pick'+(st.wolf===1?'':'s')+' that hit (nobody else on that side)');
+  if(st.streak.cur>=3)facts.push('On a '+st.streak.cur+'-pick hot streak right now');
+  if(hp&&hp.seasons>1)facts.push('All-time: '+hp.points+' pts over '+hp.seasons+' seasons'+(titles?' · champion '+hp.titles.map(t=>t.replace(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/,'$2–$4')).join(', '):''));
+  if(facts.length)h+='<section class="dcard"><div class="thead">Fun facts</div><ul class="pffacts">'+facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></section>';
+  return h;
+}
 /* ---------- Futures ---------- */
 // Futures as one card per player: AFC, NFC and Super Bowl picks with logos, and a check or cross once decided.
 function futRow(lab,pts,team,res){
@@ -2814,6 +2952,8 @@ const acts={
     S.owner=S.isOwner=true;clearForm('gh-');await loadData();toast('Signed in as commissioner.');requestRender(true);
   },
   signout(){ls.del('mlfl.token');GH.token='';S.owner=S.isOwner=false;ls.del('mlfl.cmode');requestRender(true);},
+  prof(el){S.profKey=el.dataset.k;S.view='players';if(location.hash!=='#players')history.pushState(null,'','#players');requestRender(true);window.scrollTo(0,0);},
+  profsel(el){S.profKey=el.dataset.k;requestRender(true);},
   selp(el){S.selPlayer=el.dataset.k;ls.set('mlfl.sel',S.selPlayer);requestRender(true);},
   goweek(el){S.selWeek=Number(el.dataset.n);},
   agoweek(el){S.aWeek=Number(el.dataset.n);},
@@ -3082,12 +3222,12 @@ document.addEventListener('input',ev=>{
   if(el.id==='oddskey'){ls.set('mlfl.oddskey',el.value.trim());$('#lnk-odds').href=oddsUrl(el.value.trim());$('#lnk-scores').href=scoresUrl(el.value.trim());return;}
   if(el.dataset&&'f' in el.dataset&&el.id)S.form[el.id]=el.type==='checkbox'?el.checked:el.value;
 });
-function route(){const v=location.hash.replace('#','');S.view=['picks','standings','futures','hof','commish'].includes(v)?v:'picks';requestRender(true);window.scrollTo(0,0);}
+function route(){const v=location.hash.replace('#','');S.view=['picks','standings','players','futures','hof','commish'].includes(v)?v:'picks';requestRender(true);window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);
 // Tabs switch on the click itself, so they also work where the page cannot change its own address (file previews).
 document.addEventListener('click',ev=>{
   const a=ev.target.closest('a[href^="#"]');if(!a)return;
-  const v=a.getAttribute('href').slice(1);if(!['picks','standings','futures','hof','commish'].includes(v))return;
+  const v=a.getAttribute('href').slice(1);if(!['picks','standings','players','futures','hof','commish'].includes(v))return;
   ev.preventDefault();S.view=v;if(v==='hof')hofPlay(false);requestRender(true);window.scrollTo(0,0);if(v==='picks')setTimeout(liveTick,300);
   try{history.replaceState(null,'','#'+v);}catch(e){}
 });

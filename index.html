@@ -2269,6 +2269,7 @@ function puntSpot(L){
   return {poss,spot:x,dd:'1st & 10 at '+spotTxt};
 }
 function fieldBar(g,L){
+  if(gscore(g,true)||(L&&(L.completed||L.state==='post')))return ''; // final: no field or scoring banner, even if the last live update was mid-game
   if(L&&/halftime/i.test(String(L.detail||'')))return ''; // the score line already says Halftime
   if(L&&L.state==='in'&&L.td&&L.td.side){const t=L.td.side==='away'?g.away:g.home,w={td:'Touchdown',fg:'Field goal',sf:'Safety',fgx:'Missed field goal'}[L.td.kind]||'Touchdown';const ban='<div class="field tdb'+(L.td.kind==='td'?'':' minor')+(L.td.kind==='fgx'?' miss':'')+'" role="status"><div class="tdtext">'+logo(t)+'<span>'+w+' '+esc(t)+(L.td.kind==='fgx'?'':'!')+'</span>'+logo(t)+'</div>'+tdWhoRow(L.td)+'</div>';
     if(L.td.kind!=='fgx')return ban;

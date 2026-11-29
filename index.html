@@ -650,6 +650,46 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .pfh2h .r{font-weight:800;font-variant-numeric:tabular-nums}.pfh2h .r.up{color:#7fdc97}.pfh2h .r.dn{color:#ff8f84}
 .pfh2h .lbname{display:flex;align-items:center;gap:8px}
 .pffacts{margin:0 6px;padding-left:18px;font-size:.88rem;line-height:1.55;opacity:.9}
+.pfcols{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding:0 4px 2px}
+.pfcol{flex:1 1 0;min-width:30px;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 auto}
+.pfplot{width:100%;height:172px;padding-top:24px;box-sizing:border-box}.pfin{position:relative;height:100%;display:flex;align-items:flex-end}
+.pfbarv{width:100%;border-radius:6px 6px 3px 3px;background:var(--accent);position:relative;min-height:2px}
+.pfbarv b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);text-align:center;font-size:.78rem;font-weight:800;font-variant-numeric:tabular-nums;background:var(--board);border-radius:5px;padding:0 4px;line-height:1.35;z-index:2}
+.pfcol.win .pfbarv{background:#f2c94c}.pfcol.win .pfbarv b{color:#f2c94c}
+.pfcol.dn .pfbarv{background:color-mix(in srgb,var(--accent) 38%,transparent)}
+.pfavg{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed rgba(255,255,255,.6);z-index:1;pointer-events:none}
+.pfwk{font-size:.7rem;font-weight:800;opacity:.6}
+.pfpl{font-size:.62rem;font-weight:800;border-radius:5px;padding:1px 4px;background:rgba(255,255,255,.07);opacity:.85;white-space:nowrap}
+.pfpl.p1{background:rgba(242,201,76,.2);color:#f2c94c;opacity:1}
+.pfkey{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.72rem;opacity:.75;margin-top:10px}
+.pfkey span{display:inline-flex;align-items:center;gap:5px}
+.pfkey .k{display:inline-block;width:12px;height:10px;border-radius:3px;background:var(--accent)}
+.pfkey .k.win{background:#f2c94c}.pfkey .k.dn{background:color-mix(in srgb,var(--accent) 38%,transparent)}
+.pfkey .k.avg{height:0;border-top:2px dashed rgba(255,255,255,.75);border-radius:0;background:none;width:14px}
+.rclist{list-style:none;margin:0 4px;padding:0;display:flex;flex-direction:column;gap:12px}
+.rch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.rch .lbname{display:flex;align-items:center;gap:8px;font-weight:800}
+.rcst{font-size:.74rem;font-weight:800;border-radius:6px;padding:2px 7px;background:rgba(255,255,255,.08);white-space:nowrap}
+.rc.cl .rcst{background:rgba(242,201,76,.2);color:#f2c94c}.rc.ld .rcst{background:rgba(63,193,204,.18);color:#8fe3ea}
+.rc.el .rcst{background:rgba(229,83,75,.16);color:#ff8f84}.rc.el{opacity:.6}
+.rctrack{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}
+.rcnow{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.rc.cl .rcnow{background:#f2c94c}.rc.p2 .rcnow{background:#c9d0d6}.rc.p3 .rcnow{background:#e0995e}
+.rcpot{position:absolute;top:0;bottom:0;border-radius:0 6px 6px 0;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 45%,transparent) 0 4px,color-mix(in srgb,var(--accent) 20%,transparent) 4px 8px)}
+.rclead{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid #fff;opacity:.85}
+.rcnums{display:flex;justify-content:space-between;font-size:.72rem;opacity:.6;margin-top:3px;font-variant-numeric:tabular-nums}
+.pfkey .k.pot{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 45%,transparent) 0 3px,color-mix(in srgb,var(--accent) 20%,transparent) 3px 6px)}
+.pfkey .k.ldl{width:0;height:12px;border-left:2px solid #fff;border-radius:0;background:none}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.hist li.open{border-color:var(--accent)}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.hwhen{font-size:.78rem;font-weight:700;opacity:.7;white-space:nowrap}
+.hmsg{font-size:.88rem;min-width:0}.hmsg small{display:block;opacity:.6;font-size:.74rem}
+.btn.sm{padding:4px 10px;font-size:.8rem}
+.hpv{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.htab{width:100%;border-collapse:collapse;font-size:.85rem}.htab th,.htab td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}.htab .l{text-align:left}
+.htab td.up{color:#2f9e5b}.htab td.dn{color:#d0463d}
 </style>
 </head>
 <body>
@@ -1260,7 +1300,7 @@ async function ownerFinals(){
     need.forEach(g=>{const m=liveMatch(list,g);if(m&&m.completed&&m.sa!=null&&m.sh!=null&&!isNaN(m.sa)&&!isNaN(m.sh))done.push([g,m]);});
     if(!done.length)return;
     done.forEach(([g,m])=>{g.sa=m.sa;g.sh=m.sh;g.fin=true;});
-    if(!(await persist()))done.forEach(([g])=>{g.fin=false;g.sa=null;g.sh=null;});
+    if(!(await persist('Final scores')))done.forEach(([g])=>{g.fin=false;g.sa=null;g.sh=null;});
     else requestRender();
   }finally{finalsBusy=false;}
 }
@@ -1408,13 +1448,23 @@ async function loadData(){
   const oldWeeks=S.weeks||{};
   S.cfg=data.cfg||clone(SEED.cfg);S.weeks=data.weeks||{};S.entries=data.entries||{};
   Object.entries(S.weeks).forEach(([n,w])=>{const ow=oldWeeks[n];if(!ow||!ow.games||!w.games)return;Object.entries(w.games).forEach(([gid,g])=>{const og=ow.games[gid];if(og&&og.live&&!g.live&&og.away===g.away&&og.home===g.home)g.live=og.live;});});
-  S.got={cfg:true,weeks:true,entries:true};S.loadedAt=Date.now();
+  S.got={cfg:true,weeks:true,entries:true};S.loadedAt=Date.now();snapTake();
   await loadArchived();
 }
-async function persist(){
+// What changed since the last load or save, in plain words, for the GitHub history ("Picks: Josh · Week 13 games").
+function snapParts(){const o={cfg:JSON.stringify(S.cfg||{})};Object.entries(S.weeks||{}).forEach(([n,w])=>{o['w'+n]=JSON.stringify(w,(k,v)=>k==='live'?undefined:v);});Object.entries(S.entries||{}).forEach(([k,e])=>{o['e'+k]=JSON.stringify(e);});return o;}
+function snapTake(){try{S.snap=snapParts();}catch(e){S.snap=null;}}
+function saveNote(){
+  if(!S.snap)return 'Update league data';
+  const now=snapParts(),keys=new Set(Object.keys(now).concat(Object.keys(S.snap))),ch=[...keys].filter(k=>now[k]!==S.snap[k]);
+  const ppl=ch.filter(k=>k[0]==='e').map(k=>pname(k.slice(1))),wks=ch.filter(k=>k[0]==='w').map(k=>k.slice(1));
+  const bits=[];if(ppl.length)bits.push('Picks: '+ppl.join(', '));if(wks.length)bits.push(wks.map(n=>wname(n)).join(', ')+' games');if(ch.includes('cfg'))bits.push('League settings');
+  return bits.length?bits.join(' · '):'Update league data';
+}
+async function persist(msg){
   if(!GH.token){toast('Sign in on the Commissioner tab to save changes.');return false;}
   const pack=()=>b64enc(JSON.stringify({cfg:S.cfg,weeks:S.weeks,entries:S.entries},(k,v)=>k==='live'?undefined:v,1));
-  const body={message:'Update league data',content:pack()};
+  const body={message:msg||saveNote(),content:pack()};
   const put=()=>{if(GH.sha)body.sha=GH.sha;else delete body.sha;return fetch(ghApi(),{method:'PUT',headers:ghHdr(),body:JSON.stringify(body)});};
   try{
     let r=await put();
@@ -1425,7 +1475,7 @@ async function persist(){
       body.content=pack();r=await put();
     }
     if(!r.ok){toast(r.status===401||r.status===403||r.status===404?'GitHub did not accept the token. Check that it has Contents read and write access to this repository.':'Could not save to GitHub (error '+r.status+'). Try again.');return false;}
-    GH.sha=(await r.json()).content.sha;return true;
+    GH.sha=(await r.json()).content.sha;snapTake();return true;
   }catch(e){toast('Could not reach GitHub. Check your connection and try again.');return false;}
 }
 async function saveEntry(key,mut){
@@ -1528,6 +1578,7 @@ function render(){
 }
 
 /* ---------- Picks ---------- */
+function seasonOver(){const n=Object.keys(S.weeks||{}).find(k=>S.weeks[k].round==='Super Bowl');return n!=null&&weekComplete(S.weeks[n]);}
 function curSeasonLabel(){const y=Number(S.cfg&&S.cfg.season)||2026;return y+'-'+(y+1);}
 // The days a week's games are played, e.g. [{d:'Thu',md:'Nov 19',n:1},{d:'Sun',md:'Nov 22',n:13},{d:'Mon',md:'Nov 23',n:1}].
 function weekDays(week){
@@ -2397,12 +2448,16 @@ function pageHero(o){
     '<div class="wkhero-main"><h2 class="weekhead">'+esc(o.title)+'</h2></div>'+(o.html||'')+(o.noSeason?'':'<div class="wkhero-ctl">'+seasonPicker()+'</div>')+'</section>';
 }
 function stInit(name){return String(name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();}
+// Place in the standings: points, then weeks won, then correct pick %. Only players level on all three share a place.
+const stKey=x=>[x.points,x.won||0,x.cpp==null?-1:Math.round(x.cpp*10)].join('|');
+function stRank(list,i){let j=i;while(j>0&&stKey(list[j-1])===stKey(list[i]))j--;return j+1;}
+function stTieWhy(a,b){return a.points!==b.points?'':(a.won||0)!==(b.won||0)?'weeks won':'pick %';}
 function stAv(key,name){const p=players().find(x=>x.key===key);return '<span class="sav">'+esc(p?abbr(p):stInit(name))+'</span>';}
 // Season standings as leaderboard rows: rank, avatar, name, chips and the total, with a bar for how close each player is to the leader.
 function stBoard(title,sub,list,meKey){
   const max=Math.max(1,...list.map(r=>r.points||0)),top=list.length?list[0].points:0;
   return '<section class="dcard sboard"><div class="thead">'+esc(title)+'</div>'+(sub?'<div class="tnote">'+esc(sub)+'</div>':'')+'<ol class="lbl">'+list.map((r,i)=>{
-    const pos=1+list.filter(x=>x.points>r.points).length,w=Math.max(0,(r.points||0)/max*100),pb=top-r.points;
+    const pos=stRank(list,i),w=Math.max(0,(r.points||0)/max*100),pb=top-r.points,why=i>0&&pos>1?stTieWhy(list[i-1],r):'';
     const chips=[['Weeks won',r.won,r.won>0],['Correct',r.cpp==null?'–':(Math.round(r.cpp*10)/10)+'%']];
     if(r.fut)chips.push(['Futures','+'+r.fut,true]);
     const prof=!archSeason()&&players().some(p=>p.key===r.key)?' data-act="prof" data-k="'+esc(r.key)+'" role="link" tabindex="0" title="See '+esc(r.name)+'\'s profile"':'';
@@ -2410,7 +2465,7 @@ function stBoard(title,sub,list,meKey){
       '<span class="lbbar" style="width:'+w.toFixed(1)+'%"></span><span class="lbrank">'+ordinal(pos)+'</span>'+
       '<span class="lbwho">'+'<span class="lbname">'+stAv(r.key,r.name)+esc(r.name)+(r.key===meKey?' <small>(you)</small>':'')+'</span>'+
       '<span class="lbchips">'+chips.map(c=>'<span class="lbchip'+(c[2]?' hl':'')+'">'+esc(c[0])+' <b>'+esc(c[1])+'</b></span>').join('')+'</span></span>'+
-      '<span class="lbtot"><b>'+r.points+'</b><small>'+(pb===0?(pos===1?'Leader':'Tied'):'−'+pb+' back')+'</small></span></div></li>';
+      '<span class="lbtot"><b>'+r.points+'</b><small>'+(pb===0?(pos===1?'Leader':why?'Tied · '+why+' tiebreak':'Tied'):'−'+pb+' back')+'</small></span></div></li>';
   }).join('')+'</ol></section>';
 }
 // Points by week, on a dark card. Gold chip = week winner. Tapping a week opens it on Picks.
@@ -2439,6 +2494,7 @@ function viewStandings(){
   // If a week has games under way or finished but isn't done, say so: the standings already count its finished games.
   const going=s.nums.filter(n=>!weekComplete(S.weeks[n])&&Object.values(S.weeks[n].games||{}).some(g=>kicked(g))).pop();
   let h=pageHero({eyebrow:curSeasonLabel()+' Season',title:'Standings',pill:going?{t:'Live · '+wname(going)+' in progress',c:'prog'}:last?{t:'Through '+wname(last),c:''}:{t:'Season start',c:''}});
+  h+=raceCard();
   h+=stBoard('Season standings',live?'Counts finished games so far':'',s.list,S.me);
   if(S.cfg.baseLabel)h+='<p class="muted small">'+esc(S.cfg.baseLabel)+'</p>';
   if(!s.nums.length)h+='<section class="dcard"><div class="thead">Points by week</div><p class="dfoot">Weekly results will appear here once the first week is played on this site.</p></section>';
@@ -2453,7 +2509,8 @@ function viewStandings(){
 // One player's season, worked out from finished games only (so it never gives away a pick that is still hidden).
 function plStats(key){
   const nums=Object.keys(S.weeks).map(Number).sort((a,b)=>a-b),out={key,picks:0,hits:0,combo:0,fav:[0,0,0],dog:[0,0,0],over:[0,0,0],under:[0,0,0],home:[0,0,0],away:[0,0,0],
-    teams:{},seq:[],weeks:[],parl:{tried:0,hit:0,lastLeg:0},wolf:0,best:null,h2h:{}};
+    teams:{},seq:[],weeks:[],parl:{tried:0,hit:0,lastLeg:0,close:0},wolf:0,best:null,h2h:{},
+    mk:{s:[0,0],o:[0,0]},bestDay:null,contra:0,withMaj:0,beatL:0,beatW:0,push:0,bigDog:null,prime:[0,0],agree:{},firsts:0,lasts:0,top2:0,wkCount:0,blow:null};
   const add=(a,r)=>{a[0]++;if(r===true)a[1]++;if(r==='push')a[2]++;};
   nums.forEach(n=>{
     const week=S.weeks[n],w=subWeek(key,n);if(!w||!w.at)return;
@@ -2462,6 +2519,23 @@ function plStats(key){
       if(g.nc)return;const pk=w.p&&w.p[gid];if(!pk)return;
       const rs=pk.s?evalSpread(g,pk.s,true):null,ro=pk.o?evalOU(g,pk.o,true):null;
       if(rs===true&&ro===true)out.combo++;
+      const scr=gscore(g,true);
+      if(scr){
+        // Margins: how close each graded pick was (to the half point).
+        if(rs!==null&&rs!=='push'){const mine=pk.s==='away'?scr[0]:scr[1],opp=pk.s==='away'?scr[1]:scr[0],line=pk.s==='away'?-g.sp:g.sp,m=Math.abs(mine+line-opp);
+          if(m<=1){if(rs)out.beatW++;else out.beatL++;}
+          if(rs&&line>0&&(!out.bigDog||line>out.bigDog.l))out.bigDog={l:line,t:pk.s==='away'?g.away:g.home,n};
+          if(rs&&(!out.blow||mine-opp>out.blow.by))out.blow={by:mine-opp,t:pk.s==='away'?g.away:g.home,n};}
+        if(ro!==null&&ro!=='push'){const m=Math.abs(scr[0]+scr[1]-g.tot);if(m<=1){if(ro)out.beatW++;else out.beatL++;}}
+        if(rs==='push')out.push++;if(ro==='push')out.push++;
+        if(rs===true||rs===false){out.mk.s[1]++;if(rs)out.mk.s[0]++;}if(ro===true||ro===false){out.mk.o[1]++;if(ro)out.mk.o[0]++;}
+        const tag=kickTag(g.kick);if(tag==='TNF'||tag==='SNF'||tag==='MNF')[rs,ro].forEach(r=>{if(r===true)out.prime[0]++;else if(r===false)out.prime[1]++;});
+      }
+      // Going with or against the room, and how often they agree with each other player.
+      players().forEach(p=>{if(p.key===key)return;const x=subWeek(p.key,n),o=x&&x.p&&x.p[gid];if(!o)return;
+        ['s','o'].forEach(m=>{if(!pk[m]||!o[m])return;const A=out.agree[p.key]=out.agree[p.key]||[0,0];A[1]++;if(o[m]===pk[m])A[0]++;});});
+      ['s','o'].forEach(m=>{if(!pk[m])return;const sides=players().map(p=>{const x=subWeek(p.key,n);return x&&x.p&&x.p[gid]&&x.p[gid][m];}).filter(Boolean);
+        if(sides.length<3)return;const same=sides.filter(v=>v===pk[m]).length;if(same*2<sides.length)out.contra++;else if(same*2>sides.length)out.withMaj++;});
       if(rs!==null){
         if(rs!=='push'){out.picks++;if(rs)out.hits++;}
         const line=pk.s==='away'?-g.sp:g.sp,tm=pk.s==='away'?g.away:g.home;
@@ -2476,10 +2550,13 @@ function plStats(key){
     });
     if(!weekComplete(week))return;
     const sc=scoreWeek(week,w,true);
-    out.weeks.push({n,t:sc.total});if(!out.best||sc.total>out.best.t)out.best={n,t:sc.total};
+    out.weeks.push({n,t:sc.total});if(sc.evaluated>=8&&(!out.bestDay||sc.correct/sc.evaluated>out.bestDay.c/out.bestDay.e))out.bestDay={n,c:sc.correct,e:sc.evaluated};if(!out.best||sc.total>out.best.t)out.best={n,t:sc.total};
+    {const tots=players().map(p=>{const o=subWeek(p.key,n);return o&&o.at?scoreWeek(week,o,true).total:null;}).filter(x=>x!=null);
+     if(tots.length>1){out.wkCount++;const pl=1+tots.filter(x=>x>sc.total).length;if(pl===1)out.firsts++;if(pl<=2)out.top2++;if(sc.total===Math.min(...tots))out.lasts++;}}
     if(!w.manual&&hasParlay(week)&&(w.parlay||[]).length===5){
       out.parl.tried++;if(sc.parlayState==='hit')out.parl.hit++;
       else if(sc.parlayState==='miss'){
+        {const won=sc.legs.filter(x=>x===true).length;if(won>out.parl.close)out.parl.close=won;}
         // Died on the last leg: every leg but the latest-kicking one hit (or dropped), and that one lost.
         const legs=(w.parlay||[]).map((l,i)=>({l,r:sc.legs[i],k:String((week.games[l.g]||{}).kick||'')})).sort((a,b)=>a.k.localeCompare(b.k));
         const last=legs[legs.length-1];if(last.r===false&&legs.slice(0,-1).every(x=>x.r!==false))out.parl.lastLeg++;
@@ -2503,14 +2580,14 @@ function viewPlayers(){
   const ps=players();if(!ps.length)return '<p class="muted">No players yet.</p>';
   if(!S.profKey||!ps.some(p=>p.key===S.profKey))S.profKey=ps.some(p=>p.key===S.me)?S.me:(S.selPlayer&&ps.some(p=>p.key===S.selPlayer)?S.selPlayer:ps[0].key);
   const key=S.profKey,P=ps.find(p=>p.key===key),L=plLeague(),st=L.all.find(x=>x.key===key);
-  const cs=computeSeason(S.cfg,S.weeks,S.entries),row=cs.list.find(r=>r.key===key)||{points:0,won:0},pos=1+cs.list.filter(r=>r.points>row.points).length;
+  const cs=computeSeason(S.cfg,S.weeks,S.entries),row=cs.list.find(r=>r.key===key)||{points:0,won:0},pos=Math.max(1,stRank(cs.list,cs.list.indexOf(row)));
   const hp=(()=>{try{return hofData().people.find(x=>x.key===key);}catch(e){return null;}})(),titles=hp?hp.titles.length:0;
   const pct=(a,b)=>b?Math.round(a/b*1000)/10:null,fmt=v=>v==null?'–':v+'%';
   const rate=pct(st.hits,st.picks),lr=L.rate==null?null:Math.round(L.rate*10)/10;
   const mostCombo=L.all.length>1&&st.combo>0&&L.all.every(x=>x.key===key||x.combo<st.combo);
   let h=pageHero({noSeason:true,eyebrow:curSeasonLabel()+' Season',title:'Players',pill:{t:ordinal(pos)+' · '+row.points+' pts',c:''},
     html:'<div class="pfhead"><span class="pfav">'+esc(abbr(P))+'</span><div><div style="font-size:1.25rem;font-weight:800">'+esc(P.name)+(key===S.me?' <small style="opacity:.6;font-weight:700">(you)</small>':'')+'</div>'+
-      '<div class="pfline">'+[ordinal(pos)+' place',row.points+' pts',row.won+' week'+(row.won===1?'':'s')+' won',titles?titles+'× champ':''].filter(Boolean).join(' · ')+'</div></div></div>'});
+      '<div class="pfline">'+[ordinal(pos)+' place',row.points+' pts',row.won+' week'+(row.won===1?'':'s')+' won'].filter(Boolean).join(' · ')+'</div></div></div>'});
   h+=roster('profsel',ps.map(p=>({key:p.key,name:p.name,ab:abbr(p),sel:p.key===key,me:p.key===S.me,st:'all',sub:''})));
   if(!st.picks&&!st.weeks.length)return h+'<section class="dcard"><p class="dfoot">'+esc(P.name)+'\'s stats will show up here once their first picked game is final.</p></section>';
   const tile=(v,l,sub,cls,hl)=>'<div class="ttile'+(hl?' hl':'')+'"><span class="tv">'+v+'</span><span class="tl">'+l+'</span>'+(sub?'<span class="pfsub '+(cls||'')+'">'+sub+'</span>':'')+'</div>';
@@ -2537,15 +2614,26 @@ function viewPlayers(){
     h+='<section class="dcard"><div class="thead">Against the spread</div><div class="pfteams"><div><h4 class="up">Money teams</h4>'+(good.length?'<ul>'+good.map(li).join('')+'</ul>':'<p class="pfsub">None yet</p>')+'</div>'+
       '<div><h4 class="dn">Kryptonite</h4>'+(bad.length?'<ul>'+bad.map(li).join('')+'</ul>':'<p class="pfsub">None yet</p>')+'</div></div><div class="dfoot">Teams picked to cover at least 3 times</div></section>';
   }
-  // Weekly chart
+  // Weekly chart: a column per week with the score on top, the league average as a tick across it, and the
+  // player's finish that week underneath. Gold = won the week; bright = beat the average; dim = below it.
   if(st.weeks.length){
-    const W=320,H=90,n=st.weeks.length,bw=Math.min(22,(W-8)/n-4),mx=Math.max(1,...st.weeks.map(w=>w.t),...st.weeks.map(w=>L.avgW[w.n]||0)),y=v=>H-14-(v/mx)*(H-24);
-    let bars='',avg='';
-    st.weeks.forEach((w,i)=>{const x=4+i*((W-8)/n)+(((W-8)/n)-bw)/2,won=(cs.winners[w.n]||[]).includes(key);
-      bars+='<rect class="bar'+(won?' win':'')+'" x="'+x.toFixed(1)+'" y="'+y(w.t).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,(H-14)-y(w.t)).toFixed(1)+'" rx="3"><title>'+esc(wname(w.n))+': '+w.t+'</title></rect><text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle">'+w.n+'</text>';
-      const a=L.avgW[w.n];if(a!=null)avg+=(avg?' L':'M')+(x+bw/2).toFixed(1)+' '+y(a).toFixed(1);});
-    h+='<section class="dcard"><div class="thead">Points by week</div><svg class="pfchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Points each week">'+bars+(n>1?'<path class="avg" fill="none" d="'+avg+'"/>':'')+'</svg>'+
-      '<div class="dfoot">Gold = won the week · Dashed line = league average'+(st.best?' · Best: '+st.best.t+' in '+esc(wname(st.best.n)):'')+'</div></section>';
+    const mx=Math.max(1,...st.weeks.map(w=>w.t),...st.weeks.map(w=>L.avgW[w.n]||0)),r1=x=>Math.round(x*10)/10;
+    const fin=w=>{const all=players().map(p=>{const o=subWeek(p.key,w.n);return o&&o.at?scoreWeek(S.weeks[w.n],o,true).total:null;}).filter(x=>x!=null);return 1+all.filter(x=>x>w.t).length;};
+    const cols=st.weeks.map(w=>{const a=L.avgW[w.n],won=(cs.winners[w.n]||[]).includes(key),cls=won?'win':a!=null&&w.t>=a?'up':'dn',pl=fin(w);
+      return '<div class="pfcol '+cls+'" title="'+esc(wname(w.n))+': '+w.t+' pts · league avg '+(a!=null?r1(a):'–')+' · '+ordinal(pl)+'"><div class="pfplot"><div class="pfin">'+
+        (a!=null?'<i class="pfavg" style="bottom:'+(a/mx*100).toFixed(1)+'%"></i>':'')+
+        '<div class="pfbarv" style="height:'+Math.max(2,w.t/mx*100).toFixed(1)+'%"><b>'+w.t+'</b></div></div></div>'+
+        '<span class="pfwk">'+(S.weeks[w.n]&&S.weeks[w.n].round?esc(ROUND_SHORT[S.weeks[w.n].round]||'P'):'W'+w.n)+'</span><span class="pfpl'+(pl===1?' p1':'')+'">'+ordinal(pl)+'</span></div>';}).join('');
+    const tot=st.weeks.reduce((a,w)=>a+w.t,0),avgMe=tot/st.weeks.length,lg=st.weeks.map(w=>L.avgW[w.n]).filter(x=>x!=null),avgL=lg.length?lg.reduce((a,b)=>a+b,0)/lg.length:null;
+    const above=st.weeks.filter(w=>L.avgW[w.n]!=null&&w.t>=L.avgW[w.n]).length,worst=st.weeks.reduce((a,w)=>!a||w.t<a.t?w:a,null);
+    h+='<section class="dcard"><div class="thead">Points by week</div>'+
+      '<div class="ttiles n3" style="margin:0 0 14px">'+
+        '<div class="ttile"><span class="tv">'+r1(avgMe)+'</span><span class="tl">Avg per week</span>'+(avgL!=null?'<span class="pfsub '+(avgMe>=avgL?'up':'dn')+'">League '+r1(avgL)+'</span>':'')+'</div>'+
+        '<div class="ttile"><span class="tv">'+st.best.t+'</span><span class="tl">Best week</span><span class="pfsub">'+esc(wname(st.best.n))+'</span></div>'+
+        '<div class="ttile"><span class="tv">'+above+'<small style="font-size:.9rem;opacity:.6">/'+st.weeks.length+'</small></span><span class="tl">Above avg</span><span class="pfsub">Worst: '+worst.t+' ('+esc(wname(worst.n))+')</span></div></div>'+
+      '<div class="pfcols">'+cols+'</div>'+
+      '<div class="pfkey"><span><i class="k win"></i>Won the week</span><span><i class="k up"></i>Above league avg</span><span><i class="k dn"></i>Below</span><span><i class="k avg"></i>League avg</span></div>'+
+      '<div class="dfoot" style="margin-top:4px">Number under each week = where they finished that week</div></section>';
   }
   // Head to head
   const hh=ps.filter(p=>p.key!==key&&st.h2h[p.key]);
@@ -2553,12 +2641,113 @@ function viewPlayers(){
     h+='<section class="dcard"><div class="thead">Head to head</div><div class="pfh2h">'+hh.map(p=>{const r=st.h2h[p.key],c=r[0]>r[1]?'up':r[0]<r[1]?'dn':'';
       return '<span class="lbname">'+stAv(p.key,p.name)+'vs '+esc(p.name)+'</span><span class="r '+c+'">'+r[0]+'–'+r[1]+(r[2]?'–'+r[2]:'')+'</span>';}).join('')+'</div><div class="dfoot">Weekly scores, finished weeks only</div></section>';
   }
+  // Fun facts: each one only shows when it says something about this player. "Most in the league" where they lead.
+  const lead=(f,low)=>{const v=f(st);if(!v)return false;return L.all.every(x=>x.key===key||(low?f(x)>v:f(x)<v));};
+  const most=(f)=>lead(f)?' · most in the league':'';
+  const pr=(a,b)=>b?Math.round(a/b*100):0,team1=Object.entries(st.teams).map(([t,r])=>({t,n:r[0]+r[1],w:r[0],l:r[1]})).sort((a,b)=>b.n-a.n)[0];
   const facts=[];
-  if(st.wolf)facts.push(st.wolf+' lone-wolf pick'+(st.wolf===1?'':'s')+' that hit (nobody else on that side)');
-  if(st.streak.cur>=3)facts.push('On a '+st.streak.cur+'-pick hot streak right now');
-  if(hp&&hp.seasons>1)facts.push('All-time: '+hp.points+' pts over '+hp.seasons+' seasons'+(titles?' · champion '+hp.titles.map(t=>t.replace(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/,'$2–$4')).join(', '):''));
-  if(facts.length)h+='<section class="dcard"><div class="thead">Fun facts</div><ul class="pffacts">'+facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></section>';
+  const F=(score,text)=>facts.push({score,text});
+  if(st.wolf)F((lead(x=>x.wolf)?12:3),st.wolf+' lone-wolf pick'+(st.wolf===1?'':'s')+' that hit (nobody else on that side)'+most(x=>x.wolf));
+  const cTot=st.contra+st.withMaj;if(cTot>=10){const c=pr(st.contra,cTot);
+    if(lead(x=>pr(x.contra,x.contra+x.withMaj)))F(9,'The contrarian: goes against most of the group on '+c+'% of picks, more than anyone');
+    else if(lead(x=>pr(x.contra,x.contra+x.withMaj)||999,true))F(7,'Runs with the pack: only goes against the group on '+c+'% of picks, the least in the league');}
+  // Close calls (decided by a point or less): only worth a line when the luck clearly ran one way.
+  const net=x=>x.beatW-x.beatL,cc=st.beatW+st.beatL;
+  if(cc){if(lead(x=>net(x)+100))F(10,'Luckiest in the league: '+st.beatW+'–'+st.beatL+' on picks decided by a point or less');
+    else if(lead(x=>net(x)+100,true))F(10,'Unluckiest in the league: '+st.beatW+'–'+st.beatL+' on picks decided by a point or less');
+    else if(Math.abs(net(st))>=3)F(4,(net(st)>0?'Good luck: ':'Bad luck: ')+st.beatW+'–'+st.beatL+' on picks decided by a point or less');}
+  if(st.push>=2&&lead(x=>x.push))F(4,st.push+' pushes, the most in the league');
+  {const sp=st.mk.s,ou=st.mk.o;if(sp[1]>=10&&ou[1]>=10){const a=pr(sp[0],sp[1]),b=pr(ou[0],ou[1]);if(Math.abs(a-b)>=6)F(7,a>b?'Better against the spread ('+a+'%) than on totals ('+b+'%)':'Better on totals ('+b+'%) than against the spread ('+a+'%)');}}
+  if(st.bestDay&&st.bestDay.c/st.bestDay.e>=0.6)F(lead(x=>x.bestDay?x.bestDay.c/x.bestDay.e:0)?11:5,'Sharpest week: '+st.bestDay.c+' of '+st.bestDay.e+' picks right in '+wname(st.bestDay.n)+(lead(x=>x.bestDay?x.bestDay.c/x.bestDay.e:0)?', the best in the league':''));
+  if(st.bigDog&&st.bigDog.l>=6)F(lead(x=>x.bigDog?x.bigDog.l:0)?9:4,'Biggest underdog call: +'+st.bigDog.l+' '+st.bigDog.t+' covered in '+wname(st.bigDog.n));
+  if(team1&&team1.n>=5)F(team1.w-team1.l>=3||team1.l-team1.w>=3?6:3,'Favorite team to pick: the '+team1.t+', '+team1.n+' times ('+team1.w+'–'+team1.l+' against the spread)');
+  const pt=st.prime[0]+st.prime[1];if(pt>=6){const pp=pr(st.prime[0],pt);if(pp>=60||pp<=40)F(7,(pp>=60?'Prime-time player: ':'Prime-time struggles: ')+st.prime[0]+'–'+st.prime[1]+' on Thursday, Sunday and Monday night games ('+pp+'%)');}
+  const ag=Object.entries(st.agree).filter(([,a])=>a[1]>=10).map(([k,a])=>({k,p:pr(a[0],a[1])})).sort((a,b)=>b.p-a.p);
+  if(ag.length>=2){F(6,'Picks most like '+pname(ag[0].k)+' (same side '+ag[0].p+'% of the time) and least like '+pname(ag[ag.length-1].k)+' ('+ag[ag.length-1].p+'%)');}
+  if(st.wkCount>=3){
+    if(st.top2>=Math.ceil(st.wkCount/2))F(6,'Finished top 2 in '+st.top2+' of '+st.wkCount+' weeks');
+    if(st.lasts)F(3+st.lasts+(lead(x=>x.lasts)?3:0),'Finished last '+st.lasts+' time'+(st.lasts===1?'':'s')+most(x=>x.lasts));
+    else F(5,'Has never finished last in a week this season');
+  }
+  if(st.parl.close>=4)F(7,'Closest parlay: '+st.parl.close+' of 5 legs hit before one lost');
+  const rec=st.weeks.slice(-3);if(rec.length===3&&st.weeks.length>=6){
+    const rAvg=rec.reduce((a,w)=>a+w.t,0)/3,all=st.weeks.reduce((a,w)=>a+w.t,0)/st.weeks.length;
+    if(rAvg>=all*1.25)F(8,'Heating up: '+Math.round(rAvg*10)/10+' a week over the last 3, up from '+Math.round(all*10)/10+' on the season');
+    else if(rAvg<=all*0.75)F(8,'Cooling off: '+Math.round(rAvg*10)/10+' a week over the last 3, down from '+Math.round(all*10)/10+' on the season');}
+  if(st.streak.cur>=3)F(8,'On a '+st.streak.cur+'-pick hot streak right now');
+  if(hp&&hp.seasons>1)F(1,'All-time: '+hp.points+' pts over '+hp.seasons+' seasons');
+  facts.sort((a,b)=>b.score-a.score);
+  if(facts.length)h+='<section class="dcard"><div class="thead">Fun facts</div><ul class="pffacts">'+facts.slice(0,7).map(f=>'<li>'+esc(f.text)+'</li>').join('')+'</ul></section>';
   return h;
+}
+/* ---------- Title race (clinch / elimination) ---------- */
+// From Wild Card week on: each player's best possible finish = points now + the most every remaining playoff game
+// could still give them (double points, +6 for both picks) + a parlay that can still hit + futures whose team is
+// still alive. Teams count as alive unless we know they're out, and players with no picks yet are assumed to make
+// them, so "eliminated" and "clinched" are only shown when they're certain.
+const ROUND_GAMES={'Wild Card':6,'Divisional':4,'Conference Championships':2,'Super Bowl':1};
+function teamsOut(){
+  const out=new Set(),wk=ROUNDS.map(r=>Object.values(S.weeks).find(w=>w.round===r)||null);
+  wk.forEach((w,i)=>{if(!w)return;const inR=new Set();Object.values(w.games||{}).forEach(g=>{inR.add(g.away);inR.add(g.home);
+      const sc=gscore(g,true);if(sc&&sc[0]!==sc[1])out.add(sc[0]>sc[1]?g.home:g.away);});
+    // Every team still alive plays in each round after the Wild Card (Wild Card week has the two byes missing).
+    if(i>=1)[...AFC,...NFC].forEach(t=>{if(!inR.has(t))out.add(t);});});
+  return out;
+}
+function raceData(){
+  const post=Object.keys(S.weeks).map(Number).filter(n=>S.weeks[n].round);
+  if(!post.length)return null;
+  const cs=computeSeason(S.cfg,S.weeks,S.entries),fr=S.cfg.futuresResult||{},out=teamsOut();
+  const rows=cs.list.map(r=>{
+    let max=r.points;
+    ROUNDS.forEach(rd=>{
+      const n=post.find(x=>S.weeks[x].round===rd),week=n!=null?S.weeks[n]:null;
+      if(!week){max+=ROUND_GAMES[rd]*6+(ROUND_GAMES[rd]>=5?20:0);return;}
+      const w=subWeek(r.key,n),mult=weekMult(week);
+      Object.entries(week.games||{}).forEach(([gid,g])=>{
+        if(g.nc||gscore(g,true))return;
+        const pk=(w&&w.p&&w.p[gid])||{};
+        if(started(g)){const k=(pk.s?1:0)+(pk.o?1:0);max+=k===2?3*mult:k*mult;}
+        else max+=3*mult; // still open: both picks can be made and hit
+      });
+      if(hasParlay(week)){
+        const sc=w?scoreWeek(week,w,true):null,legs=(w&&w.parlay)||[];
+        if(!sc||sc.parlayState==='pending'||sc.parlayState==='none'){
+          // Not hit or lost yet: it can still pay if every leg is alive and there's time to fill the rest.
+          const pj=w&&legs.length?projWeek(week,w,true):null,open=Object.values(week.games).filter(g=>!started(g)).length;
+          if(legs.length===5?(pj&&pj.parlayAlive):(open>=5-legs.length&&(!pj||legs.every(l=>{const c=pickChance(week.games[l.g],l.m,l.v,l.l!=null?(l.m==='s'?(l.v==='home'?l.l:-l.l):l.l):null,true);return c==null||c>0;}))))
+            max+=pj?pj.pay:20;
+        }
+      }
+    });
+    const f=S.entries[r.key]&&S.entries[r.key].futures;
+    [['afc',10],['nfc',10],['sb',20]].forEach(([k,v])=>{if(fr[k])return;const t=f&&f.at&&f[k];if(t&&!out.has(t))max+=v;});
+    return {key:r.key,name:r.name,now:r.points,points:r.points,won:r.won,cpp:r.cpp,max};
+  });
+  const lead=Math.max(...rows.map(r=>r.now));
+  rows.forEach(r=>{
+    const others=rows.filter(x=>x.key!==r.key),bestOther=Math.max(...others.map(x=>x.max));
+    r.clinch=r.now>bestOther?'title':r.now===bestOther&&r.now===lead?'tie':null;
+    r.out=r.max<lead;
+    r.need=Math.max(0,lead-r.now);
+  });
+  const done=ROUNDS.every(rd=>{const n=post.find(x=>S.weeks[x].round===rd);return n!=null&&weekComplete(S.weeks[n]);});
+  return {rows,lead,done};
+}
+function raceCard(){
+  const d=raceData();if(!d||d.done)return '';
+  const top=Math.max(1,...d.rows.map(r=>r.max)),lo=Math.min(...d.rows.map(r=>r.now)),base=Math.max(0,lo-10),pc=v=>((v-base)/(top-base)*100).toFixed(1);
+  const champ=d.rows.find(r=>r.clinch==='title');
+  const rows=d.rows.map((r,i)=>{
+    const st=r.clinch==='title'?['Clinched the title','cl']:r.clinch==='tie'?['Clinched at least a tie on points','cl']:r.out?['Eliminated','el']:i===0?['Leading','ld']:r.need===0?['Tied · '+(stTieWhy(d.rows[i-1],r)||'even')+(stTieWhy(d.rows[i-1],r)?' tiebreak':''),'al']:['Alive · '+r.need+' back','al'];
+    const pos=stRank(d.rows,i);
+    return '<li class="rc '+st[1]+(pos===2?' p2':pos===3?' p3':'')+'"><div class="rch"><span class="lbname">'+stAv(r.key,r.name)+esc(r.name)+(r.key===S.me?' <small>(you)</small>':'')+'</span><span class="rcst">'+esc(st[0])+'</span></div>'+
+      '<div class="rctrack"><span class="rcnow" style="width:'+pc(r.now)+'%"></span><span class="rcpot" style="left:'+pc(r.now)+'%;width:'+(pc(r.max)-pc(r.now)).toFixed(1)+'%"></span><i class="rclead" style="left:'+pc(d.lead)+'%"></i></div>'+
+      '<div class="rcnums"><span>'+r.now+' now</span><span>best case '+r.max+'</span></div></li>';}).join('');
+  const alive=d.rows.filter(r=>!r.out).length;
+  return '<section class="dcard race"><div class="thead">Title race</div><div class="tnote">'+(champ?esc(champ.name)+' can\'t be caught.':alive+' still alive for the title')+'</div><ol class="rclist">'+rows+'</ol>'+
+    '<div class="pfkey"><span><i class="k"></i>Points now</span><span><i class="k pot"></i>Still possible</span><span><i class="k ldl"></i>Leader\'s total</span></div>'+
+    '<div class="dfoot">Best case = every remaining playoff pick hits (double points), a parlay that can still hit, and futures whose team is still alive. A bar that can\'t reach the leader\'s line is eliminated.</div></section>';
 }
 /* ---------- Futures ---------- */
 // Futures as one card per player: AFC, NFC and Super Bowl picks with logos, and a check or cross once decided.
@@ -2614,7 +2803,8 @@ function hofData(){
     }));
   });
   let live=null;
-  if(S.cfg&&S.got.cfg){
+  // This season counts once (if it has also been saved into the past seasons, that copy is used instead).
+  if(S.cfg&&S.got.cfg&&!SEASONS.some(x=>x.id===curSeasonLabel())){
     const cs=computeSeason(S.cfg,S.weeks,S.entries);
     cs.list.forEach(r=>{const p=add(r.key,r.name);p.points+=r.points;p.won+=r.won;p.seasons++;});
     cs.nums.forEach(n=>players().forEach(p=>{
@@ -2625,7 +2815,17 @@ function hofData(){
       if(!S.weeks[n].round&&weekComplete(S.weeks[n])&&!w.manual){const poss=2*Object.keys(S.weeks[n].games||{}).length;if(poss)pcts.push({val:sc.correct/poss*100,who:p.name,when:curSeasonLabel()+', '+wname(n),ord:curSeasonLabel()+String(n).padStart(2,'0'),sid:'cur',n,key:p.key});}
       if(sc.parlayState==='hit')add(p.key,p.name).parlays++;
     }));
-    if(cs.list[0]&&cs.list[0].points>0)live={yr:curSeasonLabel(),name:cs.list[0].name,pts:cs.list[0].points};
+    const yr=curSeasonLabel(),top=cs.list[0],second=cs.list[1];
+    // Season over (the Super Bowl week is final): crown the champion and count the season's records, same as a past season.
+    if(seasonOver()&&top){
+      const by=second?top.points-second.points:null;
+      people[top.key].titles.push(yr);champs.push({yr,name:top.name,pts:top.points,by,tb:second&&by===0?stTieWhy(top,second):''});
+      if(second&&better(recs.margin,by))recs.margin={val:by,who:top.name,when:yr,sid:'cur'};
+      cs.list.forEach(r=>{if(better(recs.seasonWon,r.won))recs.seasonWon={val:r.won,who:r.name,when:yr,sid:'cur'};if(better(recs.seasonPts,r.points))recs.seasonPts={val:r.points,who:r.name,when:yr,sid:'cur'};});
+    }else if(top&&top.points>0){
+      let clinched=false;try{const d=raceData();clinched=!!(d&&d.rows.find(r=>r.key===top.key&&r.clinch==='title'));}catch(e){}
+      live={yr,name:top.name,pts:top.points,clinched};
+    }
   }
   if(lows.length){const m=Math.min(...lows.map(x=>x.val)),all=lows.filter(x=>x.val===m).sort((a,b)=>a.ord.localeCompare(b.ord));
     recs.low={val:m,who:[...new Set(all.map(x=>x.who))].join(', '),when:all.length===1?all[0].when:(all.length+' times, first in '+all[0].when),sid:all[0].sid,n:all[0].n,key:all[0].key};}
@@ -2646,8 +2846,8 @@ function viewHof(){
   h+='<div class="hof-crest">'+CROWN+'<h2 class="gold">Hall of Fame</h2><span class="tag">The champions and record holders of the MLFL</span></div>';
   if(!S.hofNoMusic)h+='<button type="button" id="hof-toggle" class="hof-sound" data-act="hofmusic"></button>';
   h+='<div class="hof-rule">Champions</div><div class="hof-champs">'+
-    (D.live?'<div class="hof-plaque live"><span class="yr">'+esc(D.live.yr)+'</span><span class="nm gold">'+esc(D.live.name)+'</span><span class="pts">leads with '+D.live.pts+' points · season in progress</span></div>':'')+
-    D.champs.slice().reverse().map(c=>'<div class="hof-plaque">'+CROWN+'<span class="yr">'+esc(c.yr)+'</span><span class="nm gold">'+esc(c.name)+'</span><span class="pts">'+c.pts+' points'+(c.by!=null?', won by '+c.by:'')+'</span></div>').join('')+'</div>';
+    (D.live?'<div class="hof-plaque live"><span class="yr">'+esc(D.live.yr)+'</span><span class="nm gold">'+esc(D.live.name)+'</span><span class="pts">'+(D.live.clinched?'has clinched the title with '+D.live.pts+' points · crowned after the Super Bowl':'leads with '+D.live.pts+' points · season in progress')+'</span></div>':'')+
+    D.champs.slice().reverse().map(c=>'<div class="hof-plaque">'+CROWN+'<span class="yr">'+esc(c.yr)+'</span><span class="nm gold">'+esc(c.name)+'</span><span class="pts">'+c.pts+' points'+(c.by!=null?(c.by===0?', won on '+(c.tb||'tiebreak')+(c.tb?' tiebreak':''):', won by '+c.by):'')+'</span></div>').join('')+'</div>';
   // Titles: one card per member — crowns and the seasons they won, then their career numbers.
   const shortYr=y=>{const m=String(y).match(/^(\d{4})-(\d{2})(\d{2})$/);return m?m[1].slice(2)+'–'+m[3]:y;};
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
@@ -2830,9 +3030,48 @@ function viewCommish(){
     '</tbody></table></div><div class="pad bar"><button class="btn" data-act="addrow">Add a game</button><button class="btn primary" data-act="saveboard">Save games and scores</button><span class="muted small">Home spread is the home team\'s line, such as -2.5. The away line is the opposite.</span></div></section>';
   return h+adminRest();
 }
+// ---- History: every save of data.json is a GitHub commit. List the recent ones; preview or put one back. ----
+function adminHistory(){
+  const H=S.hist||{};
+  let b='<section class="card"><h3>History and restore</h3><div class="pad stack"><p class="muted small">Every save (yours, players\' picks and the score robot) is kept by GitHub. If something goes wrong, preview an older version and put it back. Restoring is saved as a new version too, so it can be undone the same way.</p>';
+  if(!H.list)b+='<div><button class="btn" data-act="histload">'+(H.busy?'Loading…':'Show recent saves')+'</button></div>';
+  else{
+    b+='<div class="bar"><button class="btn" data-act="histload">Refresh</button>'+(H.more?'<button class="btn" data-act="histmore">Show older</button>':'')+'</div><ol class="hist">'+H.list.map((c,i)=>{
+      const who=/github-actions|\[bot\]/i.test(c.who)?'Robot':c.who,pv=H.pv&&H.pv.sha===c.sha?H.pv:null;
+      return '<li'+(pv?' class="open"':'')+'><div class="hrow"><span class="hwhen">'+esc(chi(c.at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</span><span class="hmsg">'+esc(c.msg)+'<small>'+esc(who)+(i===0?' · current version':'')+'</small></span>'+
+        (i===0?'':'<button class="btn sm" data-act="histpv" data-sha="'+esc(c.sha)+'">'+(pv?'Hide':'Preview')+'</button>')+'</div>'+
+        (pv?'<div class="hpv">'+(pv.err?'<p class="muted small">'+esc(pv.err)+'</p>':pv.html+'<div class="bar"><button class="btn primary" data-act="histrestore" data-sha="'+esc(c.sha)+'">Put this version back</button></div>')+'</div>':'')+'</li>';}).join('')+'</ol>';
+  }
+  return b+'</div></section>';
+}
+async function histFetch(page){
+  const u='https://api.github.com/repos/'+encodeURIComponent(GH.owner)+'/'+encodeURIComponent(GH.repo)+'/commits?path=data.json&per_page=25&page='+page+'&t='+Date.now();
+  const r=await fetch(u,{headers:ghHdr(),cache:'no-store'});if(!r.ok)throw new Error(r.status);
+  return (await r.json()).map(c=>({sha:c.sha,msg:String((c.commit&&c.commit.message)||'').split('\n')[0],at:(c.commit&&c.commit.author&&c.commit.author.date)||'',who:(c.author&&c.author.login)||(c.commit&&c.commit.author&&c.commit.author.name)||''}));
+}
+async function histVersion(sha){
+  const r=await fetch(ghApi()+'?ref='+encodeURIComponent(sha),{headers:ghHdr(),cache:'no-store'});if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  if(j.content)return JSON.parse(b64dec(j.content));
+  // Files over 1 MB come without content: fetch the raw file instead.
+  const raw=await fetch(ghApi()+'?ref='+encodeURIComponent(sha),{headers:Object.assign(ghHdr(),{Accept:'application/vnd.github.raw'}),cache:'no-store'});if(!raw.ok)throw new Error(raw.status);
+  return await raw.json();
+}
+// What that version looked like, next to now: standings, and whose picks or which weeks differ.
+function histDiff(old){
+  const cOld=computeSeason(old.cfg,old.weeks||{},old.entries||{}),cNow=computeSeason(S.cfg,S.weeks,S.entries);
+  const now={};cNow.list.forEach(r=>now[r.key]=r.points);
+  const rows=cOld.list.map(r=>{const d=(now[r.key]||0)-r.points;return '<tr><td class="l">'+esc(r.name)+'</td><td>'+r.points+'</td><td>'+(now[r.key]!=null?now[r.key]:'–')+'</td><td class="'+(d>0?'up':d<0?'dn':'')+'">'+(d?(d>0?'+':'')+d:'·')+'</td></tr>';}).join('');
+  const ppl=players().filter(p=>JSON.stringify((old.entries||{})[p.key]||null)!==JSON.stringify(S.entries[p.key]||null)).map(p=>p.name);
+  const strip=w=>JSON.stringify(w||null,(k,v)=>k==='live'?undefined:v);
+  const wk=[...new Set(Object.keys(old.weeks||{}).concat(Object.keys(S.weeks)))].filter(n=>strip((old.weeks||{})[n])!==strip(S.weeks[n])).sort((a,b)=>a-b);
+  const notes=[ppl.length?'Picks that differ from now: '+ppl.join(', '):'Everyone\'s picks are the same as now',wk.length?'Weeks with different games or scores: '+wk.map(n=>wname(n)).join(', '):'Games and scores are the same as now'];
+  if(JSON.stringify(old.cfg)!==JSON.stringify(S.cfg))notes.push('League settings are different');
+  return '<table class="htab"><thead><tr><th class="l">Standings</th><th>Then</th><th>Now</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table><ul class="dlist">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+}
 function adminRest(){
   return '<h2 class="grp" id="grp-players">Passkeys</h2>'+adminPasskeys()+
-    '<h2 class="grp" id="grp-settings">League settings</h2><p class="muted small">Tap a section to open it.</p>'+fold('f-mail',adminMail())+fold('f-fut',adminFutures())+fold('f-season',adminSeason());
+    '<h2 class="grp" id="grp-settings">League settings</h2><p class="muted small">Tap a section to open it.</p>'+fold('f-mail',adminMail())+fold('f-fut',adminFutures())+fold('f-season',adminSeason())+fold('f-hist',adminHistory());
 }
 // Settings you rarely touch fold away. Open ones stay open when the page redraws.
 function fold(id,html){
@@ -3059,6 +3298,25 @@ const acts={
       f.at=new Date().toISOString();if(await saveEntry(who,e=>{e.futures=f;})){clearForm('fu-');toast('Future picks submitted.');requestRender(true);}
     });
   },
+  async histload(){S.hist={busy:true};requestRender(true);try{const l=await histFetch(1);S.hist={list:l,page:1,more:l.length===25};}catch(e){S.hist=null;toast('Could not load the history from GitHub. Try again.');}requestRender(true);},
+  async histmore(){const H=S.hist;if(!H)return;try{const l=await histFetch(H.page+1);H.list=H.list.concat(l);H.page++;H.more=l.length===25;}catch(e){toast('Could not load older saves.');}requestRender(true);},
+  async histpv(el){const H=S.hist,sha=el.dataset.sha;if(!H)return;if(H.pv&&H.pv.sha===sha){H.pv=null;requestRender(true);return;}
+    H.pv={sha,html:'<p class="muted small">Loading…</p>'};requestRender(true);
+    try{const d=await histVersion(sha);H.pv={sha,data:d,html:histDiff(d)};}catch(e){H.pv={sha,err:'Could not load that version from GitHub.'};}requestRender(true);},
+  histrestore(el){
+    const H=S.hist,pv=H&&H.pv;if(!pv||pv.sha!==el.dataset.sha||!pv.data)return;const c=H.list.find(x=>x.sha===pv.sha);
+    confirmBox('Put this version back?','<p>The league goes back to how it was on <strong>'+esc(chi(c.at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</strong> ('+esc(c.msg)+'). Anything saved after that, including picks sent since, is undone.</p><p>The current version stays in the history, so you can switch back the same way.</p>','Put it back',async()=>{
+      const old={cfg:S.cfg,weeks:S.weeks,entries:S.entries},d=pv.data;
+      // Live scores aren't part of the saved file; keep the ones on screen.
+      const nw=clone(d.weeks||{});Object.entries(nw).forEach(([n,w])=>Object.entries(w.games||{}).forEach(([gid,g])=>{const og=S.weeks[n]&&S.weeks[n].games&&S.weeks[n].games[gid];if(og&&og.live)g.live=og.live;}));
+      S.cfg=clone(d.cfg);S.weeks=nw;S.entries=clone(d.entries||{});
+      const t=chi(c.at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      S.snap=null;const note='Restored the version from '+t;
+      const ok=await persist(note);
+      if(!ok){S.cfg=old.cfg;S.weeks=old.weeks;S.entries=old.entries;snapTake();toast('Could not restore. Nothing was changed.');requestRender(true);return;}
+      S.hist=null;toast('Restored the version from '+t+'.');requestRender(true);
+    });
+  },
   async setcurrent(){if(await saveDoc('league/config',Object.assign(clone(S.cfg),{currentWeek:S.adminWeek})))toast(wname(S.adminWeek)+' is now the current week.');},
   delweek(){
     const n=S.adminWeek,w=S.weeks[n];if(!w)return;
@@ -3233,7 +3491,7 @@ document.addEventListener('click',ev=>{
 });
 
 async function init(){
-  S.view=['picks','standings','futures','hof','commish'].includes(location.hash.replace('#',''))?location.hash.replace('#',''):'picks';
+  S.view=['picks','standings','players','futures','hof','commish'].includes(location.hash.replace('#',''))?location.hash.replace('#',''):'picks';
   try{const qc=new URLSearchParams(location.search).get('code');if(qc){S.form.pcode=qc;S.view='commish';}}catch(e){}
   render();
   Object.assign(GH,detectRepo());GH.token=ls.get('mlfl.token')||'';S.owner=S.isOwner=!!GH.token;

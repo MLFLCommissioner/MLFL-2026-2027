@@ -1080,6 +1080,10 @@ function playLine(tt,tx,ath){
   // Replay reversed the call: describe what actually counted (the text after "REVERSED.").
   // ESPN sometimes writes the corrected play first and ends with "... challenged the ruling, and the play was REVERSED."
   if((m=t.match(/^(.+?\.)\s+(?:[A-Z][A-Za-z']*(?: [A-Z][A-Za-z']*){0,3}\s+challenged\b|The Replay Official\b|Replay Assistant\b)[\s\S]*?\bREVERSED\.?\s*$/i))&&m[1].length>8)return playLine(ty,m[1],ath)+' · reversed on replay';
+  // Review that kept the call ("...the play was Upheld." / "...confirmed" / "The ruling on the field stands."): show the play, then the outcome.
+  {const rv=t.match(/\s*(?:\b[A-Z][A-Za-z']*(?: [A-Z][A-Za-z']*){0,3}\s+challenged\b|\bThe Replay Official\b|\bReplay Assistant\b)[^.]*?\b(Upheld|confirmed|stands)\b\.?(?:\s*The ruling on the field (?:stands|is confirmed)\.?)?/i);
+   if(rv&&!/REVERSED/i.test(t)){const rest=(t.slice(0,rv.index)+' '+t.slice(rv.index+rv[0].length)).trim();
+     if(rest.length>8)return playLine(ty,rest,ath)+' · '+(/upheld/i.test(rv[1])?'upheld':/confirm/i.test(rv[1])?'confirmed':'call stands')+' on replay';}}
   if((m=t.match(/\bREVERSED\.\s*(.+)$/i)))return playLine(/pass|incomplete/i.test(m[1])?'Pass':ty,m[1],ath)+' · reversed on replay';
   // A score wiped out by a penalty ("TOUCHDOWN NULLIFIED by Penalty … No Play").
   if(/NULLIFIED|\bNo Play\b/i.test(t)&&/TOUCHDOWN|field goal|safety/i.test(t)){m=t.match(/PENALTY on ([A-Z]{2,3})-[^,]+, ([^,]+?),/i);return (/TOUCHDOWN/i.test(t)?'Touchdown':'Score')+' wiped out'+(m?' · '+m[2]+' on '+m[1]:' by a penalty');}

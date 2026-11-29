@@ -1036,6 +1036,9 @@ function scorerLine(tt,tx,ath){
   const nm=x=>String(x||'').trim().replace(/\.(?=[A-Z])/g,'. ').replace(/\s+/g,' ');
   const t=playClean(tx),yd=(t.match(/for (-?\d+) yards?/i)||t.match(/(\d+) (?:yd|yard)s?\b/i)||[])[1];
   const y=yd!=null?(yd==='0'?'':yd+'-yd '):'';let m;
+  // ESPN's scoring summary, defensive or own-team recovery: "Frankie Luvu 34 Yd Fumble Recovery (Matt Gay Kick)".
+  if((m=t.match(/^([A-Z][\w.'-]*(?: [A-Z][\w.'-]*){0,3}) (\d+) Yd (Fumble|Interception|Blocked Punt|Blocked Field Goal|Punt|Kickoff|Missed Field Goal) (?:Recovery|Return)\b/i)))
+    return nm(m[1])+' · '+(m[2]==='0'?'':m[2]+'-yd ')+(m[2]==='0'&&/fumble/i.test(m[3])?'fumble recovery in the end zone':m[3].toLowerCase()+' return');
   // Lateral on the scoring play: the player who got it last scored.
   if(/TOUCHDOWN/i.test(t)&&(m=t.match(/[Ll]ateral to (?:[A-Z]{2,3}-)?([A-Z][\w'-]*(?:\.\s?[A-Z][\w'-]*)*(?: (?:Jr\.|Sr\.|II|III|IV|[A-Z][\w'-]+))*?)(?= to | for |,|\.\s|$)/))){const f=t.match(/to ([A-Z][\w.'-]+(?: [A-Z][\w.'-]+)?) to [A-Z]{2,3} -?\d+ for -?\d+ yards?\. [Ll]ateral/)||t.match(/^([A-Z][\w.'-]+(?: [A-Z][\w.'-]+)?) /);return nm(m[1])+' · lateral'+(f?' from '+nm(f[1]):'');}
   // Missed field goal caught and run back for a touchdown.
@@ -1266,14 +1269,18 @@ async function tdBackfill(g,m){
   const key=g.away+'|'+g.home+'|'+g.kick,cur=S.tdm.get(key)||{},k=m.lp&&m.lp.kind;
   // Also used when we know a touchdown happened (we saw the extra point) but not who scored it.
   if(m.state!=='in'||(cur.td&&cur.td.who)||!m.eid||!m.clock||!m.period||!(k==='hold'||k==='pat'))return;
-  const stamp=m.period+'|'+m.clock;if(S.tdChk[key]===stamp)return;S.tdChk[key]=stamp;
+  const stamp=m.period+'|'+m.clock+'|'+Math.floor(Date.now()/20000);if(S.tdChk[key]===stamp)return;S.tdChk[key]=stamp; // look again every 20s if ESPN is slow
   try{
     const j=await summaryFor(m.eid,stamp);if(!j)return;
     const sp=j.scoringPlays||[],last=sp[sp.length-1];if(!last)return;
     const per=Number(last.period&&last.period.number),clk=String((last.clock&&last.clock.displayValue)||'');
-    if(per!==m.period||clk!==m.clock)return;
+    // The newest scoring play is this one if its time matches, or if its score is the score right now.
+    const scoreNow=last.awayScore!=null&&Number(last.awayScore)===Number(m.sa)&&Number(last.homeScore)===Number(m.sh);
+    if(!scoreNow&&(per!==m.period||clk!==m.clock))return;
     const tt=String((last.type&&last.type.text)||''),tx=String(last.text||''),tid=String((last.team&&last.team.id)||'');
-    const kind=/touchdown/i.test(tt+' '+tx)?'td':/field goal/i.test(tt)?'fg':/safety/i.test(tt)?'sf':null;
+    const st=String((last.scoringType&&(last.scoringType.name||last.scoringType.abbreviation))||'');
+    const kind=/touchdown|^td$/i.test(st)||/touchdown/i.test(tt+' '+tx)?'td':/field.?goal|^fg$/i.test(st)||/field goal/i.test(tt)?'fg':/safety|^sf$/i.test(st)||/safety/i.test(tt)?'sf':
+      /fumble recovery|return/i.test(tt+' '+tx)&&/\(.+(kick|pass|run|failed)\)|two-point/i.test(tx)?'td':null;
     let side=tid&&tid===m.aid?'away':tid&&tid===m.hid?'home':null;if(!kind||!side)return;
     const now=S.tdm.get(key)||{};
     if(now.td&&(now.td.who||now.td.kind!==kind||now.td.side!==side))return; // something newer arrived meanwhile

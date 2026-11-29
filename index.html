@@ -2151,15 +2151,40 @@ function tdWhoRow(td){
   const p=td.pat,pt=p?'<span class="pat '+(p.ok?'ok':'bad')+'">'+(p.two?'2-pt '+(p.ok?'good':'failed'):'Extra point '+(p.ok?'good':'no good'))+'</span>':'';
   return td.who||pt?'<div class="tdwho">'+(td.who?'<span>'+esc(td.who)+'</span>':'')+pt+'</div>':'';
 }
-// Turnover on downs, seen live: the down before the newest play was 4th, and now the other team has the ball
-// without a punt, kick, turnover or score in between.
+// Turnover on downs. Two ways to spot it:
+//  1. Live: the down before the newest play was 4th, and then the other team has the ball (ESPN can switch the
+//     possession a poll or two after the play shows up, so keep watching until the next play).
+//  2. ESPN's play-by-play, which says what down each play started on. Checked when the page first sees a game
+//     (it may have opened right after the play) and whenever the play before was 4th down.
+const TOD_NOT=/punt|field goal|kick|fumble|intercept|touchdown|safety|penalty|kneel|timeout|end of|two-minute/i;
 function todTrack(g,m){
   S.todC=S.todC||{};const key=g.away+'|'+g.home+'|'+g.kick,c=S.todC[key],lp=m.lp,id=lp&&lp.id;
-  if(c&&c.hit&&c.hit===id){if(lp)lp.tod=true;}
-  else if(c&&id&&c.id&&id!==c.id&&!lp.endq&&/^4th/i.test(c.dd||'')&&c.poss&&m.poss&&m.poss!==c.poss&&
-    !/punt|field goal|kick|fumble|intercept|touchdown|safety|penalty|kneel/i.test(String(lp.tt||'')+' '+String(lp.raw||lp.play||''))){lp.tod=true;c.hit=id;}
-  // Remember the down and possession that go with the newest play (ESPN can fill them in a poll or two later).
-  if(lp&&!lp.endq&&id){if(!c||c.id!==id)S.todC[key]={hit:c&&c.hit,id,dd:m.dd,poss:m.poss};else if(m.dd&&m.poss){c.dd=m.dd;c.poss=m.poss;}}
+  if(!lp||lp.endq||!id){if(c&&c.hit&&lp&&lp.endq)lp.tod=lp.tod||false;return;}
+  const plain=!TOD_NOT.test(String(lp.tt||'')+' '+String(lp.raw||lp.play||''));
+  if(!c||c.id!==id){
+    const was4=!!(c&&/^4th/i.test(c.dd||''));
+    S.todC[key]={id,dd:m.dd,poss:m.poss,hit:c&&c.hit,pend:was4&&plain?{id,from:c.poss}:null};
+    if(plain&&(!c||was4))todCheck(g,m,key,id);
+  }else if(m.dd&&m.poss){c.dd=m.dd;c.poss=m.poss;}
+  const C=S.todC[key];
+  if(C.pend&&C.pend.id===id&&C.pend.from&&m.poss&&m.poss!==C.pend.from)C.hit=id;
+  if(C.hit===id)lp.tod=true;
+}
+async function todCheck(g,m,key,id,tries){
+  tries=tries||0;
+  if(!m.eid)return;
+  try{
+    const j=await summaryFor(m.eid,'tod|'+id+'|'+tries);if(!j||!j.drives)return;
+    const ds=[].concat(j.drives.previous||[],j.drives.current?[j.drives.current]:[]),plays=[];
+    ds.forEach(d=>(d.plays||[]).forEach(p=>plays.push(p)));
+    let p=plays.find(x=>String(x.id)===String(id));
+    // ESPN hasn't posted this play to the play-by-play yet: look again in 15s (up to 3 times) while it's still the newest play.
+    if(!p){if(tries<3)setTimeout(()=>{const C=S.todC[key];if(C&&C.id===id)todCheck(g,m,key,id,tries+1);},15000);return;}
+    const tt=String((p.type&&p.type.text)||''),tx=String(p.text||''),st=p.start||{},sd=Number(st.down),sdist=Number(st.distance),gain=Number(p.statYardage)||0;
+    if(sd===4&&sdist>0&&gain<sdist&&!TOD_NOT.test(tt+' '+tx)){
+      const C=S.todC[key];if(C&&C.id===id){C.hit=id;if(g.live&&g.live.lp&&g.live.lp.id===id){g.live.lp.tod=true;requestRender();}}
+    }
+  }catch(e){}
 }
 // ---- Touchdown alerts: a banner at the top for each new touchdown in any game being followed. ----
 // Who scored and the extra point fill in as ESPN posts them; tap to jump to the game, or it goes away after 10s.

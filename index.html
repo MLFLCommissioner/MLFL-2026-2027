@@ -754,7 +754,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tsh{display:flex;align-items:center;gap:12px;margin:0 30px 12px 0}.tsh .logo{width:44px;height:44px}.tsh b{display:block;font-size:1.2rem}.tsh small{opacity:.65}
 .tsq{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n,5),34px);gap:4px 0;font-size:.8rem;margin-bottom:12px;font-variant-numeric:tabular-nums;align-items:center}
 .tsq span{text-align:center;opacity:.65}.tsq b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsq .m{opacity:1;font-weight:800;color:#f2c94c}.tsq .t{font-weight:900;opacity:1}
-.tsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.tsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;overscroll-behavior:contain}
 .tsl li{display:grid;grid-template-columns:42px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
 .tsw{font-weight:800;font-size:.85rem;display:flex;flex-direction:column;line-height:1.15}.tsw small{opacity:.6;font-weight:700;font-size:.72rem}
 .tsk{font-size:.66rem;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:3px 6px;background:rgba(255,255,255,.1)}
@@ -2416,12 +2416,14 @@ function patText(x){
   if(/kick|pat|extra point/i.test(x))return 'Extra point '+(bad?(/blocked/i.test(x)?'blocked':'no good'):'good')+(who?' · '+who:'');
   return x;
 }
-// While the scoring panel is open the page behind it can still be scrolled (the dimmed backdrop lets swipes through).
-// A tap outside the panel only closes it: it never presses whatever is underneath.
-document.addEventListener('click',e=>{const sh=document.querySelector('.ovpass .tsheet');if(!sh||sh.contains(e.target))return;
-  e.preventDefault();e.stopPropagation();$('#modal').innerHTML='';},true);
+// While a pop-up window is open the page behind it stays still (iPhones ignore overflow:hidden on the page, so the
+// page is pinned in place and put back where it was when the window closes). Only the window's own list scrolls.
+(function(){let y=null;const lock=()=>{if(y!==null)return;y=window.scrollY;const b=document.body.style;b.position='fixed';b.top=-y+'px';b.left='0';b.right='0';b.width='100%';};
+  const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
+  const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [191,'Nov 29','The page behind the scoring panel and the changelog stays still; only the window scrolls. Tap outside to close.'],
  [190,'Nov 29','Changelog: tap the version number in the top right to see every update.'],
  [189,'Nov 29','The page can be scrolled while a team\'s scoring panel is open; tapping outside it only closes it.'],
  [188,'Nov 29','Scoring panel spells out the try after a touchdown: "Extra point good · Matt Gay", no good, blocked, or the 2-point try.'],
@@ -2466,7 +2468,7 @@ const CHANGELOG=[
 const CHANGELOG_EARLY=['Picks, 5-leg parlay, futures and postseason double points, with daily pick locks','Pick codes by email, passkeys, and visitor browsing','Live scores with a field view, down and distance, timeouts, last play and scoring banners','Rare plays: blocked kicks, returns, onside kicks, safeties, missed field goal returns and more','Injury reports, kickoff weather, TV channel and kickoff countdowns','Live projections and the week scoreboard','Score robot that saves finals, betting lines and futures results, plus automatic new weeks','No contest games, Standings, Futures and Hall of Fame pages'];
 function changelogOpen(){
   const row=x=>'<li'+(x[0]===SITE_VERSION?' class="cur"':'')+'><span class="clv">'+verTxt(x[0])+'</span><span class="clt"><small>'+esc(x[1])+(x[0]===SITE_VERSION?' · you\'re on this one':'')+'</small>'+esc(x[2])+'</span></li>';
-  $('#modal').innerHTML='<div class="overlay ovpass"><div class="dialog tsheet clog" role="dialog" aria-modal="true" aria-label="Changelog"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
+  $('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet clog" data-act="mstay" role="dialog" aria-modal="true" aria-label="Changelog"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
     '<div class="tsh"><span class="vnum">'+verTxt(SITE_VERSION)+'</span><div><b>What\'s new</b><small>Every update to the site, newest first</small></div></div>'+
     '<ol class="cll">'+CHANGELOG.map(row).join('')+'<li class="early"><span class="clv">Before</span><span class="clt"><small>Before v1.52</small><ul>'+CHANGELOG_EARLY.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></span></li></ol></div></div>';
 }
@@ -2474,7 +2476,7 @@ function changelogOpen(){
 async function teamScores(key,side){
   let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
   const team=side==='away'?g.away:g.home,other=side==='away'?g.home:g.away;
-  const shell=body=>{$('#modal').innerHTML='<div class="overlay ovpass"><div class="dialog tsheet" role="dialog" aria-modal="true" aria-label="'+esc(team)+' scoring" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
+  const shell=body=>{$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet" role="dialog" aria-modal="true" aria-label="'+esc(team)+' scoring" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
     '<div class="tsh">'+logo(team)+'<div><b>'+esc(team)+' scoring</b><small>vs '+esc(other)+' · '+esc(chi(g.kick,{weekday:'short',month:'short',day:'numeric'}))+'</small></div></div>'+body+'</div></div>';};
   shell('<p class="muted small">Loading…</p>');
   try{
@@ -3426,7 +3428,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=190,SITE_UPDATED='2026-11-29T22:25:00-06:00',SITE_NOTE='Changelog: tap the version number';
+const SITE_VERSION=191,SITE_UPDATED='2026-11-29T22:20:00-06:00',SITE_NOTE='Page stays still behind pop-up windows';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

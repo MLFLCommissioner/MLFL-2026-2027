@@ -742,6 +742,20 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #verbar .vbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#verbar .vbt b{font-size:.95rem}#verbar .vbt small{opacity:.7;font-size:.78rem}
 .mast .wrap{position:relative}
 .sitever{position:absolute;top:6px;right:max(12px,env(safe-area-inset-right,0px));font-size:.8rem;font-weight:700;letter-spacing:.05em;opacity:.4;font-variant-numeric:tabular-nums;pointer-events:none}
+.sblogo{all:unset;cursor:pointer;display:inline-grid;place-items:center;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.sblogo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.sblogo:active{transform:scale(.94)}
+.tsheet{position:relative;max-width:460px;width:calc(100% - 24px);background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.1)}
+.tsheet .mx{position:absolute;top:12px;right:12px;cursor:pointer;border:0;color:inherit}
+.tsh{display:flex;align-items:center;gap:12px;margin:0 30px 12px 0}.tsh .logo{width:44px;height:44px}.tsh b{display:block;font-size:1.2rem}.tsh small{opacity:.65}
+.tsq{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n,5),34px);gap:4px 0;font-size:.8rem;margin-bottom:12px;font-variant-numeric:tabular-nums;align-items:center}
+.tsq span{text-align:center;opacity:.65}.tsq b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsq .m{opacity:1;font-weight:800;color:#f2c94c}.tsq .t{font-weight:900;opacity:1}
+.tsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.tsl li{display:grid;grid-template-columns:42px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.tsw{font-weight:800;font-size:.85rem;display:flex;flex-direction:column;line-height:1.15}.tsw small{opacity:.6;font-weight:700;font-size:.72rem}
+.tsk{font-size:.66rem;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:3px 6px;background:rgba(255,255,255,.1)}
+.tsk.td{background:rgba(242,201,76,.2);color:#f2c94c}.tsk.fg{background:rgba(63,193,204,.18);color:#8fe3ea}.tsk.sf,.tsk.tp{background:rgba(229,83,75,.18);color:#ff9d93}
+.tst{font-size:.86rem;font-weight:700;min-width:0}.tst small{display:block;opacity:.55;font-weight:600;font-size:.74rem}
+.tss{font-weight:900;font-variant-numeric:tabular-nums;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -1899,7 +1913,7 @@ const BALL='<svg class="ball" viewBox="0 0 24 16" aria-label="has the ball" role
 function teamRec(g){const r=S.season==='cur'&&S.rec&&S.rec[g.away+'|'+g.home];return r||{};}
 // Before kickoff: the same strip with each team's logo and record, and the countdown or start time in the middle.
 function preBug(g,mid){
-  const rc=teamRec(g);
+  const rc=teamRec(g),gk=esc(g.away+'|'+g.home+'|'+g.kick),tl=(t,side)=>'<button class="sblogo" data-act="tscores" data-k="'+gk+'" data-side="'+side+'" aria-label="'+esc(t)+' scoring plays">'+logo(t)+'</button>';
   return '<div class="score sb pre2"><span class="sbt"><span class="sbrow">'+logo(g.away)+'</span>'+(rc.a?'<small class="sbrec">'+esc(rc.a)+'</small>':'')+'</span>'+
     '<span class="sbm"><span class="sbpre">'+mid+'</span></span>'+
     '<span class="sbt home"><span class="sbrow">'+logo(g.home)+'</span>'+(rc.h?'<small class="sbrec">'+esc(rc.h)+'</small>':'')+'</span></div>';
@@ -1917,11 +1931,11 @@ function scoreBug(g,sa,sh,mode,detail,L){
   }
   const lead=sa>sh?'a':sh>sa?'h':'';
   const label=g.away+' '+sa+', '+g.home+' '+sh+(mode==='final'?', final':d?', '+d:'');
-  const rc=teamRec(g);
+  const rc=teamRec(g),gk=esc(g.away+'|'+g.home+'|'+g.kick),tl=(t,side)=>'<button class="sblogo" data-act="tscores" data-k="'+gk+'" data-side="'+side+'" aria-label="'+esc(t)+' scoring plays">'+logo(t)+'</button>';
   return '<div class="score sb'+(mode==='final'?' fin':' is-live')+'" role="group" aria-label="'+esc(label)+'">'+
-    '<span class="sbt'+(lead==='h'?' trail':'')+'"><span class="sbrow">'+logo(g.away)+'<span class="pts">'+sa+'</span></span>'+(rc.a?'<small class="sbrec">'+esc(rc.a)+'</small>':'')+(mode!=='final'&&L?toPips(L.ato,'a'):'')+'</span>'+
+    '<span class="sbt'+(lead==='h'?' trail':'')+'"><span class="sbrow">'+tl(g.away,'away')+'<span class="pts">'+sa+'</span></span>'+(rc.a?'<small class="sbrec">'+esc(rc.a)+'</small>':'')+(mode!=='final'&&L?toPips(L.ato,'a'):'')+'</span>'+
     '<span class="sbm">'+mid+'</span>'+
-    '<span class="sbt home'+(lead==='a'?' trail':'')+'"><span class="sbrow"><span class="pts">'+sh+'</span>'+logo(g.home)+'</span>'+(rc.h?'<small class="sbrec">'+esc(rc.h)+'</small>':'')+(mode!=='final'&&L?toPips(L.hto,'h'):'')+'</span></div>';
+    '<span class="sbt home'+(lead==='a'?' trail':'')+'"><span class="sbrow"><span class="pts">'+sh+'</span>'+tl(g.home,'home')+'</span>'+(rc.h?'<small class="sbrec">'+esc(rc.h)+'</small>':'')+(mode!=='final'&&L?toPips(L.hto,'h'):'')+'</span></div>';
 }
 /* ---- Kickoff weather ----
    Forecast for the kickoff hour at the home team's stadium, from Open-Meteo (free, no key). ESPN's scoreboard tells us
@@ -2364,6 +2378,40 @@ function tdDraw(){
       if(over>2){w.classList.add('mq');w.style.setProperty('--shift',-(over+6)+'px');w.style.setProperty('--dur',Math.min(6.5,Math.max(3,(over+6)/30+1.5)).toFixed(1)+'s');}});
   }
   clearTimeout(S.tdT);if(S.tdQ.length)S.tdT=setTimeout(tdDraw,1000);
+}
+// ---- A team's scoring plays in one game (tap a logo in the score) ----
+async function teamScores(key,side){
+  let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
+  const team=side==='away'?g.away:g.home,other=side==='away'?g.home:g.away;
+  const shell=body=>{$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet" role="dialog" aria-modal="true" aria-label="'+esc(team)+' scoring" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
+    '<div class="tsh">'+logo(team)+'<div><b>'+esc(team)+' scoring</b><small>vs '+esc(other)+' · '+esc(chi(g.kick,{weekday:'short',month:'short',day:'numeric'}))+'</small></div></div>'+body+'</div></div>';};
+  shell('<p class="muted small">Loading…</p>');
+  try{
+    let eid=g.live&&g.live.eid;
+    if(!eid){const r=await tfetch(ESPN+'?dates='+etDay(g.kick),{cache:'no-store'});const m=r.ok?liveMatch(espnGames(await r.json()),g):null;eid=m&&m.eid;}
+    if(!eid)throw 0;
+    const j=await tfetch(SUMMARY+encodeURIComponent(eid),{cache:'no-store'}).then(r=>r.ok?r.json():null);if(!j)throw 0;
+    const comp=((j.header&&j.header.competitions)||[])[0]||{},cs=comp.competitors||[];
+    // Which ESPN team is ours, and whether ESPN lists the teams the other way round.
+    const nameOf=c=>{const t=c.team||{};return [t.name,t.shortDisplayName,t.displayName,t.location&&t.name?t.location+' '+t.name:''].filter(Boolean).map(teamKey);};
+    const has=(c,t)=>nameOf(c).some(k=>k===teamKey(t)||k.endsWith(teamKey(t)));
+    const mine=cs.find(c=>has(c,team)),theirs=cs.find(c=>c!==mine),flip=!cs.find(c=>c.homeAway==='away'&&has(c,g.away));
+    const tid=mine&&String((mine.team&&mine.team.id)||mine.id||'');
+    const plays=(j.scoringPlays||[]).filter(p=>String((p.team&&p.team.id)||'')===tid);
+    const Q=n=>n>4?(n===5?'OT':'OT'+(n-4)):'Q'+n;
+    const kind=p=>{const st=String((p.scoringType&&(p.scoringType.name||p.scoringType.abbreviation))||'')+' '+String((p.type&&p.type.text)||'');
+      return /touchdown|^td/i.test(st)?['TD','td']:/field.?goal|^fg/i.test(st)?['FG','fg']:/safety/i.test(st)?['Safety','sf']:/two|2pt|conversion/i.test(st)?['2-pt','tp']:['Score',''];};
+    const sc=p=>{const a=Number(p.awayScore),h=Number(p.homeScore),oa=flip?h:a,oh=flip?a:h;return side==='away'?oa+'–'+oh:oh+'–'+oa;};
+    const ls=x=>((x&&x.linescores)||[]).map(l=>Number(l.value!=null?l.value:l.displayValue)||0);
+    const lm=ls(mine),lt=ls(theirs);
+    const quarters=lm.length?'<div class="tsq" style="--n:'+(lm.length+1)+'"><span></span>'+lm.map((_,i)=>'<span>'+Q(i+1)+'</span>').join('')+'<span>T</span>'+
+      '<b>'+esc(team)+'</b>'+lm.map(v=>'<span class="m">'+v+'</span>').join('')+'<span class="m t">'+lm.reduce((a,b)=>a+b,0)+'</span>'+
+      '<b>'+esc(other)+'</b>'+lt.map(v=>'<span>'+v+'</span>').join('')+'<span class="t">'+lt.reduce((a,b)=>a+b,0)+'</span></div>':'';
+    const rows=plays.map(p=>{const k=kind(p),tt=String((p.type&&p.type.text)||''),tx=String(p.text||'');let who='';try{who=scorerLine(tt,tx,null);}catch(e){}
+      const extra=(tx.match(/\(([^()]+)\)\s*$/)||[])[1];
+      return '<li><span class="tsw">'+esc(Q(Number(p.period&&p.period.number)||0))+'<small>'+esc((p.clock&&p.clock.displayValue)||'')+'</small></span><span class="tsk '+k[1]+'">'+k[0]+'</span><span class="tst">'+esc(who||tx)+(who&&extra?'<small>'+esc(extra)+'</small>':'')+'</span><span class="tss">'+esc(sc(p))+'</span></li>';}).join('');
+    shell(quarters+(rows?'<ol class="tsl">'+rows+'</ol>':'<p class="muted small">No points yet for the '+esc(team)+' in this game.</p>'));
+  }catch(e){shell('<p class="muted small">Couldn\'t load the scoring plays from ESPN. Try again in a moment.</p>');}
 }
 function lastPlayRow(L){
   const lp=L&&L.lp;if(!lp)return '';
@@ -3278,13 +3326,14 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=185,SITE_UPDATED='2026-11-29T22:08:00-06:00',SITE_NOTE='Bigger version number';
+const SITE_VERSION=186,SITE_UPDATED='2026-11-29T22:20:00-06:00',SITE_NOTE='Tap a team logo for its scoring plays';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
-  if(S.verChk&&Date.now()-S.verChk.at<120000)return;S.verChk={at:Date.now(),latest:S.verChk&&S.verChk.latest};
-  try{const t=await tfetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'},8000).then(r=>r.ok?r.text():'');
-    const m=t.match(/const SITE_VERSION=(\d+),SITE_UPDATED='([^']*)',SITE_NOTE='([^']*)'/);if(m){S.verChk.latest={v:Number(m[1]),at:m[2],note:m[3]};verBanner();if(S.view==='commish')requestRender();}}catch(e){}
+  if(S.verChk&&Date.now()-S.verChk.at<45000)return;S.verChk={at:Date.now(),latest:S.verChk&&S.verChk.latest};
+  // version.json is a few bytes (the page itself is close to 1 MB), so it can be checked every minute.
+  try{const j=await tfetch('version.json?t='+Date.now(),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);
+    if(j&&j.v){S.verChk.latest={v:Number(j.v),at:j.at||'',note:j.note||''};verBanner();if(S.view==='commish')requestRender();}}catch(e){}
 }
 // For everyone: when a newer version is on the server, a banner drops down from the top. Tap it to reload into the
 // new version. It stays until it's tapped or the page is reloaded. Checked every 5 minutes and when coming back to the page.
@@ -3297,7 +3346,7 @@ function verBanner(){
   const html='<button class="vb" data-act="verload" data-v="'+L.v+'"><span class="vbi" aria-hidden="true">↻</span><span class="vbt"><b>New version available · '+verTxt(L.v)+'</b><small>'+esc(L.note)+' · Tap to load it</small></span></button>';
   if(box.dataset.v!==String(L.v)){box.dataset.v=String(L.v);box.innerHTML=html;}
 }
-setInterval(()=>{if(!document.hidden)checkVersion();},300000);
+setInterval(()=>{if(!document.hidden)checkVersion();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkVersion,1500);});
 setTimeout(checkVersion,5000);
 setTimeout(()=>{const e=$('#sitever');if(e)e.textContent=verTxt(SITE_VERSION);},0);
@@ -3732,6 +3781,9 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
+  tscores(el){teamScores(el.dataset.k,el.dataset.side);},
+  mclose(){$('#modal').innerHTML='';},
+  mstay(){},
   verload(el){verLoad(el.dataset.v);},
   verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},
   tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},

@@ -824,7 +824,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .bxi{display:inline-grid;vertical-align:1px;margin-left:4px;font-style:normal}
 .rgpath .ways{opacity:.65;font-size:.92em}
 .injbar.rghead{cursor:default;pointer-events:none}
-.pfbar2{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:5px 0 4px;gap:2px}.pfbar2 i{display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:900;min-width:0}.pfbar2 .a{background:#f4c430;color:#1a1200}.pfbar2 .b{background:#e4402b;color:#fff}.pfsplit .won{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700}.pfsplit .won small{opacity:.6;font-weight:600}
+.pfbar2{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:5px 0 4px;gap:2px}.pfbar2 i{display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:900;min-width:0}.pfbar2 .a{background:#f4c430;color:#1a1200}.pfbar2 .b{background:#e4402b;color:#1a1200}.pfsplit .won{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700}.pfsplit .won small{opacity:.6;font-weight:600}
 .pfcol.up .pfbarv{background:#2fb36b}.pfkey .k.up{background:#2fb36b}
 .pfcol.now .pfbarv{background:repeating-linear-gradient(45deg,rgba(245,239,230,.55) 0 5px,rgba(245,239,230,.18) 5px 10px)}
 .lbbar{background:linear-gradient(90deg,rgba(245,239,230,.03),rgba(245,239,230,.09));border-right:3px solid rgba(245,239,230,.28)}
@@ -834,6 +834,35 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 :root:not([data-theme="dark"]) .lbbar{border-radius:0}
 .lbr>span:not(.lbbar){position:relative;z-index:1}.lbchip{background:#2a2521;opacity:1;color:rgba(245,239,230,.85)}.lbchip.hl{background:#4a3c14;color:#f2c94c}
 @media (max-width:600px){.mast h1{font-size:2.15rem}}@media (max-width:420px){.mast h1{font-size:1.72rem}}
+.t3card{padding:16px 14px 14px}.t3card .t3sub{text-align:center;font-size:.74rem;opacity:.6;margin-top:4px}
+.t3tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 12px}.t3tiles>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.t3tiles b{display:block;font-size:1.2rem;font-weight:900}.t3tiles small{display:block;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-top:3px}
+.t3tiles .hl{background:color-mix(in srgb,#f2c94c 14%,var(--surface));border-color:rgba(242,201,76,.55)}.t3tiles .hl b,.t3tiles .hl small{color:#d9a81e;opacity:1}
+:root:not([data-theme="light"]) .t3tiles .hl b,:root:not([data-theme="light"]) .t3tiles .hl small{color:#f2c94c}
+.t3slot{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:7px}
+.t3slot.empty{border-style:dashed;opacity:.85}.t3slot.empty b{opacity:.6}.t3slot.out{border-color:rgba(229,83,75,.6)}.t3slot.new{border-color:rgba(47,179,107,.6)}
+.t3slot .logo,.t3row .logo{width:32px;height:32px;flex:none}
+.t3n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:var(--sunk);flex:none}
+.t3who{flex:1;min-width:0}.t3who b{display:block;font-size:.93rem}.t3who small{display:block;font-size:.72rem;opacity:.65;margin-top:2px;line-height:1.3}
+.t3x{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-size:1rem;cursor:pointer}
+.t3lk{flex:none;font-size:.7rem;font-weight:800;opacity:.6}
+.t3i{display:inline-grid;vertical-align:1px;margin-left:4px}
+.t3r{display:inline-block;font-size:.7rem;font-weight:900;padding:1px 6px;border-radius:6px;background:#2f9e5b;color:#fff;margin-left:4px;vertical-align:1px}
+.t3fin{flex:none;text-align:center;min-width:40px}.t3fin b{display:block;font-size:1rem}.t3fin small{font-size:.56rem;opacity:.6;font-weight:800;text-transform:uppercase}
+.t3pts{flex:none;min-width:36px;text-align:center;font-weight:900;border-radius:9px;padding:5px 0}.t3pts.p3{background:#4a3c14;color:#f2c94c}.t3pts.p2{background:rgba(219,230,240,.16);color:#dbe6f0}.t3pts.p1{background:rgba(224,153,94,.18);color:#e0995e}.t3pts.p0{background:var(--sunk);opacity:.6}
+.t3search{position:relative;margin-top:4px}.t3in{width:100%;font:inherit;font-size:.95rem;padding:11px 13px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);color:inherit}
+.t3list{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:420px;background:var(--surface)}
+.t3dh{display:flex;justify-content:space-between;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.55;padding:8px 12px;border-bottom:1px solid var(--line)}
+.t3row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer}.t3row:hover{background:var(--sunk)}
+.t3row.dis{opacity:.45;cursor:not-allowed}.t3row .rk{width:22px;font-size:.72rem;font-weight:900;opacity:.5;text-align:right;flex:none}
+.t3row .opp{opacity:.5}.t3row .avg{flex:none;text-align:right}.t3row .avg b{display:block;font-size:.95rem}.t3row .avg small{font-size:.6rem;opacity:.55;font-weight:700}
+.t3more{padding:10px;text-align:center;font-size:.74rem;opacity:.55}
+.t3note{font-size:.72rem;opacity:.6;text-align:center;margin:8px 0 2px}.t3note.warn{color:#f2c94c;opacity:.95}.t3note.gold,.t3card .gold{color:#f2c94c;opacity:1}
+.t3go{width:100%;margin-top:8px}
+.t3tot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-weight:800}.t3tot b{font-size:1.15rem;color:#f2c94c}
+.t3h{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin:14px 0 4px;text-align:center}
+.t3lr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent);font-size:.84rem}.t3lr .nm{width:64px;font-weight:800;flex:none}.t3lr .ps{flex:1;opacity:.75;font-size:.74rem}.t3lr .t{font-weight:900;min-width:28px;text-align:right}.t3lr.me{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:10px}
+.lbbar{width:100%!important;border-right:0!important}
 </style>
 </head>
 <body>
@@ -869,6 +898,7 @@ const ROUND_SHORT={'Wild Card':'WC','Divisional':'DIV','Conference Championships
 // Postseason rounds score double (+2 per pick, +6 for both in a game). The parlay stays +20 and is only offered when a week has five or more games.
 function weekMult(week){return week&&week.round?2:1;}
 function hasParlay(week){return Object.keys((week&&week.games)||{}).length>=5;}
+const T3PTS=k=>!k?0:k===1?5:k<=3?3:k<=5?2:0;
 function scoreWeek(week,wk,finalOnly){
   const out={spread:0,ou:0,combo:0,parlay:0,parlayState:'none',total:0,correct:0,evaluated:0,per:{},legs:[],pct:null};
   const games=(week&&week.games)||{},picks=(wk&&wk.p)||{},mult=weekMult(week);out.mult=mult;
@@ -894,7 +924,13 @@ function scoreWeek(week,wk,finalOnly){
     out.parlayLegs=5-voids;out.parlayPays=Math.max(0,20-5*voids);
     if(miss)out.parlayState='miss';else if(legs.length===5&&voids<4&&wins===5-voids){out.parlayState='hit';out.parlay=out.parlayPays;}else out.parlayState='pending';
   }
-  out.total=out.spread+out.ou+out.combo+out.parlay;
+  // Top 3 players: +5 for the week's #1, +3 for #2-3, +2 for #4-5, +10 more if all three finish top 5. Not doubled in the postseason.
+  out.top3=0;out.t3=null;
+  const t3=wk&&wk.t3&&wk.t3.ids;
+  if(t3&&t3.length){const src=(week&&week.t3top&&week.t3top.list)||(!finalOnly&&week&&week.t3live)||null;
+    if(src){const rk={};src.forEach(x=>{rk[String(x.id)]=x.k;});const ks=t3.map(id=>rk[String(id)]||null);let pts=ks.reduce((a,k)=>a+T3PTS(k),0);
+      const sweep=t3.length===3&&ks.every(k=>k&&k<=5);if(sweep)pts+=10;out.top3=pts;out.t3={ks,sweep,final:!!(week&&week.t3top)};}}
+  out.total=out.spread+out.ou+out.combo+out.parlay+out.top3;
   out.pct=out.evaluated?out.correct/out.evaluated*100:null;
   // A commissioner-entered result (a week with no picks on file, or a hand-awarded total) overrides the computed one.
   const man=wk&&wk.manual;
@@ -1000,12 +1036,22 @@ function fnv(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCode
 function boardOrder(week){return Object.entries((week&&week.games)||{}).sort((a,b)=>(a[1].o||0)-(b[1].o||0));}
 function boardHash(week){return fnv(boardOrder(week).map(([id,g])=>id+':'+g.sp+':'+g.tot).join('|'))%1024;}
 const LEGOPT=[['s','away'],['s','home'],['o','over'],['o','under']];
-function encodePicks(cfg,week,n,key,p,legs){
-  const games=boardOrder(week),pi=cfg.players.findIndex(x=>x.key===key),f=[[1,4],[Number(n),32],[pi,16],[games.length,32]];
+function encodePicks(cfg,week,n,key,p,legs,t3){
+  const games=boardOrder(week),pi=cfg.players.findIndex(x=>x.key===key),f=[[t3&&t3.ids&&t3.ids.length?3:1,4],[Number(n),32],[pi,16],[games.length,32]];
   games.forEach(([gid])=>{const x=(p&&p[gid])||{};f.push([(x.s==='away'?1:x.s==='home'?2:0)*3+(x.o==='over'?1:x.o==='under'?2:0),9]);});
   const lr=games.length*4+1;
   for(let i=0;i<5;i++){const l=(legs&&legs[i])||null;let v=0;if(l){const gi=games.findIndex(g=>g[0]===l.g),oi=LEGOPT.findIndex(o=>o[0]===l.m&&o[1]===l.v);v=1+gi*4+oi;}f.push([v,lr]);}
+  if(t3&&t3.ids&&t3.ids.length){for(let i=0;i<3;i++)f.push([Number(t3.ids[i])||0,134217728]);f.push([t3.swap||0,4]);}
   f.push([boardHash(week),1024]);f.push([fnv(f.map(x=>x[0]).join(','))%1024,1024]);
+  let v=0n;for(let i=f.length-1;i>=0;i--)v=v*BigInt(f[i][1])+BigInt(f[i][0]);
+  let out='';do{out=B32[Number(v%32n)]+out;v/=32n;}while(v>0n);
+  return out.replace(/(.{4})(?=.)/g,'$1-');
+}
+// Top 3 code: version 2. Week, player, the three ESPN player ids, and which slot was swapped (a player ruled out).
+function encodeTop3(cfg,n,key,ids,swap){
+  const pi=cfg.players.findIndex(x=>x.key===key),f=[[2,4],[Number(n),32],[pi,16]];
+  for(let i=0;i<3;i++)f.push([Number(ids[i])||0,134217728]);
+  f.push([swap||0,4]);f.push([fnv(f.map(x=>x[0]).join(','))%1024,1024]);
   let v=0n;for(let i=f.length-1;i>=0;i--)v=v*BigInt(f[i][1])+BigInt(f[i][0]);
   let out='';do{out=B32[Number(v%32n)]+out;v/=32n;}while(v>0n);
   return out.replace(/(.{4})(?=.)/g,'$1-');
@@ -1016,17 +1062,22 @@ function decodePicks(cfg,weeks,code){
   if(clean.length<8)throw bad();
   let v=0n;for(const ch of clean){const i=B32.indexOf(ch);if(i<0)throw bad();v=v*32n+BigInt(i);}
   const vals=[],take=r=>{const x=Number(v%BigInt(r));v/=BigInt(r);vals.push(x);return x;};
-  if(take(4)!==1)throw bad();
+  const ver=take(4);
+  if(ver===2){const n=take(32),pi=take(16),ids=[take(134217728),take(134217728),take(134217728)].map(x=>x?String(x):''),swap=take(4),sum=fnv(vals.join(','))%1024,cs=take(1024);
+    if(cs!==sum||v!==0n)throw bad();const player=cfg.players[pi];if(!player)throw bad();if(!weeks[n])throw new Error('That code is for Week '+n+', which has no board on this site.');
+    return {kind:'t3',n,key:player.key,ids:ids.filter(Boolean),swap};}
+  if(ver!==1&&ver!==3)throw bad();
   const n=take(32),pi=take(16),ng=take(32),week=weeks[n],player=cfg.players[pi];
   if(!player)throw bad();
   if(!week)throw new Error('That code is for Week '+n+', which has no board on this site.');
   const games=boardOrder(week);if(games.length!==ng)throw new Error('That code was made before the Week '+n+' board changed. Ask the player to make their picks again.');
   const p={};games.forEach(([gid])=>{const x=take(9),s=Math.floor(x/3),o=x%3,y={};if(s)y.s=s===1?'away':'home';if(o)y.o=o===1?'over':'under';if(y.s||y.o)p[gid]=y;});
   const legs=[];for(let i=0;i<5;i++){const x=take(ng*4+1);if(x){const gi=Math.floor((x-1)/4),o=LEGOPT[(x-1)%4];if(!games[gi])throw bad();legs.push({g:games[gi][0],m:o[0],v:o[1]});}}
+  let t3=null;if(ver===3){const ids=[take(134217728),take(134217728),take(134217728)].map(x=>x?String(x):'');t3={ids:ids.filter(Boolean),swap:take(4)};}
   const bh=take(1024),sum=fnv(vals.join(','))%1024,cs=take(1024);
   if(cs!==sum||v!==0n)throw bad();
   if(bh!==boardHash(week))throw new Error('That code was made before the Week '+n+' lines changed. Ask the player to make their picks again.');
-  return {n,key:player.key,p,parlay:legs};
+  return {n,key:player.key,p,parlay:legs,t3};
 }
 /*LOGIC-END*/
 
@@ -1642,7 +1693,7 @@ async function loadData(){
   await loadArchived();
 }
 // What changed since the last load or save, in plain words, for the GitHub history ("Picks: Josh · Week 13 games").
-function snapParts(){const o={cfg:JSON.stringify(S.cfg||{})};Object.entries(S.weeks||{}).forEach(([n,w])=>{o['w'+n]=JSON.stringify(w,(k,v)=>k==='live'?undefined:v);});Object.entries(S.entries||{}).forEach(([k,e])=>{o['e'+k]=JSON.stringify(e);});return o;}
+function snapParts(){const o={cfg:JSON.stringify(S.cfg||{})};Object.entries(S.weeks||{}).forEach(([n,w])=>{o['w'+n]=JSON.stringify(w,(k,v)=>k==='live'||k==='t3live'?undefined:v);});Object.entries(S.entries||{}).forEach(([k,e])=>{o['e'+k]=JSON.stringify(e);});return o;}
 function snapTake(){try{S.snap=snapParts();}catch(e){S.snap=null;}}
 function saveNote(){
   if(!S.snap)return 'Update league data';
@@ -1653,7 +1704,7 @@ function saveNote(){
 }
 async function persist(msg){
   if(!GH.token){toast('Sign in on the Commissioner tab to save changes.');return false;}
-  const pack=()=>b64enc(JSON.stringify({cfg:S.cfg,weeks:S.weeks,entries:S.entries},(k,v)=>k==='live'?undefined:v,1));
+  const pack=()=>b64enc(JSON.stringify({cfg:S.cfg,weeks:S.weeks,entries:S.entries},(k,v)=>k==='live'||k==='t3live'?undefined:v,1));
   const body={message:msg||saveNote(),content:pack()};
   const put=()=>{if(GH.sha)body.sha=GH.sha;else delete body.sha;return fetch(ghApi(),{method:'PUT',headers:ghHdr(),body:JSON.stringify(body)});};
   try{
@@ -1847,7 +1898,7 @@ function viewPicks(){
   // Picks lock one by one. Anything not yet picked stays open until that game kicks off.
   let openMarkets=0;games.forEach(([gid,g])=>{if(started(g))return;const l=Object.assign({},(sub&&sub.p&&sub.p[gid])||{},pend.p[gid]||{});if(g.sp!=null&&!l.s)openMarkets++;if(g.tot!=null&&!l.o)openMarkets++;});
   const may=S.curMay=mayEdit(sel);
-  const canAdd=may&&open&&(openMarkets>0||(hasParlay(week)&&!lockedParlay&&games.filter(x=>!started(x[1])).length>0));
+  const canAdd=may&&open&&(openMarkets>0||(hasParlay(week)&&!lockedParlay&&games.filter(x=>!started(x[1])).length>0)||t3Can(n,sel));
 
   if(sub){}
   else if(!open)h+='<p class="muted small">'+esc(pname(sel))+' has no picks for this week. Picks are closed.</p>';
@@ -1873,6 +1924,7 @@ function viewPicks(){
   const liveG=games.filter(([,g])=>kicked(g)&&!gscore(g,true)&&!g.nc&&!(g.live&&g.live.completed)&&((g.live&&g.live.state==='in')||Date.now()-new Date(g.kick).getTime()<5*3600e3)),liveOnly=liveG.length>0&&ls.get('mlfl.liveonly')==='1';
   if(liveG.length)h+='<div class="livebar"><button class="lvtog'+(liveOnly?' on':'')+'" data-act="liveonly" aria-pressed="'+liveOnly+'"><span class="sw" aria-hidden="true"><i></i></span>Live games only <small>'+liveG.length+' in progress</small></button>'+(liveOnly?'<span class="lvhid">'+(games.length-liveG.length)+' other game'+(games.length-liveG.length===1?'':'s')+' hidden</span>':'')+'</div>';
   h+='<div class="games">'+(liveOnly?liveG:games).map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
+  h+=top3Card(n,sel,open);
   h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
   h+=weekTable(week,n);
   h+=weekRace(n,sel,week,games,visible);
@@ -2499,7 +2551,7 @@ function patText(x){
   const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
-const CHANGELOG=[[257,'2026-11-30','MLFL PICK\'EM is back right next to the logo, keeping the slightly bigger size.'],[256,'2026-11-30','MLFL PICK\'EM is a touch bigger and centered between the logo and the version tag on phones.'],[255,'2026-11-30','Scoreboard: the bar\'s edge line goes behind the stat chips instead of through them.'],[254,'2026-11-30','Scoreboard: 2nd place is a brighter silver and the rest are dimmer, so the top three stand out.'],[253,'2026-11-30','Scoreboard progress bars are easier to see, with a bright edge where each one ends (gold, silver and bronze for the top three).'],[252,'2026-11-30','Points by week: gold = won the week, green = above league average, red = below.'],[251,'2026-11-30','Points by week: below-average weeks are red.'],[250,'2026-11-30','Points by week: weeks won are green.'],[249,'2026-11-30','Points by week: the live week shows the league average so far, and weeks won are red so they stand out from above-average weeks (yellow).'],[248,'2026-11-30','"How you pick" is easier to read: the bar shows how often you pick each side (with the percent on it), and underneath is how often those picks won.'],[247,'2026-11-30','Race for 1st is always open instead of a dropdown.'],[246,'2026-11-30','Race for 1st: dropped the "X of Y ways the week can go" line; the chance and what you need say it more clearly.'],[245,'2026-11-30','Race for 1st reads more plainly: the chance comes first ("51% chance to stay alone in 1st"), then what has to happen ("You need: -3 Buccaneers").'],[244,'2026-11-30','Season stats show O, D or Q next to players on the injury report.'],[243,'2026-11-30','The team panel switches to this game\'s stats right at kickoff, even before ESPN posts the first numbers.'],[242,'2026-11-30','Tap a team logo before kickoff to see every player\'s stats so far this season. During or after a game, switch between This game and Season so far.'],[241,'2026-11-30','Team ratings now use Real\'s exact formula: 0.17 times the total of all the team\'s player ratings.'],[240,'2026-11-30','Team ratings: tapping a team logo now shows a team rating for that game, built from all its players\' ratings (offense, defense, special teams), like Real.'],[239,'2026-11-30','Dark mode: the selected player\'s circle is back to a soft tint instead of solid white.'],[238,'2026-11-30','Light mode: player cards have a darker outline and shadow so they stand out from the page.'],[237,'2026-11-30','Light mode: the selected player is a black card with a red border so it stands out from the white ones.'],[236,'2026-11-30','The selected player\'s circle is solid white with dark initials so it stands out on the highlight.'],[235,'2026-11-30','New gold refresh icon on the update banner.'],[234,'2026-11-30','Refresh arrow on the update banner has a clearer gap so it reads as an arrow, not a circle.'],[233,'2026-11-30','Cleaner refresh arrow and new colors on the "New version" banner. Removed the "picks locked in" line under the picks.'],[232,'2026-11-30','"How you pick" bars use yellow and red so the two sides are easy to tell apart.'],[231,'2026-11-30','Removed the "Weeks 1 to 10 were imported" note under Standings.'],[230,'2026-11-30','Removed the "imported from the Google Sheet" note on old weeks\' picks.'],[229,'2026-11-30','New look: colors from the Mole Lake logo (red, yellow, black, white), the logo in the top corner, and a four-color stripe under the header.'],[228,'2026-11-30','New gold football in the top corner.'],[227,'2026-11-30','Removed the leader preview from the Top 10 header; the list loads when you open it.'],[226,'2026-11-30','Rating colors fit the new scale: gold 10 (record), bright green 8+, green 6+, yellow 4+, plain below that, red only when a player hurt his team (like a multi-INT game).'],[225,'2026-11-30','Top 10 stat lines show in full on phones instead of being cut off after two lines.'],[224,'2026-11-30','The closed Top 10 card shows the week\'s leader right away, without opening it first. Saved ratings refresh so every line has total yards.'],[223,'2026-11-30','Quarterbacks who also run get total yards (passing + rushing) up front too.'],[222,'2026-11-30','Total yards shown first for players who gained yards more than one way. Fixed a kick or punt return TD being counted twice (ESPN also lists it under defense).'],[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
+const CHANGELOG=[[258,'2026-11-30','New: Top 3 players, starting Week 13. Pick 3 NFL players each week, right above the parlay, and lock them with Confirm picks. +5 if one finishes #1 in the week\'s ratings, +3 for #2–3, +2 for #4–5, and +10 more if all three finish top 5. A player ruled out before his game can be swapped. Also: full-width scoreboard bars and black text on the red pick bars.'],[257,'2026-11-30','MLFL PICK\'EM is back right next to the logo, keeping the slightly bigger size.'],[256,'2026-11-30','MLFL PICK\'EM is a touch bigger and centered between the logo and the version tag on phones.'],[255,'2026-11-30','Scoreboard: the bar\'s edge line goes behind the stat chips instead of through them.'],[254,'2026-11-30','Scoreboard: 2nd place is a brighter silver and the rest are dimmer, so the top three stand out.'],[253,'2026-11-30','Scoreboard progress bars are easier to see, with a bright edge where each one ends (gold, silver and bronze for the top three).'],[252,'2026-11-30','Points by week: gold = won the week, green = above league average, red = below.'],[251,'2026-11-30','Points by week: below-average weeks are red.'],[250,'2026-11-30','Points by week: weeks won are green.'],[249,'2026-11-30','Points by week: the live week shows the league average so far, and weeks won are red so they stand out from above-average weeks (yellow).'],[248,'2026-11-30','"How you pick" is easier to read: the bar shows how often you pick each side (with the percent on it), and underneath is how often those picks won.'],[247,'2026-11-30','Race for 1st is always open instead of a dropdown.'],[246,'2026-11-30','Race for 1st: dropped the "X of Y ways the week can go" line; the chance and what you need say it more clearly.'],[245,'2026-11-30','Race for 1st reads more plainly: the chance comes first ("51% chance to stay alone in 1st"), then what has to happen ("You need: -3 Buccaneers").'],[244,'2026-11-30','Season stats show O, D or Q next to players on the injury report.'],[243,'2026-11-30','The team panel switches to this game\'s stats right at kickoff, even before ESPN posts the first numbers.'],[242,'2026-11-30','Tap a team logo before kickoff to see every player\'s stats so far this season. During or after a game, switch between This game and Season so far.'],[241,'2026-11-30','Team ratings now use Real\'s exact formula: 0.17 times the total of all the team\'s player ratings.'],[240,'2026-11-30','Team ratings: tapping a team logo now shows a team rating for that game, built from all its players\' ratings (offense, defense, special teams), like Real.'],[239,'2026-11-30','Dark mode: the selected player\'s circle is back to a soft tint instead of solid white.'],[238,'2026-11-30','Light mode: player cards have a darker outline and shadow so they stand out from the page.'],[237,'2026-11-30','Light mode: the selected player is a black card with a red border so it stands out from the white ones.'],[236,'2026-11-30','The selected player\'s circle is solid white with dark initials so it stands out on the highlight.'],[235,'2026-11-30','New gold refresh icon on the update banner.'],[234,'2026-11-30','Refresh arrow on the update banner has a clearer gap so it reads as an arrow, not a circle.'],[233,'2026-11-30','Cleaner refresh arrow and new colors on the "New version" banner. Removed the "picks locked in" line under the picks.'],[232,'2026-11-30','"How you pick" bars use yellow and red so the two sides are easy to tell apart.'],[231,'2026-11-30','Removed the "Weeks 1 to 10 were imported" note under Standings.'],[230,'2026-11-30','Removed the "imported from the Google Sheet" note on old weeks\' picks.'],[229,'2026-11-30','New look: colors from the Mole Lake logo (red, yellow, black, white), the logo in the top corner, and a four-color stripe under the header.'],[228,'2026-11-30','New gold football in the top corner.'],[227,'2026-11-30','Removed the leader preview from the Top 10 header; the list loads when you open it.'],[226,'2026-11-30','Rating colors fit the new scale: gold 10 (record), bright green 8+, green 6+, yellow 4+, plain below that, red only when a player hurt his team (like a multi-INT game).'],[225,'2026-11-30','Top 10 stat lines show in full on phones instead of being cut off after two lines.'],[224,'2026-11-30','The closed Top 10 card shows the week\'s leader right away, without opening it first. Saved ratings refresh so every line has total yards.'],[223,'2026-11-30','Quarterbacks who also run get total yards (passing + rushing) up front too.'],[222,'2026-11-30','Total yards shown first for players who gained yards more than one way. Fixed a kick or punt return TD being counted twice (ESPN also lists it under defense).'],[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
  [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
@@ -2704,7 +2756,7 @@ function topRows(j,g){
 }
 async function topLoad(n){
   S.top=S.top||{};const T=S.top[n]=S.top[n]||{rows:[],at:0,busy:false};
-  if(T.busy||Date.now()-T.at<180000)return;T.busy=true;
+  if(T.busy||Date.now()-T.at<(arguments[1]||180000))return;T.busy=true;
   try{
     const week=S.weeks[n],games=Object.values(week.games||{}).filter(g=>kicked(g)&&!g.nc);if(!games.length){T.at=Date.now();return;}
     // ESPN game ids: from the live feed, or the scoreboard for each game day (once).
@@ -2717,9 +2769,11 @@ async function topLoad(n){
       if(done){const c=ls.get(ck);if(c){try{rows=rows.concat(JSON.parse(c));return;}catch(e){}}}
       try{const j=await tfetch(SUMMARY+encodeURIComponent(eid),{cache:'no-store'},12000).then(r=>r.ok?r.json():null);if(!j)return;
         const rs=topRows(j,g);rows=rows.concat(rs);
-        if(done&&rs.length){const keep=rs.slice().sort((a,b)=>b.r-a.r).slice(0,12);ls.set(ck,JSON.stringify(keep));}}catch(e){}
+        if(done&&rs.length){const keep=rs.slice().sort((a,b)=>b.r-a.r).slice(0,40);ls.set(ck,JSON.stringify(keep));}}catch(e){}
     }));
     rows.sort((a,b)=>b.r-a.r||String(a.n).localeCompare(String(b.n)));T.rows=rows.slice(0,10);T.at=Date.now();
+    // The same list ranks Top 3 picks while the week is on (the robot saves the final list once every game is over).
+    if(S.weeks[n]&&!S.weeks[n].t3top)S.weeks[n].t3live=rows.map(x=>({id:String(x.id),n:x.n,t:x.team,r:x.r,k:1+rows.filter(y=>y.r>x.r).length}));
     // Positions for the players who made the list (team rosters, kept once fetched).
     S.posC=S.posC||{};const need=[...new Set(T.rows.filter(x=>!x.pos||x.pos==='QB'&&false).map(x=>x.tid))].filter(t=>t&&!S.posC[t]);
     await Promise.all(need.map(async tid=>{try{const rj=await tfetch(ROSTER(tid),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);const mp={};
@@ -2739,6 +2793,107 @@ function topCard(n){
   return '<section class="rgtop inj t10card'+(open?' open':'')+'"><button class="injbar t10bar" data-act="rgtog" data-g="top10" aria-expanded="'+open+'"><span class="t10i" aria-hidden="true">🏆</span><span class="t10h"><b>Top 10 players</b><small>'+esc(wname(n))+'</small></span>'+
     ''+'<span class="t10c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>'+(open?'<div class="rgrows">'+body+'</div>':'')+'</section>';
 }
+
+// ---- Top 3 players (from Week 13 of 2026 on) ----
+// Pick three NFL players; points for where they finish in the week's ratings. Picks lock when confirmed.
+// A locked player who is ruled Out before his game can be swapped (the commissioner gets an email).
+function t3On(n){const y=Number(S.cfg&&S.cfg.season)||0;return S.season==='cur'&&(y>2026||(y===2026&&Number(n)>=13));}
+async function plLoad(){if(S.plC||S.plBusy)return;S.plBusy=true;try{const r=await tfetch('players.json?t='+Math.floor(Date.now()/3600e3),{cache:'no-store'},15000);if(r.ok)S.plC=await r.json();}catch(e){}S.plBusy=false;requestRender();}
+function t3Teams(week){const m={};Object.entries((week&&week.games)||{}).forEach(([gid,g])=>{if(g.nc)return;m[g.away]={gid,g,side:'away',opp:g.home,at:false};m[g.home]={gid,g,side:'home',opp:g.away,at:true};});return m;}
+function t3P(id){return ((S.plC&&S.plC.players)||[]).find(x=>x.id===String(id))||null;}
+function t3Inj(week,p){if(!p)return null;const tm=t3Teams(week)[p.t];if(!tm)return null;return injFind(((S.inj&&S.inj[wxKey(tm.g)])||{})[tm.side]||[],p.id,p.n);}
+function t3Gone(g){return !g||kicked(g)||pastDeadline(g);}
+const t3Pos=p=>p==='PK'?'K':p||'';
+function t3Sent(n,k){try{return JSON.parse(ls.get('mlfl.t3s.'+draftKey(n,k))||'null');}catch(e){return null;}}
+function t3Draft(n,k){S.t3d=S.t3d||{};const id=draftKey(n,k);if(!S.t3d[id]){let d=null;try{d=JSON.parse(ls.get('mlfl.t3d.'+id)||'null');}catch(e){}S.t3d[id]=Array.isArray(d)?d:[];}return S.t3d[id];}
+function t3Keep(n,k){ls.set('mlfl.t3d.'+draftKey(n,k),JSON.stringify(t3Draft(n,k)));}
+// What's locked: approved picks, or (on this phone) picks sent and waiting for the commissioner.
+function t3Locked(n,k){
+  const sub=subWeek(k,n),ok=sub&&sub.t3&&sub.t3.ids&&sub.t3.ids.length?sub.t3:null,sent=S.isOwner?null:t3Sent(n,k);
+  if(sent&&ok&&sent.ids.join()===ok.ids.join()){ls.del('mlfl.t3s.'+draftKey(n,k));return {ids:ok.ids,nm:ok.nm||[],tm:ok.tm||[],pending:false};}
+  if(sent&&sent.ids&&sent.ids.length)return {ids:sent.ids,nm:sent.nm||[],tm:sent.tm||[],pending:true,at:sent.at};
+  return ok?{ids:ok.ids,nm:ok.nm||[],tm:ok.tm||[],pending:false}:null;
+}
+function t3Ent(id,nm,tm){const p=t3P(id);return p||{id:String(id),n:nm||'Player',t:tm||'',pos:'',line:''};}
+function t3OutIdx(n,L){if(!L)return [];const week=S.weeks[n],TM=t3Teams(week);return L.ids.map((id,i)=>{const p=t3Ent(id,L.nm[i],L.tm[i]),x=t3Inj(week,p),tm=TM[p.t];return x&&x.st==='Out'&&tm&&!kicked(tm.g)?i:-1;}).filter(i=>i>=0);}
+// What Confirm picks would send for Top 3: the full list of three (locked ones kept, new ones added, a ruled-out one swapped).
+function t3Final(n,k){
+  if(!t3On(n))return null;const dr=t3Draft(n,k);if(!dr.length)return null;
+  const week=S.weeks[n],TM=t3Teams(week),L=t3Locked(n,k),ids=L?L.ids.slice():[],nm=L?L.nm.slice():[],tm=L?L.tm.slice():[];let swap=0,out='',inn='';
+  dr.forEach(d=>{const p=t3Ent(d.id),g=TM[p.t];if(!g||t3Gone(g.g))return;
+    if(d.slot!=null){out=t3Ent(ids[d.slot],nm[d.slot],tm[d.slot]).n;inn=p.n;ids[d.slot]=String(d.id);nm[d.slot]=p.n;tm[d.slot]=p.t;swap=d.slot+1;}
+    else if(ids.length<3){ids.push(String(d.id));nm.push(p.n);tm.push(p.t);}});
+  if(L&&ids.join()===L.ids.join())return null;
+  return {ids,nm,tm,swap,out,inn};
+}
+function t3Can(n,k){if(!t3On(n))return false;const L=t3Locked(n,k);if(L&&L.ids.length>=3&&!t3OutIdx(n,L).length)return false;return Object.values((S.weeks[n]&&S.weeks[n].games)||{}).some(g=>!g.nc&&!t3Gone(g));}
+function applyT3(e,n,t3){e.weeks=e.weeks||{};const w=e.weeks[n]=e.weeks[n]||{p:{},parlay:[]};const now=new Date().toISOString(),o=w.t3||{};
+  w.t3={ids:t3.ids.slice(),nm:t3.nm.slice(),tm:t3.tm.slice(),at:o.at||now,upd:now};if(o.sw)w.t3.sw=o.sw.slice();if(t3.swap&&t3.out)w.t3.sw=(w.t3.sw||[]).concat([{out:t3.out,in:t3.inn,at:now}]);if(!w.at)w.at=now;}
+function top3Card(n,sel,open){
+  if(!t3On(n))return '';
+  const week=S.weeks[n];if(!week)return '';
+  if(!S.plC&&!S.plBusy)setTimeout(plLoad,0);
+  const anyKick=Object.values(week.games||{}).some(g=>kicked(g));
+  if(anyKick&&!week.t3top)setTimeout(()=>topLoad(n,60000),0);
+  const TM=t3Teams(week),L=t3Locked(n,sel),may=mayEdit(sel)&&open,mine=S.isOwner||sel===S.me,sc=scoreWeek(week,subWeek(sel,n),false);
+  const src=week.t3top?week.t3top.list:week.t3live||null,rk={};(src||[]).forEach(x=>{rk[String(x.id)]=x;});
+  const tiles='<div class="t3tiles"><div><b>+5</b><small>Finish #1</small></div><div><b>+3</b><small>#2–3</small></div><div><b>+2</b><small>#4–5</small></div><div class="hl"><b>+10</b><small>All 3 top 5</small></div></div>';
+  const gl=p=>{const tm=TM[p.t];return tm?(tm.at?'vs ':'at ')+tm.opp+' · '+chi(tm.g.kick,{weekday:'short',hour:'numeric',minute:'2-digit'}):'Not playing this week';};
+  const tag=p=>{const x=t3Inj(week,p);return x?' <i class="ist i'+x.st[0]+' t3i" title="'+esc(x.st+(x.why?' · '+x.why:''))+'">'+x.st[0]+'</i>':'';};
+  const res=id=>{const x=rk[String(id)];if(!x)return '';const pts=T3PTS(x.k);return '<span class="t3fin"><b>#'+x.k+'</b><small>'+(week.t3top?'final':'so far')+'</small></span><span class="t3pts p'+(pts>=5?3:pts>=3?2:pts?1:0)+'">'+(pts?'+'+pts:'0')+'</span>';};
+  const lk=L?L.ids:[],outIdx=t3OutIdx(n,L),edit=may&&mine,swapping=edit&&outIdx.length>0,draft=edit?t3Draft(n,sel):[],adds=draft.filter(d=>d.slot==null);
+  const rm=d=>edit?'<button class="t3x" data-act="t3rm" data-d="'+draft.indexOf(d)+'" aria-label="Remove">×</button>':'';
+  const newSlot=(i,d,extra)=>{const q=t3Ent(d.id);return '<div class="t3slot new"><span class="t3n">'+(i+1)+'</span>'+logo(q.t)+'<span class="t3who"><b>'+esc(q.n)+tag(q)+'</b><small>'+esc(t3Pos(q.pos)+' · '+gl(q))+(extra||'')+'</small></span>'+rm(d)+'</div>';};
+  let slots='';
+  for(let i=0;i<3;i++){
+    if(i<lk.length){const id=lk[i],p=t3Ent(id,L.nm[i],L.tm[i]),tm=TM[p.t],hide=!mine&&!S.isOwner&&!(tm&&kicked(tm.g));
+      if(hide){slots+='<div class="t3slot"><span class="t3n">'+(i+1)+'</span><span class="t3who"><b>Locked in</b><small>Shows when his game kicks off</small></span></div>';continue;}
+      const isOut=outIdx.includes(i),r2=draft.find(d=>d.slot===i);
+      if(r2){slots+=newSlot(i,r2,' · replaces '+esc(p.n));continue;}
+      const r=rk[String(id)];
+      slots+='<div class="t3slot'+(isOut?' out':'')+'"><span class="t3n">'+(i+1)+'</span>'+logo(p.t)+'<span class="t3who"><b>'+esc(p.n)+tag(p)+(r?' <span class="t3r">'+r.r.toFixed(1)+'</span>':'')+'</b><small>'+(isOut?(swapping?'Ruled out · pick a replacement below':'Ruled out'):esc(t3Pos(p.pos)+' · '+gl(p)))+'</small></span>'+(r&&!isOut?res(id):isOut&&swapping?'':'<span class="t3lk">'+(L.pending?'Pending':'🔒')+'</span>')+'</div>';
+    }else{const d=adds[i-lk.length];
+      if(d){slots+=newSlot(i,d);continue;}
+      slots+='<div class="t3slot empty"><span class="t3n">'+(i+1)+'</span><span class="t3who"><b>'+(edit&&t3Can(n,sel)?'Pick your '+['1st','2nd','3rd'][i]+' player':'No pick')+'</b></span></div>';}
+  }
+  const picking=edit&&t3Can(n,sel)&&(lk.length+adds.length<3||outIdx.some(i=>!draft.some(d=>d.slot===i)));
+  let body=slots;
+  if(L&&L.pending&&mine)body+='<p class="t3note">Waiting for the commissioner to approve. Locked until then.</p>';
+  if(edit&&draft.length)body+='<p class="t3note warn">Not locked yet. Tap <strong>Confirm picks</strong> to lock '+(draft.length===1?'it':'them')+' in.</p>';
+  if(picking)body+=S.plC?'<div class="t3search"><input type="search" class="t3in" id="t3q" data-n="'+n+'" data-k="'+esc(sel)+'" placeholder="Search any player…" autocomplete="off" enterkeyhint="search"><ul class="t3list" id="t3list" hidden></ul></div><p class="t3note">Tap the box for every player playing this week, best this season first. O = Out (can\'t be picked), Q = Questionable.</p>':'<p class="t3note">Loading the player list…</p>';
+  if(sc.t3)body+='<div class="t3tot"><span>Top 3 points '+(sc.t3.final?'this week':'so far')+'</span><b>'+(sc.top3?'+'+sc.top3:'0')+'</b></div>'+(sc.t3.sweep?'<p class="t3note gold">All 3 in the top 5: +10 bonus!</p>':'');
+  if(anyKick){const ps=players().map(p=>{const l0=t3Locked(n,p.key),l=l0&&!l0.pending?l0:null;if(!l)return null;
+      const s2=scoreWeek(week,subWeek(p.key,n),false);
+      const names=l.ids.map((id,i)=>{const e=t3Ent(id,l.nm[i],l.tm[i]),tm=TM[e.t],vis=S.isOwner||p.key===S.me||(tm&&kicked(tm.g));if(!vis)return 'Locked';const x=rk[String(id)];return esc(e.n.split(' ').slice(-1)[0])+(x?' #'+x.k:'');}).join(' · ');
+      return {p,names,pts:s2.top3||0,sweep:s2.t3&&s2.t3.sweep};}).filter(Boolean).sort((a,b)=>b.pts-a.pts);
+    if(ps.length)body+='<h4 class="t3h">Everyone\'s Top 3</h4><div class="t3lb">'+ps.map(x=>'<div class="t3lr'+(x.p.key===S.me?' me':'')+'"><span class="nm">'+esc(x.p.name)+'</span><span class="ps">'+x.names+(x.sweep?' · <b class="gold">all 3 in top 5!</b>':'')+'</span><span class="t">'+(x.pts?'+'+x.pts:'0')+'</span></div>').join('')+'</div>';}
+  return '<section class="card t3card"><div class="thead">Top 3 players · '+esc(wname(n))+(week.t3top?' · Final':'')+'</div><div class="t3sub">Pick 3 players. Points for where they finish in the week\'s ratings.</div>'+tiles+body+'</section>';
+}
+// The search list: filled only while the box is in use, so redraws don't touch it.
+function t3Cands(n,k){
+  const week=S.weeks[n],TM=t3Teams(week),L=t3Locked(n,k),dr=t3Draft(n,k),taken=new Set([...(L?L.ids:[]),...dr.map(d=>d.id)].map(String));
+  return ((S.plC&&S.plC.players)||[]).filter(p=>{const tm=TM[p.t];return tm&&!t3Gone(tm.g)&&!taken.has(p.id);});
+}
+function t3Show(inp){
+  const ul=document.getElementById('t3list');if(!ul)return;const n=inp.dataset.n,k=inp.dataset.k,week=S.weeks[n],TM=t3Teams(week);
+  const q=inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const all=t3Cands(n,k),hit=q.length?all.filter(p=>{const t=(p.n+' '+p.t+' '+p.pos).toLowerCase();return q.every(w=>t.includes(w));}):all;
+  ul.innerHTML='<li class="t3dh"><span>'+(q.length?hit.length+' match'+(hit.length===1?'':'es'):'Best this season')+'</span><span>Avg rating</span></li>'+hit.slice(0,60).map(p=>{
+    const x=t3Inj(week,p),out=x&&x.st==='Out',tm=TM[p.t],rank=all.indexOf(p)+1;
+    return '<li class="t3row'+(out?' dis':'')+'" data-id="'+esc(p.id)+'"><span class="rk">'+rank+'</span>'+logo(p.t)+'<span class="t3who"><b>'+esc(p.n)+(x?' <i class="ist i'+x.st[0]+' t3i">'+x.st[0]+'</i>':'')+'</b><small>'+esc(t3Pos(p.pos)+(p.line?' · '+p.line:''))+'</small><small class="opp">'+(out?'Out this week':esc((tm.at?'vs ':'at ')+tm.opp+' · '+chi(tm.g.kick,{weekday:'short'})))+'</small></span><span class="avg"><b>'+p.avg.toFixed(1)+'</b><small>'+p.g+' G</small></span></li>';}).join('')+(hit.length>60?'<li class="t3more">Type a name to find more</li>':'')+(!hit.length?'<li class="t3more">No player by that name is playing this week</li>':'');
+  ul.hidden=false;
+}
+document.addEventListener('focusin',ev=>{if(ev.target&&ev.target.id==='t3q')t3Show(ev.target);});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='t3q')t3Show(ev.target);});
+document.addEventListener('focusout',ev=>{if(ev.target&&ev.target.id==='t3q')setTimeout(()=>{const ul=document.getElementById('t3list');if(ul&&document.activeElement!==ev.target)ul.hidden=true;},150);});
+document.addEventListener('mousedown',ev=>{const li=ev.target.closest&&ev.target.closest('#t3list li');if(li)ev.preventDefault();});
+document.addEventListener('click',ev=>{const li=ev.target.closest&&ev.target.closest('#t3list li.t3row');if(!li)return;ev.preventDefault();
+  if(li.classList.contains('dis')){toast('He\'s ruled out this week. Pick someone else.');return;}
+  const inp=document.getElementById('t3q'),n=inp.dataset.n,k=inp.dataset.k,L=t3Locked(n,k),dr=t3Draft(n,k);
+  const openOut=t3OutIdx(n,L).filter(i=>!dr.some(d=>d.slot===i)),nAdd=dr.filter(d=>d.slot==null).length;
+  if(openOut.length)dr.push({id:li.dataset.id,slot:openOut[0]});else if((L?L.ids.length:0)+nAdd<3)dr.push({id:li.dataset.id});else return;
+  t3Keep(n,k);inp.value='';inp.blur();requestRender(true);});
+
 // ---- A team's season so far: every player's stats added up across the team's finished games (ESPN box scores). ----
 const TSCHED=id=>'https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/'+encodeURIComponent(id)+'/schedule';
 async function teamSeason(tid){
@@ -3137,7 +3292,7 @@ function weekTable(week,n){
   const showPj=!weekComplete(week)&&canProj(n);
   const rows=players().map(p=>{const w=subWeek(p.key,n);return {p,w,sc:scoreWeek(week,w,false),pj:showPj?projBoth(week,w):null};}).sort((a,b)=>{const pk=r=>r.pj?r.pj.live+(r.pj.parlay?r.pj.pay:0):-1;return b.sc.total-a.sc.total||pk(b)-pk(a);});
   return leaderBoard(wname(n)+' scoreboard',weekComplete(week)?'':'Includes games in progress','selp',rows.map(r=>({key:r.p.key,name:r.p.name,total:r.sc.total,pct:r.sc.pct,sel:r.p.key===S.selPlayer,
-    chips:[['Spread',r.sc.spread],['O/U',r.sc.ou],['Combo',r.sc.combo],['Parlay',r.sc.parlay,r.sc.parlay>0]].concat(showPj&&r.pj?[['Proj',Math.round(r.pj.live*10)/10+(r.pj.parlay?' / '+Math.round((r.pj.live+r.pj.pay)*10)/10:''),true]]:[])})));
+    chips:[['Spread',r.sc.spread],['O/U',r.sc.ou],['Combo',r.sc.combo],['Parlay',r.sc.parlay,r.sc.parlay>0]].concat(t3On(n)?[['Top 3',r.sc.top3,r.sc.top3>0]]:[]).concat(showPj&&r.pj?[['Proj',Math.round(r.pj.live*10)/10+(r.pj.parlay?' / '+Math.round((r.pj.live+r.pj.pay)*10)/10:''),true]]:[])})));
 }
 
 /* ---------- Past seasons (read-only) ---------- */
@@ -3291,8 +3446,8 @@ function viewStandings(){
   if(!s.nums.length)h+='<section class="dcard"><div class="thead">Points by week</div><p class="dfoot">Weekly results will appear here once the first week is played on this site.</p></section>';
   else h+=stWeeks(s.list,s.nums,s.winners,n=>S.weeks[n]&&S.weeks[n].round?ROUND_SHORT[S.weeks[n].round]||S.weeks[n].round:'Wk '+n,'goweek',hasBase?[{h:'Carried over',v:r=>{const p=players().find(x=>x.key===r.key);return (p&&p.base&&p.base.points)||0;}}]:[]);
   const tile=(v,l,hl)=>'<div class="ttile'+(hl?' hl':'')+'"><span class="tv">'+v+'</span><span class="tl">'+l+'</span></div>';
-  h+='<section class="dcard"><div class="thead">How points work</div><div class="ttiles n6 rules">'+tile('+1','Correct pick')+tile('+3','Both in a game')+tile('0','Push')+tile('+20','5-leg parlay',1)+tile('×2','Postseason')+tile('+10/+20','Futures')+'</div>'+
-    '<ul class="dlist"><li>Postseason picks are +2 each and +6 for both in a game. The parlay stays at +20.</li><li>Parlay legs lock as they are sent. If a locked leg loses, the parlay is over. A leg that pushes, or is in a game called a no contest, is dropped and the parlay pays 5 less: +15 with four legs left, +10 with three. No parlay in a week with fewer than five games.</li><li>Futures: AFC winner +10, NFC winner +10, Super Bowl winner +20.</li><li>Picks lock 30 minutes before the first game of each day (Central time); every game that day locks together. Monday games lock with Sunday\'s.</li><li>The highest total in a finished week wins the week. Ties share the win.</li></ul></section>';
+  h+='<section class="dcard"><div class="thead">How points work</div><div class="ttiles n6 rules">'+tile('+1','Correct pick')+tile('+3','Both in a game')+tile('0','Push')+tile('+20','5-leg parlay',1)+tile('×2','Postseason')+tile('+10/+20','Futures')+(Number(S.cfg&&S.cfg.season)>=2026?tile('+5/+3/+2','Top 3 players')+tile('+10','Top 3 sweep',1):'')+'</div>'+
+    '<ul class="dlist"><li>Postseason picks are +2 each and +6 for both in a game. The parlay stays at +20.</li><li>Parlay legs lock as they are sent. If a locked leg loses, the parlay is over. A leg that pushes, or is in a game called a no contest, is dropped and the parlay pays 5 less: +15 with four legs left, +10 with three. No parlay in a week with fewer than five games.</li><li>Futures: AFC winner +10, NFC winner +10, Super Bowl winner +20.</li><li>Top 3 players (from Week 13): pick 3 players each week. +5 if one finishes #1 in the week\'s ratings, +3 for #2–3, +2 for #4–5, and +10 more if all three finish in the top 5. Not doubled in the postseason. Picks lock when confirmed; a player ruled Out before his game can be swapped.</li><li>Picks lock 30 minutes before the first game of each day (Central time); every game that day locks together. Monday games lock with Sunday\'s.</li><li>The highest total in a finished week wins the week. Ties share the win.</li></ul></section>';
   return h;
 }
 
@@ -3813,7 +3968,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=257,SITE_UPDATED='2026-11-30T02:30:00-06:00',SITE_NOTE='Title back next to the logo';
+const SITE_VERSION=258,SITE_UPDATED='2026-11-30T02:50:00-06:00',SITE_NOTE='Top 3 players starts Week 13';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -3956,12 +4111,12 @@ function collectDraft(n,k){
   });
   const nl=((sub&&sub.parlay&&sub.parlay.length)||0)+pend.legs.length,par=hasParlay(week)&&nl<5&&scoreWeek(week,sub,false).parlayState!=='miss';
   const legs=par?openLegs(week,sub,d,pend.legs).map(c=>{const [g,m,v]=c.split('|');return {g,m,v};}):[];
-  return {p,legs,made,avail,par,nl};
+  return {p,legs,made,avail,par,nl,t3:t3Final(n,k)};
 }
 function draftSummary(c){
   const tot=c.nl+c.legs.length;
-  return '<div class="dsum"><div class="dtile"><b>'+c.made+'</b><span>of '+c.avail+' picks</span></div>'+
-    (c.par?'<div class="dtile'+(c.legs.length?' gold':'')+'"><b>'+(c.legs.length?'+'+c.legs.length:'0')+'</b><span>Parlay'+(tot?' · '+tot+'/5':'')+'</span></div>':'')+'</div>'+
+  return '<div class="dsum">'+(c.avail||!c.t3?'<div class="dtile"><b>'+c.made+'</b><span>of '+c.avail+' picks</span></div>':'')+
+    (c.par?'<div class="dtile'+(c.legs.length?' gold':'')+'"><b>'+(c.legs.length?'+'+c.legs.length:'0')+'</b><span>Parlay'+(tot?' · '+tot+'/5':'')+'</span></div>':'')+(c.t3?'<div class="dtile gold"><b>'+c.t3.ids.length+'/3</b><span>Top 3'+(c.t3.swap?' · swap':'')+'</span></div>':'')+'</div>'+(c.t3?'<p class="dnote">Top 3: '+esc(c.t3.nm.join(', '))+(c.t3.swap?' ('+esc(c.t3.inn)+' replaces '+esc(c.t3.out)+')':'')+'</p>':'')+
     (c.made<c.avail?'<p class="dnote">The rest stay open until 30 minutes before the first game on their day. Monday games lock with Sunday.</p>':'')+
     (c.par&&tot&&tot<5?'<p class="dnote">Add the other parlay legs later.</p>':'');
 }
@@ -3976,8 +4131,8 @@ async function sendMail(subject,message){
 }
 function emailCode(k,n,code,c){
   const link=location.origin+location.pathname+'?code='+encodeURIComponent(code)+'#commish';
-  return sendMail('MLFL picks: '+pname(k)+', '+wname(n),
-    pname(k)+' sent picks for '+wname(n)+'.\n\nPick code: '+code+'\n\n'+c.made+' pick'+(c.made===1?'':'s')+(c.legs.length?' and '+c.legs.length+' parlay leg'+(c.legs.length===1?'':'s'):'')+'.\n\nOpen this link to review and confirm the picks:\n'+link);
+  return sendMail((c.t3&&c.t3.swap?'MLFL Top 3 swap: ':'MLFL picks: ')+pname(k)+', '+wname(n),
+    pname(k)+' sent picks for '+wname(n)+'.\n\nPick code: '+code+'\n\n'+c.made+' pick'+(c.made===1?'':'s')+(c.legs.length?' and '+c.legs.length+' parlay leg'+(c.legs.length===1?'':'s'):'')+'.'+(c.t3?'\n\nTop 3: '+c.t3.nm.join(', ')+(c.t3.swap?'\nSWAP: '+c.t3.inn+' replaces '+c.t3.out+' (ruled out)':''):'')+'\n\nOpen this link to review and confirm the picks:\n'+link);
 }
 function adminMail(){
   const on=!!mailKey();
@@ -4047,21 +4202,22 @@ const acts={
     d.p[g]=d.p[g]||{};if(d.p[g][m]===v)delete d.p[g][m];else d.p[g][m]=v;
     keepDraft(n,S.selPlayer);requestRender(true);
   },
+  t3rm(el){const n=S.selWeek,k=S.selPlayer,dr=t3Draft(n,k),i=Number(el.dataset.d);if(i>=0)dr.splice(i,1);t3Keep(n,k);requestRender(true);},
   submit(){
     if(!mayEdit(S.selPlayer))return;
     const n=S.selWeek,k=S.selPlayer,c=collectDraft(n,k),legs=c.legs;
-    if(!c.made&&!legs.length){toast('Make at least one new pick before you submit.');return;}
+    if(!c.made&&!legs.length&&!c.t3){toast('Make at least one new pick before you submit.');return;}
     confirmBox('Submit '+wname(n)+' picks for '+pname(k)+'?',draftSummary(c)+'<p class="dnote">These picks lock when you submit. You can unlock them from the Commissioner tab.</p>','Submit and lock',async()=>{
-      const ok=await saveEntry(k,e=>mergeWeek(e,n,c.p,legs));
-      if(ok){delete S.drafts[draftKey(n,k)];ls.del('mlfl.draft.'+draftKey(n,k));requestRender(true);doneBox('Picks locked ✓',wname(n)+' · '+pname(k),'<div class="dsum"><div class="dtile"><b>'+c.made+'</b><span>pick'+(c.made===1?'':'s')+' locked</span></div>'+(c.par?'<div class="dtile'+(legs.length?' gold':'')+'"><b>'+(c.nl+legs.length)+'/5</b><span>parlay legs</span></div>':'')+'</div><p class="dnote">Saved to the league. Everyone sees them once each game\'s picks lock.</p>');}
+      const ok=await saveEntry(k,e=>{mergeWeek(e,n,c.p,legs);if(c.t3)applyT3(e,n,c.t3);});
+      if(ok){if(c.t3){delete S.t3d[draftKey(n,k)];ls.del('mlfl.t3d.'+draftKey(n,k));}delete S.drafts[draftKey(n,k)];ls.del('mlfl.draft.'+draftKey(n,k));requestRender(true);doneBox('Picks locked ✓',wname(n)+' · '+pname(k),'<div class="dsum"><div class="dtile"><b>'+c.made+'</b><span>pick'+(c.made===1?'':'s')+' locked</span></div>'+(c.par?'<div class="dtile'+(legs.length?' gold':'')+'"><b>'+(c.nl+legs.length)+'/5</b><span>parlay legs</span></div>':'')+'</div><p class="dnote">Saved to the league. Everyone sees them once each game\'s picks lock.</p>');}
     });
   },
   getcode(){
     if(!mayEdit(S.selPlayer))return;
     const n=S.selWeek,k=S.selPlayer,c=collectDraft(n,k),legs=c.legs;
-    if(!c.made&&!legs.length){toast('Make at least one new pick first.');return;}
-    const code=encodePicks(S.cfg,S.weeks[n],n,k,c.p,legs);
-    addSent(n,k,c.p,legs);requestRender(true);
+    if(!c.made&&!legs.length&&!c.t3){toast('Make at least one new pick first.');return;}
+    const code=encodePicks(S.cfg,S.weeks[n],n,k,c.p,legs,c.t3);
+    addSent(n,k,c.p,legs);if(c.t3){ls.set('mlfl.t3s.'+draftKey(n,k),JSON.stringify({ids:c.t3.ids,nm:c.t3.nm,tm:c.t3.tm,at:new Date().toISOString()}));delete S.t3d[draftKey(n,k)];ls.del('mlfl.t3d.'+draftKey(n,k));}requestRender(true);
     const mail=!!mailKey(),title=esc(pname(k))+', '+esc(wname(n));
     // The code box only appears when there is no email set up, or the email fails.
     const codeBox='<label for="codeout">Your code</label><textarea id="codeout" readonly rows="2" style="font-size:1.05rem;font-weight:700;text-align:center;min-height:0">'+esc(code)+'</textarea>';
@@ -4098,6 +4254,12 @@ const acts={
   },
   loadcode(){
     let d;try{d=decodePicks(S.cfg,S.weeks,$('#pcode').value);}catch(e){toast(e.message);return;}
+    if(d.kind==='t3'){(async()=>{await plLoad();const ents=d.ids.map(id=>t3Ent(id)),cur=subWeek(d.key,d.n),old=cur&&cur.t3;
+      const sw=d.swap&&old&&old.ids?t3Ent(old.ids[d.swap-1],(old.nm||[])[d.swap-1]).n:'';
+      confirmBox((d.swap?'Approve the Top 3 swap for ':'Enter Top 3 for ')+pname(d.key)+', '+wname(d.n)+'?','<ul>'+ents.map(e=>'<li>'+esc(e.n)+' <small class="muted">'+esc(t3Pos(e.pos)+' · '+e.t)+'</small></li>').join('')+'</ul>'+(sw?'<p class="dnote">Replaces '+esc(sw)+' (ruled out).</p>':''),'Submit and lock',async()=>{
+        const ok=await saveEntry(d.key,e=>{e.weeks=e.weeks||{};const w=e.weeks[d.n]=e.weeks[d.n]||{p:{},parlay:[]};const now=new Date().toISOString(),o=w.t3||{};
+          w.t3={ids:d.ids,nm:ents.map(x=>x.n),tm:ents.map(x=>x.t),at:o.at||now,upd:now};if(d.swap&&sw)w.t3.sw=(o.sw||[]).concat([{out:sw,in:ents[d.swap-1].n,at:now}]);if(!w.at)w.at=now;});
+        if(ok){codeClear();toast(pname(d.key)+"'s Top 3 is in.");requestRender(true);}});})();return;}
     const week=S.weeks[d.n],cur=subWeek(d.key,d.n);
     if(week.open===false){codeClear();toast('Picks are closed for '+wname(d.n)+'. Reopen them first if you want to add this.');return;}
     const p={},lateP={};let made=0,late=0,dup=0;
@@ -4115,15 +4277,17 @@ const acts={
       if(kicked(g)||(pastDeadline(g)&&!lateAllowed(d.n,d.key)))lateLegs.push(l);else legs.push(l);
     });
     const anyLate=late+lateLegs.length;
-    if(!made&&!legs.length&&!anyLate){codeClear();toast('Nothing new in that code for '+pname(d.key)+'. It is already locked in'+(legSkip?', or the parlay is full or over.':'.'));return;}
+    if(d.t3&&d.t3.ids.length&&!S.plC&&!S.plTried){S.plTried=true;plLoad().then(()=>acts.loadcode());return;}
+    let t3=null;if(d.t3&&d.t3.ids.length){const old=cur&&cur.t3,ents=d.t3.ids.map(id=>t3Ent(id));t3={ids:d.t3.ids,nm:ents.map(x=>x.n),tm:ents.map(x=>x.t),swap:d.t3.swap,out:d.t3.swap&&old&&old.ids?t3Ent(old.ids[d.t3.swap-1],(old.nm||[])[d.t3.swap-1]).n:'',inn:d.t3.swap?ents[d.t3.swap-1].n:''};if(old&&old.ids&&old.ids.join()===t3.ids.join())t3=null;}
+    if(!made&&!legs.length&&!anyLate&&!t3){codeClear();toast('Nothing new in that code for '+pname(d.key)+'. It is already locked in'+(legSkip?', or the parlay is full or over.':'.'));return;}
     const oldWk=d.n!==S.cfg.currentWeek?'<p class="dnote" style="color:#f2c94c;text-align:left"><strong>Heads up:</strong> this code is for '+esc(wname(d.n))+', not the current week ('+esc(wname(S.cfg.currentWeek))+').</p>':'';
-    const body=oldWk+'<ul><li>'+made+' new pick'+(made===1?'':'s')+(legs.length?' and '+legs.length+' new parlay leg'+(legs.length===1?'':'s')+', making '+(have.length+legs.length)+' of 5':'')+'.</li>'+(dup?'<li>'+dup+' already locked in and left unchanged.</li>':'')+(legSkip?'<li>'+legSkip+' parlay leg'+(legSkip===1?'':'s')+' left out (already in, or the parlay is full or over).</li>':'')+'</ul>'+
+    const body=oldWk+'<ul>'+(t3?'<li>Top 3: '+esc(t3.nm.join(', '))+(t3.swap?' (<strong>'+esc(t3.inn)+' replaces '+esc(t3.out)+'</strong>, ruled out)':'')+'</li>':'')+'<li>'+made+' new pick'+(made===1?'':'s')+(legs.length?' and '+legs.length+' new parlay leg'+(legs.length===1?'':'s')+', making '+(have.length+legs.length)+' of 5':'')+'.</li>'+(dup?'<li>'+dup+' already locked in and left unchanged.</li>':'')+(legSkip?'<li>'+legSkip+' parlay leg'+(legSkip===1?'':'s')+' left out (already in, or the parlay is full or over).</li>':'')+'</ul>'+
       (anyLate?'<p><strong>'+late+' pick'+(late===1?'':'s')+(lateLegs.length?' and '+lateLegs.length+' parlay leg'+(lateLegs.length===1?'':'s'):'')+' in this code '+(anyLate===1?'is':'are')+' past the deadline or kickoff.</strong> '+(anyLate===1?'It is':'They are')+' left out unless you tick the box.</p><label for="dlg-check"><input type="checkbox" id="dlg-check"> Include '+(anyLate===1?'it':'them')+'. The code reached me in time.</label>':'');
     confirmBox('Enter '+wname(d.n)+' picks for '+pname(d.key)+'?',body,'Submit and lock',async incl=>{
       const allP=clone(p),allLegs=legs.slice();
       if(incl){Object.keys(lateP).forEach(g=>{allP[g]=Object.assign(allP[g]||{},lateP[g]);});lateLegs.forEach(l=>allLegs.push(l));}
-      if(!Object.keys(allP).length&&!allLegs.length){codeClear();toast('Nothing was added.');return;}
-      const ok=await saveEntry(d.key,e=>mergeWeek(e,d.n,allP,allLegs));
+      if(!Object.keys(allP).length&&!allLegs.length&&!t3){codeClear();toast('Nothing was added.');return;}
+      const ok=await saveEntry(d.key,e=>{mergeWeek(e,d.n,allP,allLegs);if(t3)applyT3(e,d.n,t3);});
       if(ok){codeClear();toast(pname(d.key)+"'s "+wname(d.n)+' picks are in.');requestRender(true);}
     });
   },

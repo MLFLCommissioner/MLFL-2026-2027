@@ -2265,6 +2265,23 @@ function kickSpot(L){
   const spotTxt=yl===50?'50':(own?L.aab:L.hab)+' '+yl;
   return {poss,spot:x,dd:'1st & 10 at '+spotTxt};
 }
+// A fumble recovered or a pass intercepted (ESPN sometimes logs a fumble on a kickoff or punt as a separate play):
+// the ball goes where the play ended, to the team that came up with it. A recovery by the other side is 1st & 10;
+// if the offense fell on its own fumble we know the spot but not the down.
+function turnSpot(L){
+  const lp=L.lp;if(!lp||!L.aab||!L.hab)return null;
+  const t=String(lp.raw||''),tt=String(lp.tt||'');
+  const AL={WAS:'WSH',WSH:'WSH',LA:'LAR',LAR:'LAR',JAC:'JAX',JAX:'JAX'},nk=x=>AL[x]||x,A=nk(L.aab),H=nk(L.hab);
+  const recs=[...t.matchAll(/(?:recovered|intercepted) by ([A-Z]{2,3})-/gi)];if(!recs.length)return null;
+  const rec=nk(recs[recs.length-1][1].toUpperCase()),poss=rec===A?'away':rec===H?'home':null;if(!poss)return null;
+  const after=t.slice(recs[recs.length-1].index);
+  const spots=[...after.matchAll(/\b(?:to|at)(?: the)? ([A-Z]{2,3}) (\d{1,2})\b/g)].filter(x=>nk(x[1])===A||nk(x[1])===H);
+  const last=spots[spots.length-1];if(!last)return null;
+  if(/touchdown/i.test(t))return null;
+  const yl=Number(last[2]),own=nk(last[1])===A,x=own?yl:100-yl,spotTxt=yl===50?'50':(own?L.aab:L.hab)+' '+yl;
+  const changed=/intercept/i.test(t)||/opponent/i.test(tt)||(lp.side&&lp.side!==poss)||/kicks|punts/i.test(t);
+  return {poss,spot:x,dd:changed?'1st & 10 at '+spotTxt:''};
+}
 // After a punt: 1st & 10 for the receiving team where the punt ended (return, fair catch, downed or out of bounds),
 // or at its own 20 on a touchback. If the punting team recovers a muff, it keeps the ball there.
 function puntSpot(L){
@@ -2291,7 +2308,7 @@ function fieldBar(g,L){
     else if(L.td.dist){const yl=Math.max(20,Math.min(50,L.td.dist-10));sp={poss:rcv,spot:rcv==='away'?yl:100-yl,dd:'1st & 10 at '+(ab||'')+' '+yl};}
     return ban+(sp?fieldBar(g,Object.assign({},L,{td:null,lp:null},sp)):'');}
   if(!L||L.state!=='in')return '';
-  if(!L.poss||L.spot==null){const k=kickSpot(L);if(k)L=Object.assign({},L,k);else return fieldIdle(L);}
+  if(!L.poss||L.spot==null){const k=kickSpot(L)||turnSpot(L);if(k)L=Object.assign({},L,k);else return fieldIdle(L);}
   const x=Math.max(0,Math.min(100,L.spot)),toRight=L.poss==='away',team=L.poss==='away'?g.away:g.home;
   // The away team's end zone is on the left, so the away team drives right and the home team drives left.
   // The line trails behind the ball carrier, from their own end zone to the ball, and turns red inside the opponent's 20.

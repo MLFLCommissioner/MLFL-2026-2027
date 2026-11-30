@@ -2473,7 +2473,7 @@ function patText(x){
   const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
-const CHANGELOG=[[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
+const CHANGELOG=[[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
  [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
@@ -2588,7 +2588,7 @@ function boxStats(bx,pos){
   });
   // Ratings start at 0 and climb with production, easing off near the top. Weights and curves are fitted to the
   // Real app's ratings from Week 13 (about 60 players), so a 5 here means about what a 5 means there.
-  const rate=(pts,c)=>pts<=0?0:Math.round(10*(1-Math.exp(-Math.pow(pts/c,1.28)))*10)/10;
+  const rate=(pts,c,k)=>pts<=0?0:Math.round(10*(1-Math.exp(-Math.pow(pts/c,k||1.28)))*10)/10;
   // Each piece of the rating is kept (label, points) so tapping a player can show how it was built.
   const add=(x,lab,v)=>{if(v&&Math.abs(v)>=0.05)x.parts.push([lab,v]);return v||0;};
   off.forEach(x=>{const o=x.p.o;x.parts=[];let pts=0;
@@ -2598,10 +2598,11 @@ function boxStats(bx,pos){
     if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*0.135)+add(x,o.rtd+' rushing TD',o.rtd*4)+add(x,(o.ry/o.car).toFixed(1)+' yds per carry',(o.ry-3.8*o.car)*0.045);
     if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*0.136)+add(x,o.wtd+' receiving TD',o.wtd*3.7);
     pts+=add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*4);x.pts=pts;x.r=rate(pts,o.att>=5?58:26);});
-  def.forEach(x=>{const d=x.p.d,solo=Math.min(d.solo||0,d.tkl||0);x.parts=[];
-    const pts=add(x,solo+' solo tackles',solo)+add(x,((d.tkl||0)-solo)+' assisted tackles',((d.tkl||0)-solo)*0.5)+add(x,(d.sk||0)+' sacks',(d.sk||0)*4)+add(x,(d.tfl||0)+' TFL',(d.tfl||0)*1.5)
-      +add(x,(d.pd||0)+' passes defended',(d.pd||0)*1.5)+add(x,(d.qbh||0)+' QB hits',d.qbh||0)+add(x,(d.int||0)+' INT',(d.int||0)*6)+add(x,(d.iy||0)+' INT return yds',(d.iy||0)*0.05)+add(x,'Defensive TD',((d.td||0)+(d.itd||0))*6);
-    x.pts=pts;x.r=rate(pts,21);});
+  // Defense: like Real, a shared (half) sack counts as a full sack; turnovers and TDs are worth the most, assisted tackles very little.
+  def.forEach(x=>{const d=x.p.d,solo=Math.min(d.solo||0,d.tkl||0),sk=Math.ceil(d.sk||0);x.parts=[];
+    const pts=add(x,solo+' solo tackles',solo*0.85)+add(x,((d.tkl||0)-solo)+' assisted tackles',((d.tkl||0)-solo)*0.05)+add(x,(d.sk||0)+' sacks',sk*3.7)+add(x,(d.tfl||0)+' TFL',(d.tfl||0)*1.15)
+      +add(x,(d.pd||0)+' passes defended',(d.pd||0)*1.45)+add(x,(d.qbh||0)+' QB hits',(d.qbh||0)*0.15)+add(x,(d.int||0)+' INT',(d.int||0)*10)+add(x,'Defensive TD',Math.max(d.td||0,d.itd||0)*10);
+    x.pts=pts;x.r=rate(pts,34,1.06);});
   spc.forEach(x=>{const t=x.p.s;x.parts=[];let pts=0;
     if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made',(t.fgm||0)*2)+add(x,'Long FG of '+(t.lg||0),t.fgm&&(t.lg||0)>40?((t.lg||0)-40)*0.33:0)+add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*2.3)+add(x,(t.xpm||0)+' XP made',(t.xpm||0)*0.6)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*3);
     if(t.pn)pts+=add(x,t.pn+' punts',t.pn*0.62)+add(x,(t.pa||0)+' punt avg',((t.pa||0)-45)*0.026*t.pn)+add(x,(t.p20||0)+' inside the 20',(t.p20||0)*0.27)+add(x,(t.ptb||0)+' touchbacks',-(t.ptb||0)*0.2);
@@ -2630,7 +2631,7 @@ function boxView(bkey,team){
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · about 5 is a solid game, 10 a record.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- Top 10 players of the week ----
-const RATE_V=5; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=6; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -3689,7 +3690,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=215,SITE_UPDATED='2026-11-29T23:40:00-06:00',SITE_NOTE='Ratings matched to the Real app';
+const SITE_VERSION=216,SITE_UPDATED='2026-11-29T23:50:00-06:00',SITE_NOTE='Defense ratings matched to Real';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

@@ -2153,7 +2153,8 @@ function weekRace(n,sel,week,games,visible){
   const R=raceRun(n,week,games,visible);if(!R.ppl.length)return '';
   const me=sel===S.me,who=me?'You':pname(sel),vb=(a,b)=>me?a:b,O=R.odds;
   const side=(g,m,v)=>m==='s'?spreadLabel(g,v):ouLabel(g,v),pc=x=>x<=0?'0%':x<0.01?'<1%':Math.round(x*100)+'%';
-  const rows=R.ppl.map(({p})=>({p,now:R.now[p.key],max:R.max[p.key],o:O&&O.per[p.key]})).sort((a,b)=>b.now-a.now||b.max-a.max);
+  const rows=R.ppl.map(({p})=>({p,now:R.now[p.key],max:R.max[p.key],o:O&&O.per[p.key]}))// Same points now: the better chance to win the week goes first (then to tie, then the higher best case).
+    .sort((a,b)=>b.now-a.now||((b.o?b.o.pWin:0)-(a.o?a.o.pWin:0))||((b.o?b.o.pTie:0)-(a.o?a.o.pTie:0))||b.max-a.max);
   const lead=rows[0].now,mine=rows.find(r=>r.p.key===sel);
   // Header: where the player stands right now.
   let line='';if(mine){const pos=rows.filter(r=>r.now>mine.now).length+1,others=rows.filter(r=>r.p.key!==sel);

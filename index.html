@@ -788,6 +788,9 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .bxg span{background:rgba(255,255,255,.05);border-radius:7px;padding:4px 6px;font-weight:800;font-size:.86rem;font-variant-numeric:tabular-nums}.bxg small{display:block;font-size:.62rem;font-weight:700;opacity:.55}
 .bxparts{display:flex;flex-wrap:wrap;gap:4px}.bxparts span{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.06)}
 .bxparts .pp{background:rgba(92,201,120,.15);color:#9fe6b1}.bxparts .pn{background:rgba(229,83,75,.15);color:#ff9d93}
+#recalert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:71;width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px}
+.tda.rec{border-color:#f2c94c;background:linear-gradient(135deg,#3a2c05,#141007);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(242,201,76,.3)}
+.tda.rec .rcl{font-size:2rem}.tda.rec .tde{color:#ffd970}
 </style>
 </head>
 <body>
@@ -1050,6 +1053,10 @@ function espnGames(json){
     const side=h=>cs.find(x=>x.homeAway===h)||{},a=side('away'),h=side('home'),nm=x=>{const t=x.team||{};return [t.name,t.shortDisplayName,t.displayName,t.location&&t.name?t.location+' '+t.name:''].filter(Boolean).map(teamKey);};
     const out={away:nm(a),home:nm(h),sa:a.score!=null&&a.score!==''?parseInt(a.score,10):null,sh:h.score!=null&&h.score!==''?parseInt(h.score,10):null,state:st.state||'pre',completed:!!st.completed,detail:st.shortDetail||st.detail||'',
       eid:String(ev.id||c.id||''),clock:String((c.status||ev.status||{}).displayClock||''),period:Number((c.status||ev.status||{}).period)||0,aid:String(a.id||(a.team&&a.team.id)||''),hid:String(h.id||(h.team&&h.team.id)||'')};
+    // Each team's leading passer, rusher and receiver with their stat line ("22 CAR, 184 YDS, 1 TD"), for record alerts.
+    out.leaders=[];
+    [a,h].forEach(x=>{(x.leaders||[]).forEach(L=>{const y=(L.leaders||[])[0];if(!y)return;const at=y.athlete||{};
+      out.leaders.push({cat:String(L.name||''),val:Number(y.value)||0,txt:String(y.displayValue||''),who:String(at.displayName||at.fullName||''),aid:String(at.id||''),team:(x.team&&(x.team.shortDisplayName||x.team.name))||''});});});
     // Who has the ball and where: "possessionText" reads like "HOU 35" (a team's own side of the field) or "50".
     const sit=c.situation||{},idOf=x=>String(x.id||(x.team&&x.team.id)||''),ab=x=>String((x.team&&x.team.abbreviation)||'').toUpperCase();
     // Timeouts left this half (ESPN's situation block, during the game only).
@@ -1406,6 +1413,7 @@ async function liveTick(){
     const days=[...new Set(need.filter(g=>!liveMatch(list,g)).map(g=>etDay(g.kick)))];
     for(const d of days)await grab('?dates='+d);
     if(!list.length){S.liveStatus='Could not get the scoreboard ('+(errs.join(', ')||'no games listed')+').';S.liveAt=Date.now();requestRender();return;}
+    recWatch(list);
     let changed=false,doneNotSaved=false;
     const miss=need.filter(g=>!liveMatch(list,g)).map(g=>g.away+' vs '+g.home);
     S.liveStatus='Scoreboard reached: '+list.length+' NFL games listed'+(miss.length?'; not matched: '+miss.join(', '):'; all games on now matched')+'.';S.liveAt=Date.now();changed=true;
@@ -2445,6 +2453,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [200,'Nov 29','Record alert: a gold banner when a player ties or breaks an NFL single-game record for passing, rushing or receiving.'],
  [199,'Nov 29','Ratings top out at 9.9. A 10.0 is only for tying or breaking an NFL single-game record, marked with a Record badge.'],
  [198,'Nov 29','Ratings curve: big games land in the 9s and a perfect 10.0 is almost out of reach; bad games bottom out near 3.'],
  [197,'Nov 29','Tap a player in the stats lists to see every stat from that game and how their rating was worked out.'],
@@ -2629,6 +2638,26 @@ async function teamScores(key,side){
     S.boxRender=()=>{const el=$('#tsbox');if(el)el.innerHTML=boxHtml();};
     shell(quarters+(rows?'<ol class="tsl">'+rows+'</ol>':'<p class="muted small">No points yet for the '+esc(team)+' in this game.</p>')+'<div id="tsbox">'+boxHtml()+'</div>');
   }catch(e){shell('<p class="muted small">Couldn\'t load the scoring plays from ESPN. Try again in a moment.</p>');}
+}
+// ---- NFL single-game record alerts ----
+// Reads each team's leaders off the live scoreboard (no extra requests). When a player ties or breaks a single-game
+// record, a gold banner drops down. Each record shows once per device, even if the site is opened later that day.
+const NFL_REC=[['passingYards','passing yards',554,t=>(t.match(/(\d+) YDS/i)||[])[1]],['passingYards','passing TDs',7,t=>(t.match(/(\d+) TD/i)||[])[1]],
+  ['rushingYards','rushing yards',296,t=>(t.match(/(\d+) YDS/i)||[])[1]],['rushingYards','rushing TDs',6,t=>(t.match(/(\d+) TD/i)||[])[1]],
+  ['receivingYards','receiving yards',336,t=>(t.match(/(\d+) YDS/i)||[])[1]],['receivingYards','catches',21,t=>(t.match(/(\d+) REC/i)||[])[1]],['receivingYards','receiving TDs',5,t=>(t.match(/(\d+) TD/i)||[])[1]]];
+function recWatch(list){
+  (list||[]).forEach(m=>{if(m.state==='pre'||!m.leaders)return;
+    m.leaders.forEach(L=>NFL_REC.forEach(([cat,what,rec,pick])=>{
+      if(L.cat!==cat)return;const n=Number(pick(L.txt));if(!(n>=rec))return;
+      const id='mlfl.rec.'+m.eid+'.'+(L.aid||L.who)+'.'+what;if(ls.get(id))return;ls.set(id,String(n));
+      recAlert({who:L.who,team:L.team,what,n,rec,txt:L.txt,done:m.completed});}));});
+}
+function recAlert(r){
+  let box=$('#recalert');if(!box){box=document.createElement('div');box.id='recalert';document.body.appendChild(box);}
+  const el=document.createElement('button');el.className='tda rec';el.setAttribute('data-act','recx');
+  el.innerHTML='<span class="tdl rcl" aria-hidden="true">🏆</span><span class="tdt"><span class="tde">NFL record · '+esc(r.team)+'</span><span class="tdw"><span>'+esc(r.who)+': '+r.n+' '+esc(r.what)+'</span></span>'+
+    '<span class="tdi">'+(r.n>r.rec?'Breaks':'Ties')+' the single-game record ('+r.rec+')'+(r.done?'':' · and the game\'s still going')+'</span><span class="tdi">'+esc(r.txt)+'</span></span><span class="tdx" aria-label="Dismiss">×</span>';
+  box.appendChild(el);setTimeout(()=>el.remove(),20000);
 }
 function lastPlayRow(L){
   const lp=L&&L.lp;if(!lp)return '';
@@ -3552,7 +3581,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=199,SITE_UPDATED='2026-11-29T22:48:00-06:00',SITE_NOTE='10.0 only for a single-game record';
+const SITE_VERSION=200,SITE_UPDATED='2026-11-29T22:58:00-06:00',SITE_NOTE='Alert when an NFL single-game record falls';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -4013,6 +4042,7 @@ const acts={
   changelog(){changelogOpen();},
   boxp(el){S.boxOpen=S.boxOpen||{};const k=el.dataset.k;S.boxOpen[k]=!S.boxOpen[k];if(S.boxRender)S.boxRender();},
   boxside(el){S.boxSide=S.boxSide||{};S.boxSide[el.dataset.k]=el.dataset.s;if(S.boxRender)S.boxRender();},
+  recx(el){el.remove();},
   verload(el){verLoad(el.dataset.v);},
   verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},
   tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},

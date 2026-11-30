@@ -794,6 +794,8 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #finalert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:68;width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px}
 .tda.fin{border-color:rgba(255,255,255,.25);background:linear-gradient(135deg,#1a2124,#0c1416)}.tda.fin .tde{color:#e7eef0}
 .tda.fin .tdi.fm{color:#f2c94c;opacity:1;font-weight:800}
+.pfcol.now .pfbarv{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 70%,transparent) 0 5px,color-mix(in srgb,var(--accent) 35%,transparent) 5px 10px)}
+.pfpl.nowl{background:rgba(229,83,75,.2);color:#ff9d93;opacity:1}
 </style>
 </head>
 <body>
@@ -1405,7 +1407,7 @@ function tfetch(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abo
 let liveBusy=false,liveBusyAt=0;
 async function liveTick(){
   if(liveBusy&&Date.now()-liveBusyAt>25000)liveBusy=false; // a check that got stuck: start over
-  if(liveBusy||document.hidden||(S.view!=='picks'&&S.view!=='standings')||S.season!=='cur'||!S.weeks)return;
+  if(liveBusy||document.hidden||(S.view!=='picks'&&S.view!=='standings'&&S.view!=='players')||S.season!=='cur'||!S.weeks)return;
   const n=S.selWeek,w=S.weeks[n],need=liveNeeded(w);if(!need.length)return;
   liveBusy=true;liveBusyAt=Date.now();
   try{
@@ -2456,6 +2458,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [203,'Nov 29','Players tab updates live: stats count each game as soon as it ends, and the weekly chart shows this week so far. Fun facts update once the week is over.'],
  [202,'Nov 29','Final alert: when a game ends, a banner shows who won, the final score, who covered, over or under, and what your picks earned.'],
  [201,'Nov 29','Record alert: the player line wraps instead of getting cut off.'],
  [200,'Nov 29','Record alert: a gold banner when a player ties or breaks an NFL single-game record for passing, rushing or receiving.'],
@@ -3103,13 +3106,14 @@ function viewStandings(){
 
 /* ---------- Players ---------- */
 // One player's season, worked out from finished games only (so it never gives away a pick that is still hidden).
-function plStats(key){
+function plStats(key,doneOnly){
   const nums=Object.keys(S.weeks).map(Number).sort((a,b)=>a-b),out={key,picks:0,hits:0,combo:0,fav:[0,0,0],dog:[0,0,0],over:[0,0,0],under:[0,0,0],home:[0,0,0],away:[0,0,0],
     teams:{},seq:[],weeks:[],parl:{tried:0,hit:0,lastLeg:0,close:0},wolf:0,best:null,h2h:{},
     mk:{s:[0,0],o:[0,0]},bestDay:null,contra:0,withMaj:0,beatL:0,beatW:0,push:0,bigDog:null,prime:[0,0],agree:{},firsts:0,lasts:0,top2:0,wkCount:0,blow:null};
   const add=(a,r)=>{a[0]++;if(r===true)a[1]++;if(r==='push')a[2]++;};
   nums.forEach(n=>{
     const week=S.weeks[n],w=subWeek(key,n);if(!w||!w.at)return;
+    if(doneOnly&&!weekComplete(week))return; // fun facts: finished weeks only
     const games=Object.entries(week.games||{}).sort((a,b)=>String(a[1].kick||'').localeCompare(String(b[1].kick||'')));
     games.forEach(([gid,g])=>{
       if(g.nc)return;const pk=w.p&&w.p[gid];if(!pk)return;
@@ -3144,7 +3148,7 @@ function plStats(key){
       [['s',rs],['o',ro]].forEach(([m,r])=>{if(r!==true)return;const others=players().filter(p=>p.key!==key).map(p=>{const x=subWeek(p.key,n);return x&&x.p&&x.p[gid];}).filter(Boolean);
         if(others.length&&others.every(o=>o[m]&&o[m]!==pk[m]))out.wolf++;});
     });
-    if(!weekComplete(week))return;
+    if(!weekComplete(week)){out.live={n,t:scoreWeek(week,w,false).total};return;}
     const sc=scoreWeek(week,w,true);
     out.weeks.push({n,t:sc.total});if(sc.evaluated>=8&&(!out.bestDay||sc.correct/sc.evaluated>out.bestDay.c/out.bestDay.e))out.bestDay={n,c:sc.correct,e:sc.evaluated};if(!out.best||sc.total>out.best.t)out.best={n,t:sc.total};
     {const tots=players().map(p=>{const o=subWeek(p.key,n);return o&&o.at?scoreWeek(week,o,true).total:null;}).filter(x=>x!=null);
@@ -3165,8 +3169,8 @@ function plStats(key){
   out.streak={best,weeks:bestN,cur};
   return out;
 }
-function plLeague(){
-  const all=players().map(p=>plStats(p.key));
+function plLeague(doneOnly){
+  const all=players().map(p=>plStats(p.key,doneOnly));
   const avgW={};all.forEach(st=>st.weeks.forEach(w=>{(avgW[w.n]=avgW[w.n]||[]).push(w.t);}));
   Object.keys(avgW).forEach(n=>{const a=avgW[n];avgW[n]=a.reduce((x,y)=>x+y,0)/a.length;});
   const tp=all.reduce((a,x)=>a+x.picks,0),th=all.reduce((a,x)=>a+x.hits,0);
@@ -3213,13 +3217,15 @@ function viewPlayers(){
   // Weekly chart: a column per week with the score on top, the league average as a tick across it, and the
   // player's finish that week underneath. Gold = won the week; bright = beat the average; dim = below it.
   if(st.weeks.length){
-    const mx=Math.max(1,...st.weeks.map(w=>w.t),...st.weeks.map(w=>L.avgW[w.n]||0)),r1=x=>Math.round(x*10)/10;
+    const mx=Math.max(1,...st.weeks.map(w=>w.t),...st.weeks.map(w=>L.avgW[w.n]||0),st.live?st.live.t:0),r1=x=>Math.round(x*10)/10;
     const fin=w=>{const all=players().map(p=>{const o=subWeek(p.key,w.n);return o&&o.at?scoreWeek(S.weeks[w.n],o,true).total:null;}).filter(x=>x!=null);return 1+all.filter(x=>x>w.t).length;};
     const cols=st.weeks.map(w=>{const a=L.avgW[w.n],won=(cs.winners[w.n]||[]).includes(key),cls=won?'win':a!=null&&w.t>=a?'up':'dn',pl=fin(w);
       return '<div class="pfcol '+cls+'" title="'+esc(wname(w.n))+': '+w.t+' pts · league avg '+(a!=null?r1(a):'–')+' · '+ordinal(pl)+'"><div class="pfplot"><div class="pfin">'+
         (a!=null?'<i class="pfavg" style="bottom:'+(a/mx*100).toFixed(1)+'%"></i>':'')+
         '<div class="pfbarv" style="height:'+Math.max(2,w.t/mx*100).toFixed(1)+'%"><b>'+w.t+'</b></div></div></div>'+
-        '<span class="pfwk">'+(S.weeks[w.n]&&S.weeks[w.n].round?esc(ROUND_SHORT[S.weeks[w.n].round]||'P'):'W'+w.n)+'</span><span class="pfpl'+(pl===1?' p1':'')+'">'+ordinal(pl)+'</span></div>';}).join('');
+        '<span class="pfwk">'+(S.weeks[w.n]&&S.weeks[w.n].round?esc(ROUND_SHORT[S.weeks[w.n].round]||'P'):'W'+w.n)+'</span><span class="pfpl'+(pl===1?' p1':'')+'">'+ordinal(pl)+'</span></div>';}).join('')+
+      // This week so far (games in progress count as they stand right now).
+      (st.live?'<div class="pfcol now" title="'+esc(wname(st.live.n))+' so far: '+st.live.t+' pts"><div class="pfplot"><div class="pfin"><div class="pfbarv" style="height:'+Math.max(2,st.live.t/mx*100).toFixed(1)+'%"><b>'+st.live.t+'</b></div></div></div><span class="pfwk">W'+st.live.n+'</span><span class="pfpl nowl">Live</span></div>':'');
     const tot=st.weeks.reduce((a,w)=>a+w.t,0),avgMe=tot/st.weeks.length,lg=st.weeks.map(w=>L.avgW[w.n]).filter(x=>x!=null),avgL=lg.length?lg.reduce((a,b)=>a+b,0)/lg.length:null;
     const above=st.weeks.filter(w=>L.avgW[w.n]!=null&&w.t>=L.avgW[w.n]).length,worst=st.weeks.reduce((a,w)=>!a||w.t<a.t?w:a,null);
     h+='<section class="dcard"><div class="thead">Points by week</div>'+
@@ -3237,6 +3243,7 @@ function viewPlayers(){
     h+='<section class="dcard"><div class="thead">Head to head</div><div class="pfh2h">'+hh.map(p=>{const r=st.h2h[p.key],c=r[0]>r[1]?'up':r[0]<r[1]?'dn':'';
       return '<span class="lbname">'+stAv(p.key,p.name)+'vs '+esc(p.name)+'</span><span class="r '+c+'">'+r[0]+'–'+r[1]+(r[2]?'–'+r[2]:'')+'</span>';}).join('')+'</div><div class="dfoot">Weekly scores, finished weeks only</div></section>';
   }
+  {const LF=plLeague(true),L=LF,st=LF.all.find(x=>x.key===key)||{}; // fun facts move only when a week is over
   // Fun facts: each one only shows when it says something about this player. "Most in the league" where they lead.
   const lead=(f,low)=>{const v=f(st);if(!v)return false;return L.all.every(x=>x.key===key||(low?f(x)>v:f(x)<v));};
   const most=(f)=>lead(f)?' · most in the league':'';
@@ -3274,6 +3281,7 @@ function viewPlayers(){
   if(hp&&hp.seasons>1)F(1,'All-time: '+hp.points+' pts over '+hp.seasons+' seasons');
   facts.sort((a,b)=>b.score-a.score);
   if(facts.length)h+='<section class="dcard"><div class="thead">Fun facts</div><ul class="pffacts">'+facts.slice(0,7).map(f=>'<li>'+esc(f.text)+'</li>').join('')+'</ul></section>';
+  }
   return h;
 }
 /* ---------- Title race (clinch / elimination) ---------- */
@@ -3606,7 +3614,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=202,SITE_UPDATED='2026-11-29T23:08:00-06:00',SITE_NOTE='Alert when a game ends';
+const SITE_VERSION=203,SITE_UPDATED='2026-11-29T23:15:00-06:00',SITE_NOTE='Players tab updates live';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

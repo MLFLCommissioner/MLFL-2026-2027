@@ -791,6 +791,9 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #recalert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:71;width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px}
 .tda.rec{border-color:#f2c94c;background:linear-gradient(135deg,#3a2c05,#141007);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(242,201,76,.3)}
 .tda.rec .rcl{font-size:2rem}.tda.rec .tdw{white-space:normal}.tda.rec .tde{color:#ffd970}
+#finalert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:68;width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px}
+.tda.fin{border-color:rgba(255,255,255,.25);background:linear-gradient(135deg,#1a2124,#0c1416)}.tda.fin .tde{color:#e7eef0}
+.tda.fin .tdi.fm{color:#f2c94c;opacity:1;font-weight:800}
 </style>
 </head>
 <body>
@@ -1417,7 +1420,7 @@ async function liveTick(){
     let changed=false,doneNotSaved=false;
     const miss=need.filter(g=>!liveMatch(list,g)).map(g=>g.away+' vs '+g.home);
     S.liveStatus='Scoreboard reached: '+list.length+' NFL games listed'+(miss.length?'; not matched: '+miss.join(', '):'; all games on now matched')+'.';S.liveAt=Date.now();changed=true;
-    need.forEach(g=>{const m=liveMatch(list,g);if(!m)return;tdTrack(g,m);tdBackfill(g,m);prevBackfill(g,m);todTrack(g,m);const old=JSON.stringify(g.live||null);g.live=m;ddFix(g,m);if(JSON.stringify(m)!==old)changed=true;if(m.completed)doneNotSaved=true;});
+    need.forEach(g=>{const m=liveMatch(list,g);if(!m)return;tdTrack(g,m);tdBackfill(g,m);prevBackfill(g,m);todTrack(g,m);if(g.live&&g.live.state==='in'&&(m.completed||m.state==='post'))finalAlert(g,m);const old=JSON.stringify(g.live||null);g.live=m;ddFix(g,m);if(JSON.stringify(m)!==old)changed=true;if(m.completed)doneNotSaved=true;});
     if(doneNotSaved&&!S.isOwner&&Date.now()-(S.loadedAt||0)>5*60000){const keep=Object.values(w.games).map(g=>[g,g.live]);await loadData();keep.forEach(([g,l])=>{const ng=Object.values((S.weeks[n]||{}).games||{}).find(x=>x.away===g.away&&x.home===g.home);if(ng&&!ng.fin&&l)ng.live=l;});changed=true;}
     if(changed)requestRender();
   }catch(e){/* the feed could not be reached; the cards keep showing the saved scores */S.liveStatus='Could not reach the scoreboard ('+((e&&e.message)||'blocked')+').';S.liveAt=Date.now();requestRender();}
@@ -2453,6 +2456,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [202,'Nov 29','Final alert: when a game ends, a banner shows who won, the final score, who covered, over or under, and what your picks earned.'],
  [201,'Nov 29','Record alert: the player line wraps instead of getting cut off.'],
  [200,'Nov 29','Record alert: a gold banner when a player ties or breaks an NFL single-game record for passing, rushing or receiving.'],
  [199,'Nov 29','Ratings top out at 9.9. A 10.0 is only for tying or breaking an NFL single-game record, marked with a Record badge.'],
@@ -2659,6 +2663,26 @@ function recAlert(r){
   el.innerHTML='<span class="tdl rcl" aria-hidden="true">🏆</span><span class="tdt"><span class="tde">NFL record · '+esc(r.team)+'</span><span class="tdw"><span>'+esc(r.who)+': '+r.n+' '+esc(r.what)+'</span></span>'+
     '<span class="tdi">'+(r.n>r.rec?'Breaks':'Ties')+' the single-game record ('+r.rec+')'+(r.done?'':' · and the game\'s still going')+'</span><span class="tdi">'+esc(r.txt)+'</span></span><span class="tdx" aria-label="Dismiss">×</span>';
   box.appendChild(el);setTimeout(()=>el.remove(),20000);
+}
+// ---- Final alerts: a game we were watching just ended ----
+// Who won, the final score, which side covered, over or under, and what the signed-in player's picks earned.
+// Once per game per device, and only if the page is on screen (not caught up on after coming back).
+function finalAlert(g,m){
+  const key='mlfl.fin.'+g.away+'|'+g.home+'|'+g.kick;if(ls.get(key))return;ls.set(key,'1');
+  if(document.visibilityState!=='visible'||(S.awayUntil&&Date.now()<S.awayUntil)||ls.get('mlfl.tdalerts')==='0')return;
+  const a=Number(m.sa),h=Number(m.sh),G=Object.assign({},g,{sa:a,sh:h}),win=a>h?g.away:h>a?g.home:null,ot=/ot/i.test(String(m.detail||''));
+  const sp=g.sp!=null?(evalSpread(G,'away')===true?spreadLabel(g,'away')+' covered':evalSpread(G,'home')===true?spreadLabel(g,'home')+' covered':'Spread pushed'):'';
+  const ou=g.tot!=null?(a+h>g.tot?'Over '+g.tot+' hit':a+h<g.tot?'Under '+g.tot+' hit':'Total pushed'):'';
+  let mine='';
+  if(S.me){const n=Object.keys(S.weeks).find(k=>Object.values(S.weeks[k].games||{}).includes(g)),w=n&&subWeek(S.me,n),pk=w&&w.p&&Object.entries(S.weeks[n].games).find(([,x])=>x===g);
+    const p=pk&&w.p[pk[0]];if(p&&(p.s||p.o)){const rs=p.s?evalSpread(G,p.s):null,ro=p.o?evalOU(G,p.o):null,mult=weekMult(S.weeks[n]);
+      const pts=rs===true&&ro===true?3*mult:((rs===true?1:0)+(ro===true?1:0))*mult;mine='Your picks: '+(pts?'+'+pts:'0')+(rs===true&&ro===true?' (both hit)':'');}}
+  let box=$('#finalert');if(!box){box=document.createElement('div');box.id='finalert';document.body.appendChild(box);}
+  const el=document.createElement('button');el.className='tda fin';el.setAttribute('data-act','finx');el.dataset.k=g.away+'|'+g.home+'|'+g.kick;
+  el.innerHTML='<span class="tdl">'+(win?logo(win):'🤝')+'</span><span class="tdt"><span class="tde">Final'+(ot?' / OT':'')+' · '+(win?esc(win)+' win':'Tie')+'</span>'+
+    '<span class="tas"><b class="'+(a>h?'hl':'')+'">'+esc(m.aab||g.away)+' '+a+'</b><b class="'+(h>a?'hl':'')+'">'+esc(m.hab||g.home)+' '+h+'</b></span>'+
+    '<span class="tdi">'+esc([sp,ou].filter(Boolean).join(' · '))+'</span>'+(mine?'<span class="tdi fm">'+esc(mine)+'</span>':'')+'</span><span class="tdx" aria-label="Dismiss">×</span>';
+  box.appendChild(el);setTimeout(()=>el.remove(),12000);
 }
 function lastPlayRow(L){
   const lp=L&&L.lp;if(!lp)return '';
@@ -3582,7 +3606,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=201,SITE_UPDATED='2026-11-29T23:00:00-06:00',SITE_NOTE='Record alert text wraps instead of cutting off';
+const SITE_VERSION=202,SITE_UPDATED='2026-11-29T23:08:00-06:00',SITE_NOTE='Alert when a game ends';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -4044,6 +4068,7 @@ const acts={
   boxp(el){S.boxOpen=S.boxOpen||{};const k=el.dataset.k;S.boxOpen[k]=!S.boxOpen[k];if(S.boxRender)S.boxRender();},
   boxside(el){S.boxSide=S.boxSide||{};S.boxSide[el.dataset.k]=el.dataset.s;if(S.boxRender)S.boxRender();},
   recx(el){el.remove();},
+  finx(el){el.remove();const c=[...document.querySelectorAll('.card.game')].find(x=>x.dataset.key===el.dataset.k);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},
   verload(el){verLoad(el.dataset.v);},
   verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},
   tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},

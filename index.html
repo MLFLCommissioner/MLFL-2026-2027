@@ -780,6 +780,13 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .bxr{align-self:center;min-width:40px;text-align:center;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.08)}
 .bxr.r1{background:#2f9e5b;color:#fff}.bxr.r2{background:rgba(92,201,120,.3);color:#b7f0c5}.bxr.r3{background:rgba(242,201,76,.2);color:#f2c94c}.bxr.r4{background:rgba(255,255,255,.08)}.bxr.r5{background:rgba(229,83,75,.25);color:#ff9d93}
 .bxstar{color:#f2c94c;font-size:.85rem}
+.bxrow{cursor:pointer}.bxrow.open{background:rgba(63,193,204,.08)!important;box-shadow:inset 0 0 0 1px rgba(63,193,204,.3)}
+.bxd{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);cursor:default}
+.bxc b{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.bxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px}
+.bxg span{background:rgba(255,255,255,.05);border-radius:7px;padding:4px 6px;font-weight:800;font-size:.86rem;font-variant-numeric:tabular-nums}.bxg small{display:block;font-size:.62rem;font-weight:700;opacity:.55}
+.bxparts{display:flex;flex-wrap:wrap;gap:4px}.bxparts span{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.06)}
+.bxparts .pp{background:rgba(92,201,120,.15);color:#9fe6b1}.bxparts .pn{background:rgba(229,83,75,.15);color:#ff9d93}
 </style>
 </head>
 <body>
@@ -2437,6 +2444,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [197,'Nov 29','Tap a player in the stats lists to see every stat from that game and how their rating was worked out.'],
  [196,'Nov 29','Defensive ratings: solo tackles count fully, assisted tackles count half. Tackle lines show the solo count.'],
  [195,'Nov 29','Player ratings out of 10 in the scoring panel (6.0 is an average game), with a star on the best player in each list.'],
  [194,'Nov 29','Scoring panel: a Special Teams button for kickers, punters and returners.'],
@@ -2499,7 +2507,8 @@ function boxStats(bx,pos){
   const num=v=>{const n=parseFloat(String(v).replace(/[^\d.-]/g,''));return isNaN(n)?0:n;};
   ((bx&&bx.statistics)||[]).forEach(c=>{const nm=String(c.name||'').toLowerCase();
     (c.athletes||[]).forEach(a=>{const at=a.athlete||{},id=String(at.id||at.displayName||''),st=a.stats||[],v=lab=>{const i=get(c,lab);return i<0?'':String(st[i]==null?'':st[i]);};
-      const p=P[id]=P[id]||{id,name:at.shortName||at.displayName||'',full:at.displayName||'',pos:pos[String(at.id)]||(at.position&&at.position.abbreviation)||'',o:{},d:{},s:{}};
+      const p=P[id]=P[id]||{id,name:at.shortName||at.displayName||'',full:at.displayName||'',pos:pos[String(at.id)]||(at.position&&at.position.abbreviation)||'',o:{},d:{},s:{},raw:[]};
+      p.raw.push({cat:nm,labels:(c.labels||[]).slice(),stats:st.slice()});
       if(nm==='passing'){const ca=v('C/ATT').split('/');p.o.cmp=num(ca[0]);p.o.att=num(ca[1]);p.o.py=num(v('YDS'));p.o.ptd=num(v('TD'));p.o.int=num(v('INT'));p.o.sk=num(String(v('SACKS')).split('-')[0]);if(!p.pos)p.pos='QB';}
       if(nm==='rushing'){p.o.car=num(v('CAR'));p.o.ry=num(v('YDS'));p.o.rtd=num(v('TD'));}
       if(nm==='receiving'){p.o.rec=num(v('REC'));p.o.tgt=num(v('TGTS'));p.o.wy=num(v('YDS'));p.o.wtd=num(v('TD'));}
@@ -2533,16 +2542,23 @@ function boxStats(bx,pos){
   // Rating out of 10: every player starts at 6.0 (an ordinary game). Production pushes it up, mistakes pull it down,
   // scaled by role so a quarterback's 300 yards and a linebacker's 10 tackles land in the same range. Kept 3.0–10.0.
   const rate=(pts,k)=>Math.round(Math.max(3,Math.min(10,6+pts/k))*10)/10;
-  off.forEach(x=>{const o=x.p.o;let pts=0;
-    if(o.att){const ypa=o.py/o.att,cp=o.cmp/o.att;pts+=o.py*0.04+o.ptd*4-o.int*2.5-(o.sk||0)*0.5+(ypa-6.5)*o.att*0.15+(cp-0.62)*o.att*0.3;}
-    if(o.car)pts+=o.ry*0.1+o.rtd*6+(o.ry/o.car-4)*o.car*0.2;
-    if(o.rec||o.tgt)pts+=o.wy*0.1+o.wtd*6+o.rec*0.5-Math.max(0,(o.tgt||0)-o.rec)*0.5;
-    pts-=(o.fl||0)*4;x.r=rate(pts,o.att>=5?7:6);});
-  def.forEach(x=>{const d=x.p.d,solo=Math.min(d.solo||0,d.tkl||0),pts=solo+((d.tkl||0)-solo)*0.5+(d.sk||0)*4+(d.tfl||0)*1.5+(d.pd||0)*1.5+(d.qbh||0)+(d.int||0)*6+(d.iy||0)*0.05+((d.td||0)+(d.itd||0))*6;x.r=rate(pts,6);});
-  spc.forEach(x=>{const t=x.p.s;let pts=0;
-    if(t.fga||t.xpa)pts+=(t.fgm||0)*3+((t.lg||0)>=50?1:0)-((t.fga||0)-(t.fgm||0))*2+(t.xpm||0)-((t.xpa||0)-(t.xpm||0))*1.5;
-    if(t.pn)pts+=((t.pa||0)-44)*0.5*t.pn+(t.p20||0)-(t.ptb||0)*0.5;
-    pts+=((t.kry||0)+(t.pry||0))*0.06+((t.krt||0)+(t.prt||0))*6;x.r=rate(pts,5);});
+  // Each piece of the rating is kept (label, points) so tapping a player can show how it was built.
+  const add=(x,lab,v)=>{if(v&&Math.abs(v)>=0.05)x.parts.push([lab,v]);return v||0;};
+  off.forEach(x=>{const o=x.p.o;x.parts=[];let pts=0;
+    if(o.att){const ypa=o.py/o.att,cp=o.cmp/o.att;
+      pts+=add(x,o.py+' passing yds',o.py*0.04)+add(x,o.ptd+' passing TD',o.ptd*4)+add(x,o.int+' INT thrown',-o.int*2.5)+add(x,(o.sk||0)+' sacked',-(o.sk||0)*0.5)
+        +add(x,ypa.toFixed(1)+' yds per throw',(ypa-6.5)*o.att*0.15)+add(x,Math.round(cp*100)+'% completions',(cp-0.62)*o.att*0.3);}
+    if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*0.1)+add(x,o.rtd+' rushing TD',o.rtd*6)+add(x,(o.ry/o.car).toFixed(1)+' yds per carry',(o.ry/o.car-4)*o.car*0.2);
+    if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*0.1)+add(x,o.wtd+' receiving TD',o.wtd*6)+add(x,o.rec+' catches',o.rec*0.5)+add(x,Math.max(0,(o.tgt||0)-o.rec)+' missed targets',-Math.max(0,(o.tgt||0)-o.rec)*0.5);
+    pts+=add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*4);x.k2=o.att>=5?7:6;x.r=rate(pts,x.k2);});
+  def.forEach(x=>{const d=x.p.d,solo=Math.min(d.solo||0,d.tkl||0);x.parts=[];
+    const pts=add(x,solo+' solo tackles',solo)+add(x,((d.tkl||0)-solo)+' assisted tackles',((d.tkl||0)-solo)*0.5)+add(x,(d.sk||0)+' sacks',(d.sk||0)*4)+add(x,(d.tfl||0)+' TFL',(d.tfl||0)*1.5)
+      +add(x,(d.pd||0)+' passes defended',(d.pd||0)*1.5)+add(x,(d.qbh||0)+' QB hits',d.qbh||0)+add(x,(d.int||0)+' INT',(d.int||0)*6)+add(x,(d.iy||0)+' INT return yds',(d.iy||0)*0.05)+add(x,'Defensive TD',((d.td||0)+(d.itd||0))*6);
+    x.k2=6;x.r=rate(pts,6);});
+  spc.forEach(x=>{const t=x.p.s;x.parts=[];let pts=0;
+    if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made',(t.fgm||0)*3)+add(x,'FG from 50+',(t.lg||0)>=50?1:0)+add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*2)+add(x,(t.xpm||0)+' XP made',t.xpm||0)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*1.5);
+    if(t.pn)pts+=add(x,(t.pa||0)+' punt avg',((t.pa||0)-44)*0.5*t.pn)+add(x,(t.p20||0)+' inside the 20',t.p20||0)+add(x,(t.ptb||0)+' touchbacks',-(t.ptb||0)*0.5);
+    pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*0.06)+add(x,'Return TD',((t.krt||0)+(t.prt||0))*6);x.k2=5;x.r=rate(pts,5);});
   const byR=(x,y)=>y.r-x.r||y.k-x.k;off.sort(byR);def.sort(byR);spc.sort(byR);
   return {off,def,spc,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
 }
@@ -2551,7 +2567,13 @@ function boxView(bkey,team){
   const side=(S.boxSide&&S.boxSide[bkey])||'off',list=side==='off'?B.off:side==='spc'?B.spc:B.def;
   const tab=(k,l)=>'<button class="pill'+(side===k?' on':'')+'" data-act="boxside" data-k="'+esc(bkey)+'" data-s="'+k+'" aria-pressed="'+(side===k)+'">'+l+'</button>';
   const rc=r=>r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
-  const rows=list.map((x,i)=>'<li'+(x.td||x.big?' class="hl"':'')+'><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span></li>').join('');
+  const LAB={'C/ATT':'Comp/Att','YDS':'Yards','AVG':'Average','TD':'TD','INT':'INT','SACKS':'Sacked','QBR':'QBR','RTG':'Passer rating','CAR':'Carries','LONG':'Long','REC':'Catches','TGTS':'Targets','FUM':'Fumbles','LOST':'Lost','TOT':'Tackles','SOLO':'Solo','TFL':'Tackles for loss','PD':'Passes defended','QB HTS':'QB hits','FG':'FG','PCT':'FG %','XP':'Extra points','PTS':'Points','NO':'Number','TB':'Touchbacks','IN 20':'Inside 20'};
+  const CAT={passing:'Passing',rushing:'Rushing',receiving:'Receiving',fumbles:'Fumbles',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting',kickreturns:'Kick returns',puntreturns:'Punt returns'};
+  const detail=x=>{const k=x.k2||6;
+    const cats=x.p.raw.map(c=>'<div class="bxc"><b>'+esc(CAT[c.cat]||c.cat)+'</b><div class="bxg">'+c.labels.map((l,i)=>c.stats[i]==null||c.stats[i]===''?'':'<span><small>'+esc(c.cat==='defensive'&&/^sacks$/i.test(l)?'Sacks':LAB[String(l).toUpperCase()]||l)+'</small>'+esc(c.stats[i])+'</span>').join('')+'</div></div>').join('');
+    const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k;return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
+    return '<div class="bxd" data-act="mstay">'+cats+'<div class="bxc"><b>Rating '+x.r.toFixed(1)+'</b><div class="bxparts"><span>6.0 start</span>'+parts+'</div></div></div>';};
+  const rows=list.map((x,i)=>{const ok=bkey+'|'+side+'|'+x.p.id,op=S.boxOpen&&S.boxOpen[ok];return '<li class="bxrow'+(x.td||x.big?' hl':'')+(op?' open':'')+'" data-act="boxp" data-k="'+esc(ok)+'"><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span>'+(op?detail(x):'')+'</li>';}).join('');
   return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · 6.0 is an average game.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
@@ -3519,7 +3541,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=196,SITE_UPDATED='2026-11-29T22:38:00-06:00',SITE_NOTE='Solo tackles count more in ratings';
+const SITE_VERSION=197,SITE_UPDATED='2026-11-29T22:50:00-06:00',SITE_NOTE='Tap a player for all their stats';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -3978,6 +4000,7 @@ const acts={
   mclose(){$('#modal').innerHTML='';},
   mstay(){},
   changelog(){changelogOpen();},
+  boxp(el){S.boxOpen=S.boxOpen||{};const k=el.dataset.k;S.boxOpen[k]=!S.boxOpen[k];if(S.boxRender)S.boxRender();},
   boxside(el){S.boxSide=S.boxSide||{};S.boxSide[el.dataset.k]=el.dataset.s;if(S.boxRender)S.boxRender();},
   verload(el){verLoad(el.dataset.v);},
   verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},

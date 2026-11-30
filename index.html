@@ -820,6 +820,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rp:not(.sel){border:1px solid var(--line);box-shadow:none}:root:not([data-theme="light"]) .rp:not(.sel) .rav{background:color-mix(in srgb,var(--ink) 9%,var(--surface))}:root:not([data-theme="light"]) .rp:not(.sel) .rsub{opacity:.6}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rp.sel .rav{background:rgba(255,255,255,.3);color:inherit}}:root[data-theme="dark"] .rp.sel .rav{background:rgba(255,255,255,.3);color:inherit}
 .tsh{display:flex;align-items:center;gap:12px}.tsh>div{flex:1;min-width:0}.tsh>div b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsr{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:6px}.tsr small{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6}.tsr .bxr{font-size:1.05rem;padding:5px 10px}
+.tsmode{display:flex;gap:6px;margin:4px 0 10px}.tsmode .pill{flex:1;justify-content:center}.sg{flex:none;font-size:.72rem;font-weight:800;opacity:.6;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -1989,9 +1990,9 @@ function teamRec(g){const r=S.season==='cur'&&S.rec&&S.rec[g.away+'|'+g.home];re
 // Before kickoff: the same strip with each team's logo and record, and the countdown or start time in the middle.
 function preBug(g,mid){
   const rc=teamRec(g),gk=esc(g.away+'|'+g.home+'|'+g.kick),tl=(t,side)=>'<button class="sblogo" data-act="tscores" data-k="'+gk+'" data-side="'+side+'" aria-label="'+esc(t)+' scoring plays">'+logo(t)+'</button>';
-  return '<div class="score sb pre2"><span class="sbt"><span class="sbrow">'+logo(g.away)+'</span>'+(rc.a?'<small class="sbrec">'+esc(rc.a)+'</small>':'')+'</span>'+
+  return '<div class="score sb pre2"><span class="sbt"><span class="sbrow">'+tl(g.away,'away')+'</span>'+(rc.a?'<small class="sbrec">'+esc(rc.a)+'</small>':'')+'</span>'+
     '<span class="sbm"><span class="sbpre">'+mid+'</span></span>'+
-    '<span class="sbt home"><span class="sbrow">'+logo(g.home)+'</span>'+(rc.h?'<small class="sbrec">'+esc(rc.h)+'</small>':'')+'</span></div>';
+    '<span class="sbt home"><span class="sbrow">'+tl(g.home,'home')+'</span>'+(rc.h?'<small class="sbrec">'+esc(rc.h)+'</small>':'')+'</span></div>';
 }
 // Three marks per team, lit for each timeout left this half.
 function toPips(n,side){if(n==null)return '';let h='';for(let i=0;i<3;i++)h+='<i class="'+(i<n?'on':'')+'"></i>';return '<span class="tos '+side+'" title="'+n+' timeout'+(n===1?'':'s')+' left" aria-label="'+n+' timeouts left">'+h+'</span>';}
@@ -2483,7 +2484,7 @@ function patText(x){
   const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
-const CHANGELOG=[[241,'2026-11-30','Team ratings now use Real\'s exact formula: 0.17 times the total of all the team\'s player ratings.'],[240,'2026-11-30','Team ratings: tapping a team logo now shows a team rating for that game, built from all its players\' ratings (offense, defense, special teams), like Real.'],[239,'2026-11-30','Dark mode: the selected player\'s circle is back to a soft tint instead of solid white.'],[238,'2026-11-30','Light mode: player cards have a darker outline and shadow so they stand out from the page.'],[237,'2026-11-30','Light mode: the selected player is a black card with a red border so it stands out from the white ones.'],[236,'2026-11-30','The selected player\'s circle is solid white with dark initials so it stands out on the highlight.'],[235,'2026-11-30','New gold refresh icon on the update banner.'],[234,'2026-11-30','Refresh arrow on the update banner has a clearer gap so it reads as an arrow, not a circle.'],[233,'2026-11-30','Cleaner refresh arrow and new colors on the "New version" banner. Removed the "picks locked in" line under the picks.'],[232,'2026-11-30','"How you pick" bars use yellow and red so the two sides are easy to tell apart.'],[231,'2026-11-30','Removed the "Weeks 1 to 10 were imported" note under Standings.'],[230,'2026-11-30','Removed the "imported from the Google Sheet" note on old weeks\' picks.'],[229,'2026-11-30','New look: colors from the Mole Lake logo (red, yellow, black, white), the logo in the top corner, and a four-color stripe under the header.'],[228,'2026-11-30','New gold football in the top corner.'],[227,'2026-11-30','Removed the leader preview from the Top 10 header; the list loads when you open it.'],[226,'2026-11-30','Rating colors fit the new scale: gold 10 (record), bright green 8+, green 6+, yellow 4+, plain below that, red only when a player hurt his team (like a multi-INT game).'],[225,'2026-11-30','Top 10 stat lines show in full on phones instead of being cut off after two lines.'],[224,'2026-11-30','The closed Top 10 card shows the week\'s leader right away, without opening it first. Saved ratings refresh so every line has total yards.'],[223,'2026-11-30','Quarterbacks who also run get total yards (passing + rushing) up front too.'],[222,'2026-11-30','Total yards shown first for players who gained yards more than one way. Fixed a kick or punt return TD being counted twice (ESPN also lists it under defense).'],[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
+const CHANGELOG=[[242,'2026-11-30','Tap a team logo before kickoff to see every player\'s stats so far this season. During or after a game, switch between This game and Season so far.'],[241,'2026-11-30','Team ratings now use Real\'s exact formula: 0.17 times the total of all the team\'s player ratings.'],[240,'2026-11-30','Team ratings: tapping a team logo now shows a team rating for that game, built from all its players\' ratings (offense, defense, special teams), like Real.'],[239,'2026-11-30','Dark mode: the selected player\'s circle is back to a soft tint instead of solid white.'],[238,'2026-11-30','Light mode: player cards have a darker outline and shadow so they stand out from the page.'],[237,'2026-11-30','Light mode: the selected player is a black card with a red border so it stands out from the white ones.'],[236,'2026-11-30','The selected player\'s circle is solid white with dark initials so it stands out on the highlight.'],[235,'2026-11-30','New gold refresh icon on the update banner.'],[234,'2026-11-30','Refresh arrow on the update banner has a clearer gap so it reads as an arrow, not a circle.'],[233,'2026-11-30','Cleaner refresh arrow and new colors on the "New version" banner. Removed the "picks locked in" line under the picks.'],[232,'2026-11-30','"How you pick" bars use yellow and red so the two sides are easy to tell apart.'],[231,'2026-11-30','Removed the "Weeks 1 to 10 were imported" note under Standings.'],[230,'2026-11-30','Removed the "imported from the Google Sheet" note on old weeks\' picks.'],[229,'2026-11-30','New look: colors from the Mole Lake logo (red, yellow, black, white), the logo in the top corner, and a four-color stripe under the header.'],[228,'2026-11-30','New gold football in the top corner.'],[227,'2026-11-30','Removed the leader preview from the Top 10 header; the list loads when you open it.'],[226,'2026-11-30','Rating colors fit the new scale: gold 10 (record), bright green 8+, green 6+, yellow 4+, plain below that, red only when a player hurt his team (like a multi-INT game).'],[225,'2026-11-30','Top 10 stat lines show in full on phones instead of being cut off after two lines.'],[224,'2026-11-30','The closed Top 10 card shows the week\'s leader right away, without opening it first. Saved ratings refresh so every line has total yards.'],[223,'2026-11-30','Quarterbacks who also run get total yards (passing + rushing) up front too.'],[222,'2026-11-30','Total yards shown first for players who gained yards more than one way. Fixed a kick or punt return TD being counted twice (ESPN also lists it under defense).'],[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
  [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
@@ -2723,6 +2724,54 @@ function topCard(n){
   return '<section class="rgtop inj t10card'+(open?' open':'')+'"><button class="injbar t10bar" data-act="rgtog" data-g="top10" aria-expanded="'+open+'"><span class="t10i" aria-hidden="true">🏆</span><span class="t10h"><b>Top 10 players</b><small>'+esc(wname(n))+'</small></span>'+
     ''+'<span class="t10c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>'+(open?'<div class="rgrows">'+body+'</div>':'')+'</section>';
 }
+// ---- A team's season so far: every player's stats added up across the team's finished games (ESPN box scores). ----
+const TSCHED=id=>'https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/'+encodeURIComponent(id)+'/schedule';
+async function teamSeason(tid){
+  S.seaC=S.seaC||{};const T=S.seaC[tid];if(T&&(T.busy||T.rows))return;const C=S.seaC[tid]={busy:true};
+  try{
+    const sj=await tfetch(TSCHED(tid),{cache:'no-store'},12000).then(r=>r.ok?r.json():null);if(!sj)throw 0;
+    const ids=(sj.events||[]).filter(e=>{const st=((((e.competitions||[])[0]||{}).status||{}).type)||{};return st.completed||st.state==='post';}).map(e=>String(e.id));
+    C.n=ids.length;if(!ids.length){C.rows={off:[],def:[],spc:[]};return;}
+    const ck='mlfl.sea.'+tid+'.'+ids.length+'.'+ids[ids.length-1];const hit=ls.get(ck);if(hit){try{C.rows=JSON.parse(hit);return;}catch(e){}}
+    const A={},num=['cmp','att','py','ptd','int','sk','car','ry','rtd','rec','tgt','wy','wtd','fl','tkl','solo','tfl','pd','qbh','td','iy','itd','fgm','fga','xpm','xpa','pn','p20','ptb','kr','kry','krt','pr','pry','prt'];
+    const one=async id=>{const j=await tfetch(SUMMARY+encodeURIComponent(id),{cache:'no-store'},12000).then(r=>r.ok?r.json():null).catch(()=>null);if(!j)return;
+      const bx=((j.boxscore&&j.boxscore.players)||[]).find(x=>String((x.team&&x.team.id)||'')===String(tid));if(!bx)return;
+      const B=boxStats(bx,(S.posC&&S.posC[tid])||{},[]),seen={};
+      [B.off,B.def,B.spc].forEach(l=>l.forEach(x=>{const p=x.p;if(seen[p.id])return;seen[p.id]=1;
+        const a=A[p.id]=A[p.id]||{id:p.id,name:p.full||p.name,pos:p.pos,g:0,o:{},d:{},s:{},lg:0,pyd:0};a.g++;if(!a.pos&&p.pos)a.pos=p.pos;
+        [['o',p.o],['d',p.d],['s',p.s]].forEach(([k,src])=>num.forEach(n=>{if(src[n])a[k][n]=(a[k][n]||0)+src[n];}));
+        if(p.s.fgm&&p.s.lg>a.lg)a.lg=p.s.lg;if(p.s.pn)a.pyd+=(p.s.pa||0)*p.s.pn;}));};
+    for(let i=0;i<ids.length;i+=4)await Promise.all(ids.slice(i,i+4).map(one));
+    const L=Object.values(A),off=[],def=[],spc=[],pl=(n,w)=>n+' '+w+(n===1?'':'s');
+    L.forEach(a=>{const o=a.o,d=a.d,t=a.s,x=[],y=[],z=[];
+      if(o.att)x.push((o.cmp||0)+'/'+o.att+', '+(o.py||0)+' pass yds, '+(o.ptd||0)+' pass TD, '+(o.int||0)+' INT');
+      if(o.car)x.push(pl(o.car,'carry').replace('carrys','carries')+', '+(o.ry||0)+' rush yds'+(o.rtd?', '+o.rtd+' rush TD':''));
+      if(o.rec||o.tgt)x.push((o.rec||0)+' rec'+(o.tgt?' ('+o.tgt+' tgt)':'')+', '+(o.wy||0)+' rec yds'+(o.wtd?', '+o.wtd+' rec TD':''));
+      if(o.fl)x.push(o.fl+' fumble'+(o.fl===1?'':'s')+' lost');
+      if(x.length&&(o.att||o.car||o.rec||o.tgt))off.push({a,line:x.join(' · '),k:(o.py||0)*0.4+(o.ry||0)+(o.wy||0)+((o.ptd||0)+(o.rtd||0)+(o.wtd||0))*20});
+      if(d.tkl)y.push(pl(d.tkl,'tackle')+(d.solo&&d.solo<d.tkl?' ('+d.solo+' solo)':''));if(d.sk)y.push((Math.round(d.sk*10)/10)+' sack'+(d.sk===1?'':'s'));if(d.tfl)y.push(d.tfl+' TFL');if(d.pd)y.push(d.pd+' PD');if(d.qbh)y.push(pl(d.qbh,'QB hit'));
+      if(d.int)y.push(d.int+' INT');if(d.td||d.itd)y.push(Math.max(d.td||0,d.itd||0)+' TD');
+      if(y.length)def.push({a,line:y.join(' · '),k:(d.tkl||0)+(d.sk||0)*4+(d.int||0)*5+(d.tfl||0)*2+(d.pd||0)});
+      if(t.fga||t.xpa)z.push((t.fga?(t.fgm||0)+'/'+t.fga+' FG'+(a.lg?' (long '+a.lg+')':''):'')+(t.fga&&t.xpa?', ':'')+(t.xpa?(t.xpm||0)+'/'+t.xpa+' XP':''));
+      if(t.pn)z.push(pl(t.pn,'punt')+', '+(a.pyd/t.pn).toFixed(1)+' avg'+(t.p20?', '+t.p20+' inside 20':''));
+      if(t.kr)z.push(pl(t.kr,'kick return')+', '+(t.kry||0)+' return yds'+(t.krt?', '+t.krt+' kick return TD':''));
+      if(t.pr)z.push(pl(t.pr,'punt return')+', '+(t.pry||0)+' return yds'+(t.prt?', '+t.prt+' punt return TD':''));
+      if(z.length)spc.push({a,line:z.join(' · '),k:(t.fga||t.xpa?300:0)+(t.pn?200:0)+(t.kry||0)+(t.pry||0)});});
+    const by=(p,q)=>q.k-p.k;off.sort(by);def.sort(by);spc.sort(by);
+    const slim=l=>l.map(r=>({id:r.a.id,n:r.a.name,pos:r.a.pos||'',g:r.a.g,line:r.line}));
+    C.rows={off:slim(off),def:slim(def),spc:slim(spc)};try{ls.set(ck,JSON.stringify(C.rows));}catch(e){}
+  }catch(e){C.err=1;}finally{C.busy=false;}
+}
+function seasonView(tid){
+  const C=S.seaC&&S.seaC[tid];
+  if(!C||C.busy)return '<p class="muted small">Adding up this season\'s stats from every game so far…</p>';
+  if(C.err||!C.rows)return '<p class="muted small">Couldn\'t load this season\'s stats from ESPN. Try again in a moment.</p>';
+  if(!C.n)return '<p class="muted small">No games played yet this season.</p>';
+  const k='sea|'+tid,side=(S.boxSide&&S.boxSide[k])||'off',list=C.rows[side]||[];
+  const tab=(v,l)=>'<button class="pill'+(side===v?' on':'')+'" data-act="boxside" data-k="'+esc(k)+'" data-s="'+v+'" aria-pressed="'+(side===v)+'">'+l+'</button>';
+  const rows=list.map(r=>'<li class="bxrow"><span class="ist bxp">'+esc(r.pos||'–')+'</span><span class="inm">'+esc(r.n)+'<small>'+esc(r.line)+'</small></span><span class="sg">'+r.g+' G</span></li>').join('');
+  return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+(rows?'<div class="injt"><ul>'+rows+'</ul></div>':'<p class="muted small">No stats yet.</p>')+'<p class="injnote">Season totals from '+C.n+' game'+(C.n===1?'':'s')+' · G = games played</p></div>';
+}
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
   let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
@@ -2760,8 +2809,13 @@ async function teamScores(key,side){
     if(tid&&!S.posC[tid]){try{const rj=await tfetch(ROSTER(tid),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);const mp={};
       ((rj&&rj.athletes)||[]).forEach(grp=>(grp.items||[grp]).forEach(a=>{if(a&&a.id)mp[String(a.id)]=(a.position&&a.position.abbreviation)||'';}));S.posC[tid]=mp;}catch(e){S.posC[tid]={};}}
     const bkey=key+'|'+side;S.boxC[bkey]=boxStats(bx,S.posC[tid]||{},fgPlays(j,tid));S.boxSide=S.boxSide||{};
-    const boxHtml=()=>boxView(bkey,team);
+    const pre=!(bx&&bx.statistics&&bx.statistics.length)&&!plays.length;
+    S.tsMode=pre?'season':'game';
+    const mt=(m,l)=>'<button class="pill'+(S.tsMode===m?' on':'')+'" data-act="tsmode" data-m="'+m+'" aria-pressed="'+(S.tsMode===m)+'">'+l+'</button>';
+    const boxHtml=()=>(pre?'':'<div class="tsmode">'+mt('game','This game')+mt('season','Season so far')+'</div>')+(S.tsMode==='season'?seasonView(tid):boxView(bkey,team));
     S.boxRender=()=>{const el=$('#tsbox');if(el)el.innerHTML=boxHtml();};
+    S.tsSeason=()=>{teamSeason(tid).then(()=>S.boxRender&&S.boxRender());S.boxRender();};
+    if(pre){shell('<p class="muted small" style="margin:0 2px 10px">Kickoff hasn\'t happened yet. Here are the '+esc(team)+'\' stats so far this season.</p><div id="tsbox">'+boxHtml()+'</div>');S.tsSeason();return;}
     shell(quarters+(rows?'<ol class="tsl">'+rows+'</ol>':'<p class="muted small">No points yet for the '+esc(team)+' in this game.</p>')+'<div id="tsbox">'+boxHtml()+'</div>',teamRate(S.boxC[bkey]));
   }catch(e){shell('<p class="muted small">Couldn\'t load the scoring plays from ESPN. Try again in a moment.</p>');}
 }
@@ -3731,7 +3785,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=241,SITE_UPDATED='2026-11-30T01:20:00-06:00',SITE_NOTE='Team ratings matched to Real';
+const SITE_VERSION=242,SITE_UPDATED='2026-11-30T01:30:00-06:00',SITE_NOTE='Team season stats';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -4198,6 +4252,7 @@ const acts={
   mstay(){},
   changelog(){changelogOpen();},
   boxp(el){S.boxOpen=S.boxOpen||{};const k=el.dataset.k;S.boxOpen[k]=!S.boxOpen[k];if(S.boxRender)S.boxRender();},
+  tsmode(el){S.tsMode=el.dataset.m;if(S.tsMode==='season'&&S.tsSeason)S.tsSeason();else if(S.boxRender)S.boxRender();},
   boxside(el){S.boxSide=S.boxSide||{};S.boxSide[el.dataset.k]=el.dataset.s;if(S.boxRender)S.boxRender();},
   recx(el){el.remove();},
   finx(el){el.remove();const c=[...document.querySelectorAll('.card.game')].find(x=>x.dataset.key===el.dataset.k);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},

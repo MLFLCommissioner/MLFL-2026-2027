@@ -2395,9 +2395,9 @@
      "kick": "2026-11-29T21:25:00.000Z",
      "sp": -3,
      "tot": 45.5,
-     "sa": null,
-     "sh": null,
-     "fin": false,
+     "sa": 17,
+     "sh": 20,
+     "fin": true,
      "mk": {
       "sp": 1.5,
       "tot": 40.5,

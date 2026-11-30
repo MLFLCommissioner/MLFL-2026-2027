@@ -2458,6 +2458,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [205,'Nov 29','Ratings retuned so the 9s are for truly special games (a 184-yard, 1 TD day is about 9.1). Fumble recoveries labeled correctly.'],
  [204,'Nov 29','Players tab: the points-by-week chart fits the whole season on a phone, including this week\'s live bar.'],
  [203,'Nov 29','Players tab updates live: stats count each game as soon as it ends, and the weekly chart shows this week so far. Fun facts update once the week is over.'],
  [202,'Nov 29','Final alert: when a game ends, a banner shows who won, the final score, who covered, over or under, and what your picks earned.'],
@@ -2564,7 +2565,7 @@ function boxStats(bx,pos){
   // scaled by role so a quarterback's 300 yards and a linebacker's 10 tackles land in the same range. Kept 3.0–10.0.
   // Curved: early production counts the most and each extra bit a little less, so a huge game lands in the 9s and
   // 10.0 is almost out of reach. Bad games curve the same way toward 3.0.
-  const curve=v=>v>=0?4*Math.tanh(v/4.2):3*Math.tanh(v/3);
+  const curve=v=>v>=0?4*Math.tanh(v/6):3*Math.tanh(v/3);
   const rate=(pts,k)=>Math.round((6+curve(pts/k))*10)/10;
   // Each piece of the rating is kept (label, points) so tapping a player can show how it was built.
   const add=(x,lab,v)=>{if(v&&Math.abs(v)>=0.05)x.parts.push([lab,v]);return v||0;};
@@ -2574,7 +2575,7 @@ function boxStats(bx,pos){
         +add(x,ypa.toFixed(1)+' yds per throw',(ypa-6.5)*o.att*0.15)+add(x,Math.round(cp*100)+'% completions',(cp-0.62)*o.att*0.3);}
     if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*0.1)+add(x,o.rtd+' rushing TD',o.rtd*6)+add(x,(o.ry/o.car).toFixed(1)+' yds per carry',(o.ry/o.car-4)*o.car*0.2);
     if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*0.1)+add(x,o.wtd+' receiving TD',o.wtd*6)+add(x,o.rec+' catches',o.rec*0.5)+add(x,Math.max(0,(o.tgt||0)-o.rec)+' missed targets',-Math.max(0,(o.tgt||0)-o.rec)*0.5);
-    pts+=add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*4);x.k2=o.att>=5?7:6;x.r=rate(pts,x.k2);});
+    pts+=add(x,(o.fl||0)+' fumbles lost',-(o.fl||0)*4);x.k2=o.att>=5?6:6;x.r=rate(pts,x.k2);});
   def.forEach(x=>{const d=x.p.d,solo=Math.min(d.solo||0,d.tkl||0);x.parts=[];
     const pts=add(x,solo+' solo tackles',solo)+add(x,((d.tkl||0)-solo)+' assisted tackles',((d.tkl||0)-solo)*0.5)+add(x,(d.sk||0)+' sacks',(d.sk||0)*4)+add(x,(d.tfl||0)+' TFL',(d.tfl||0)*1.5)
       +add(x,(d.pd||0)+' passes defended',(d.pd||0)*1.5)+add(x,(d.qbh||0)+' QB hits',d.qbh||0)+add(x,(d.int||0)+' INT',(d.int||0)*6)+add(x,(d.iy||0)+' INT return yds',(d.iy||0)*0.05)+add(x,'Defensive TD',((d.td||0)+(d.itd||0))*6);
@@ -2599,7 +2600,7 @@ function boxView(bkey,team){
   const LAB={'C/ATT':'Comp/Att','YDS':'Yards','AVG':'Average','TD':'TD','INT':'INT','SACKS':'Sacked','QBR':'QBR','RTG':'Passer rating','CAR':'Carries','LONG':'Long','REC':'Catches','TGTS':'Targets','FUM':'Fumbles','LOST':'Lost','TOT':'Tackles','SOLO':'Solo','TFL':'Tackles for loss','PD':'Passes defended','QB HTS':'QB hits','FG':'FG','PCT':'FG %','XP':'Extra points','PTS':'Points','NO':'Number','TB':'Touchbacks','IN 20':'Inside 20'};
   const CAT={passing:'Passing',rushing:'Rushing',receiving:'Receiving',fumbles:'Fumbles',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting',kickreturns:'Kick returns',puntreturns:'Punt returns'};
   const detail=x=>{const k=x.k2||6,raw=x.parts.reduce((a,p)=>a+p[1],0)/k,sc=raw?(x.r-6)/raw:1;
-    const cats=x.p.raw.map(c=>'<div class="bxc"><b>'+esc(CAT[c.cat]||c.cat)+'</b><div class="bxg">'+c.labels.map((l,i)=>c.stats[i]==null||c.stats[i]===''?'':'<span><small>'+esc(c.cat==='defensive'&&/^sacks$/i.test(l)?'Sacks':LAB[String(l).toUpperCase()]||l)+'</small>'+esc(c.stats[i])+'</span>').join('')+'</div></div>').join('');
+    const cats=x.p.raw.map(c=>'<div class="bxc"><b>'+esc(CAT[c.cat]||c.cat)+'</b><div class="bxg">'+c.labels.map((l,i)=>c.stats[i]==null||c.stats[i]===''?'':'<span><small>'+esc(c.cat==='defensive'&&/^sacks$/i.test(l)?'Sacks':c.cat==='fumbles'&&/^rec$/i.test(l)?'Recovered':LAB[String(l).toUpperCase()]||l)+'</small>'+esc(c.stats[i])+'</span>').join('')+'</div></div>').join('');
     const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k*sc;if(!p[1]&&/NFL record/.test(p[0]))return '<span class="pp">'+esc(p[0])+' · 10.0</span>';return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
     return '<div class="bxd" data-act="mstay">'+cats+'<div class="bxc"><b>Rating '+x.r.toFixed(1)+'</b><div class="bxparts"><span>6.0 start</span>'+parts+'</div></div></div>';};
   const rows=list.map((x,i)=>{const ok=bkey+'|'+side+'|'+x.p.id,op=S.boxOpen&&S.boxOpen[ok];return '<li class="bxrow'+(x.td||x.big?' hl':'')+(op?' open':'')+'" data-act="boxp" data-k="'+esc(ok)+'"><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+(x.record?' <span class="bxrec" title="NFL single-game record: '+esc(x.record)+'">Record</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span>'+(op?detail(x):'')+'</li>';}).join('');
@@ -3615,7 +3616,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=204,SITE_UPDATED='2026-11-29T23:20:00-06:00',SITE_NOTE='Weekly chart fits the whole season on a phone';
+const SITE_VERSION=205,SITE_UPDATED='2026-11-29T23:25:00-06:00',SITE_NOTE='Ratings retuned: the 9s are for special games';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

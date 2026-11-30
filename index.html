@@ -773,10 +773,13 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tsbx{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .tsbt{display:flex;gap:6px}.tsbt .pill{flex:1;white-space:nowrap;justify-content:center;text-align:center;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
 .tsbt .pill.on{background:rgba(63,193,204,.18);border-color:rgba(63,193,204,.5);color:#8fe3ea}
-.tsbx .injt li{grid-template-columns:34px 1fr;align-items:start;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.035)}
+.tsbx .injt li{grid-template-columns:34px 1fr auto;align-items:start;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.035)}
 .tsbx .injt li.hl{background:rgba(242,201,76,.08)}
 .tsbx .ist.bxp{width:auto;min-width:30px;padding:2px 4px;font-size:.62rem;background:rgba(255,255,255,.1);color:inherit;border-radius:5px;text-align:center}
 .tsbx .inm{font-weight:800}.tsbx .inm small{display:block;font-weight:600;opacity:.7;font-size:.76rem;margin-top:1px}
+.bxr{align-self:center;min-width:40px;text-align:center;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.08)}
+.bxr.r1{background:#2f9e5b;color:#fff}.bxr.r2{background:rgba(92,201,120,.3);color:#b7f0c5}.bxr.r3{background:rgba(242,201,76,.2);color:#f2c94c}.bxr.r4{background:rgba(255,255,255,.08)}.bxr.r5{background:rgba(229,83,75,.25);color:#ff9d93}
+.bxstar{color:#f2c94c;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -2434,6 +2437,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [195,'Nov 29','Player ratings out of 10 in the scoring panel (6.0 is an average game), with a star on the best player in each list.'],
  [194,'Nov 29','Scoring panel: a Special Teams button for kickers, punters and returners.'],
  [193,'Nov 29','Scoring panel: Offense and Defense buttons with every player\'s stats from that game.'],
  [192,'Nov 29','Race for 1st: whoever is leading sees "Stay in 1st": what they need to hold on. Games left marks best-shot results too.'],
@@ -2495,7 +2499,7 @@ function boxStats(bx,pos){
   ((bx&&bx.statistics)||[]).forEach(c=>{const nm=String(c.name||'').toLowerCase();
     (c.athletes||[]).forEach(a=>{const at=a.athlete||{},id=String(at.id||at.displayName||''),st=a.stats||[],v=lab=>{const i=get(c,lab);return i<0?'':String(st[i]==null?'':st[i]);};
       const p=P[id]=P[id]||{id,name:at.shortName||at.displayName||'',full:at.displayName||'',pos:pos[String(at.id)]||(at.position&&at.position.abbreviation)||'',o:{},d:{},s:{}};
-      if(nm==='passing'){const ca=v('C/ATT').split('/');p.o.cmp=num(ca[0]);p.o.att=num(ca[1]);p.o.py=num(v('YDS'));p.o.ptd=num(v('TD'));p.o.int=num(v('INT'));if(!p.pos)p.pos='QB';}
+      if(nm==='passing'){const ca=v('C/ATT').split('/');p.o.cmp=num(ca[0]);p.o.att=num(ca[1]);p.o.py=num(v('YDS'));p.o.ptd=num(v('TD'));p.o.int=num(v('INT'));p.o.sk=num(String(v('SACKS')).split('-')[0]);if(!p.pos)p.pos='QB';}
       if(nm==='rushing'){p.o.car=num(v('CAR'));p.o.ry=num(v('YDS'));p.o.rtd=num(v('TD'));}
       if(nm==='receiving'){p.o.rec=num(v('REC'));p.o.tgt=num(v('TGTS'));p.o.wy=num(v('YDS'));p.o.wtd=num(v('TD'));}
       if(nm==='fumbles'){p.o.fl=num(v('LOST'));}
@@ -2525,16 +2529,30 @@ function boxStats(bx,pos){
     if(t.pr)c.push(t.pr+' punt return'+(t.pr===1?'':'s')+', '+t.pry+' yds'+(t.prt?', TD':''));
     if(c.length)spc.push({p,line:c.join(' · '),k:(t.fga||t.xpa?300:0)+(t.pn?200:0)+(t.kry||0)+(t.pry||0),td:(t.krt||0)+(t.prt||0),big:t.fga&&t.fgm===t.fga&&t.fga>=3?1:0});
   });
-  off.sort((x,y)=>y.k-x.k);def.sort((x,y)=>y.k-x.k);spc.sort((x,y)=>y.k-x.k);
+  // Rating out of 10: every player starts at 6.0 (an ordinary game). Production pushes it up, mistakes pull it down,
+  // scaled by role so a quarterback's 300 yards and a linebacker's 10 tackles land in the same range. Kept 3.0–10.0.
+  const rate=(pts,k)=>Math.round(Math.max(3,Math.min(10,6+pts/k))*10)/10;
+  off.forEach(x=>{const o=x.p.o;let pts=0;
+    if(o.att){const ypa=o.py/o.att,cp=o.cmp/o.att;pts+=o.py*0.04+o.ptd*4-o.int*2.5-(o.sk||0)*0.5+(ypa-6.5)*o.att*0.15+(cp-0.62)*o.att*0.3;}
+    if(o.car)pts+=o.ry*0.1+o.rtd*6+(o.ry/o.car-4)*o.car*0.2;
+    if(o.rec||o.tgt)pts+=o.wy*0.1+o.wtd*6+o.rec*0.5-Math.max(0,(o.tgt||0)-o.rec)*0.5;
+    pts-=(o.fl||0)*4;x.r=rate(pts,o.att>=5?7:6);});
+  def.forEach(x=>{const d=x.p.d,pts=(d.tkl||0)+(d.sk||0)*4+(d.tfl||0)*1.5+(d.pd||0)*1.5+(d.qbh||0)+(d.int||0)*6+(d.iy||0)*0.05+((d.td||0)+(d.itd||0))*6;x.r=rate(pts,6);});
+  spc.forEach(x=>{const t=x.p.s;let pts=0;
+    if(t.fga||t.xpa)pts+=(t.fgm||0)*3+((t.lg||0)>=50?1:0)-((t.fga||0)-(t.fgm||0))*2+(t.xpm||0)-((t.xpa||0)-(t.xpm||0))*1.5;
+    if(t.pn)pts+=((t.pa||0)-44)*0.5*t.pn+(t.p20||0)-(t.ptb||0)*0.5;
+    pts+=((t.kry||0)+(t.pry||0))*0.06+((t.krt||0)+(t.prt||0))*6;x.r=rate(pts,5);});
+  const byR=(x,y)=>y.r-x.r||y.k-x.k;off.sort(byR);def.sort(byR);spc.sort(byR);
   return {off,def,spc,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
 }
 function boxView(bkey,team){
   const B=S.boxC&&S.boxC[bkey];if(!B)return '';
   const side=(S.boxSide&&S.boxSide[bkey])||'off',list=side==='off'?B.off:side==='spc'?B.spc:B.def;
   const tab=(k,l)=>'<button class="pill'+(side===k?' on':'')+'" data-act="boxside" data-k="'+esc(bkey)+'" data-s="'+k+'" aria-pressed="'+(side===k)+'">'+l+'</button>';
-  const rows=list.map(x=>'<li'+(x.td||x.big?' class="hl"':'')+'><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+'<small>'+esc(x.line)+'</small></span></li>').join('');
+  const rc=r=>r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
+  const rows=list.map((x,i)=>'<li'+(x.td||x.big?' class="hl"':'')+'><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span></li>').join('');
   return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+
-    (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
+    (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · 6.0 is an average game.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
@@ -3500,7 +3518,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=194,SITE_UPDATED='2026-11-29T22:34:00-06:00',SITE_NOTE='Special teams stats';
+const SITE_VERSION=195,SITE_UPDATED='2026-11-29T22:50:00-06:00',SITE_NOTE='Player ratings out of 10';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

@@ -2202,20 +2202,22 @@ function weekRace(n,sel,week,games,visible){
     line=pos===1?(others.length&&others[0].now===mine.now?'Tied for 1st':'1st · up '+(mine.now-(others[0]?others[0].now:0))):ordinal(pos)+' · '+(lead-mine.now)+' behind '+rows[0].p.name;}
   let body='';
   // 1. Path to 1st for the selected player.
+  const lead1=mine&&mine.now===lead; // leading (or tied for the lead) right now: it's about holding on
   if(mine){
     const P=mine.o;let ph='';
     if(!O)ph='<span>'+(R.left.length>6?'Shows once 6 or fewer games are left this week.':'Shows once everyone\'s picks for the rest of the week are locked.')+'</span>'+(mine.max<lead?'':'<span>'+esc(who)+' can still reach '+mine.max+' · the leader has '+lead+' now</span>');
-    else if(!P||(!P.win&&!P.tie))ph='<span>'+esc(who)+' can\'t finish 1st this week anymore · best case '+(P&&isFinite(P.shortBy)?P.shortBy:'')+' short</span>';
+    else if(!P||(!P.win&&!P.tie))ph='<span>'+esc(who)+(lead1?' can\'t stay in 1st anymore':' can\'t finish 1st this week anymore')+' · best case '+(P&&isFinite(P.shortBy)?P.shortBy:'')+' short</span>';
     else{
       const need=[];O.outs.forEach((G,x)=>{const M=P.must[x];if(G.g.sp!=null&&M.s.size===1)need.push(side(G.g,'s',[...M.s][0]));if(G.g.tot!=null&&M.o.size===1&&G.o.some(o=>o[1]!==[...M.o][0]))need.push(side(G.g,'o',[...M.o][0]));});
       const keys=P.key.map(k=>side(O.outs[k.x].g,k.m===0?'s':'o',k.v)),same=keys.length&&keys.length===need.length&&keys.every(k=>need.includes(k));
-      const odds=[P.win?vb('Win','Wins')+' outright in '+P.win+' of '+O.total+' ways the week can finish ('+pc(P.pWin)+')':'',P.tie?(P.win?'ties':vb('Tie','Ties'))+' for 1st in '+P.tie+' ('+pc(P.pTie)+')':''].filter(Boolean).join(' · ');
+      const odds=lead1?[P.win?vb('Stay','Stays')+' alone in 1st in '+P.win+' of '+O.total+' ways the week can finish ('+pc(P.pWin)+')':'',P.tie?(P.win?'ends up':vb('End up','Ends up'))+' tied for 1st in '+P.tie+' ('+pc(P.pTie)+')':''].filter(Boolean).join(' · ')
+        :[P.win?vb('Win','Wins')+' outright in '+P.win+' of '+O.total+' ways the week can finish ('+pc(P.pWin)+')':'',P.tie?(P.win?'ties':vb('Tie','Ties'))+' for 1st in '+P.tie+' ('+pc(P.pTie)+')':''].filter(Boolean).join(' · ');
       ph='<span>'+(me?'':esc(who)+': ')+esc(odds)+'</span>'+
         (need.length?'<span class="need">'+(same?'Need all of these: ':'Must have: ')+need.map(esc).join(' · ')+'</span>':'')+
-        (!same&&keys.length?'<span class="best">'+(P.best.c===2?'Best shot to win it: ':'Best shot (a tie): ')+keys.map(esc).join(' · ')+'</span>':'')+
-        (P.best.c===2&&!keys.length?'<span class="best">'+vb('You win it','Wins it')+' whatever happens</span>':'');
+        (!same&&keys.length?'<span class="best">'+(P.best.c===2?(lead1?'Best shot to stay 1st: ':'Best shot to win it: '):'Best shot (a tie): ')+keys.map(esc).join(' · ')+'</span>':'')+
+        (P.best.c===2&&!keys.length?'<span class="best">'+(lead1?vb('You stay 1st','Stays 1st'):vb('You win it','Wins it'))+' whatever happens</span>':'');
     }
-    body+='<div class="rgpath'+(O&&P&&!P.win&&!P.tie?' out':'')+'"><b>Path to 1st</b>'+ph+'</div>';
+    body+='<div class="rgpath'+(O&&P&&!P.win&&!P.tie?' out':'')+'"><b>'+(lead1?'Stay in 1st':'Path to 1st')+'</b>'+ph+'</div>';
   }
   // 2. Everyone in the race.
   body+='<div class="wr"><div class="wrh"><span>This week</span><span>Now</span><span>Best case</span><span>'+(O?'Win · tie':'')+'</span></div>'+rows.map(r=>{
@@ -2232,8 +2234,9 @@ function weekRace(n,sel,week,games,visible){
       let need='',marks=[];
       const item=(m,v)=>{const c=st0(m,v);if(c)marks.push(c);return '<b class="ok'+c+'">'+esc(side(g,m,v))+(c===' on'?' ✓':'')+'</b>';};
       if(O&&P&&(P.win||P.tie)){const M=P.must[x],a=[];
-        if(g.sp!=null)a.push(M.s.size===1?item('s',[...M.s][0]):'<i>spread either way</i>');
-        if(g.tot!=null)a.push(M.o.size===1&&O.outs[x].o.some(o=>o[1]!==[...M.o][0])?item('o',[...M.o][0]):'<i>total either way</i>');
+        const bk=m=>(P.key||[]).find(k=>k.x===x&&k.m===m);
+        if(g.sp!=null)a.push(M.s.size===1?item('s',[...M.s][0]):bk(0)?item('s',bk(0).v)+' <i>(best shot)</i>':'<i>spread either way</i>');
+        if(g.tot!=null)a.push(M.o.size===1&&O.outs[x].o.some(o=>o[1]!==[...M.o][0])?item('o',[...M.o][0]):bk(1)?item('o',bk(1).v)+' <i>(best shot)</i>':'<i>total either way</i>');
         need=a.join(' · ');}
       else if(pk)need=[pk.s&&g.sp!=null?item('s',pk.s):'',pk.o&&g.tot!=null?item('o',pk.o):''].filter(Boolean).join(' · ')+' <i>(your picks)</i>';
       const tone=!marks.length?'':marks.every(c=>c===' on')?' on':' off';
@@ -2423,6 +2426,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [192,'Nov 29','Race for 1st: whoever is leading sees "Stay in 1st": what they need to hold on. Games left marks best-shot results too.'],
  [191,'Nov 29','The page behind the scoring panel and the changelog stays still; only the window scrolls. Tap outside to close.'],
  [190,'Nov 29','Changelog: tap the version number in the top right to see every update.'],
  [189,'Nov 29','The page can be scrolled while a team\'s scoring panel is open; tapping outside it only closes it.'],
@@ -3428,7 +3432,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=191,SITE_UPDATED='2026-11-29T22:20:00-06:00',SITE_NOTE='Page stays still behind pop-up windows';
+const SITE_VERSION=192,SITE_UPDATED='2026-11-29T22:24:00-06:00',SITE_NOTE='Stay in 1st for the leader';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

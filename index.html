@@ -762,6 +762,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tst{font-size:.86rem;font-weight:700;min-width:0}.tst small{display:block;opacity:.55;font-weight:600;font-size:.74rem}
 .tss{font-weight:900;font-variant-numeric:tabular-nums;font-size:.9rem}
 .tst small.pxy{color:#7fdc97;opacity:.85}.tst small.pxn{color:#ff8f84;opacity:.9}
+.overlay.ovpass{pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}.overlay.ovpass .dialog{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -2409,11 +2410,15 @@ function patText(x){
   if(/kick|pat|extra point/i.test(x))return 'Extra point '+(bad?(/blocked/i.test(x)?'blocked':'no good'):'good')+(who?' · '+who:'');
   return x;
 }
+// While the scoring panel is open the page behind it can still be scrolled (the dimmed backdrop lets swipes through).
+// A tap outside the panel only closes it: it never presses whatever is underneath.
+document.addEventListener('click',e=>{const sh=document.querySelector('.ovpass .tsheet');if(!sh||sh.contains(e.target))return;
+  e.preventDefault();e.stopPropagation();$('#modal').innerHTML='';},true);
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
   let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
   const team=side==='away'?g.away:g.home,other=side==='away'?g.home:g.away;
-  const shell=body=>{$('#modal').innerHTML='<div class="overlay" data-act="mclose"><div class="dialog tsheet" role="dialog" aria-modal="true" aria-label="'+esc(team)+' scoring" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
+  const shell=body=>{$('#modal').innerHTML='<div class="overlay ovpass"><div class="dialog tsheet" role="dialog" aria-modal="true" aria-label="'+esc(team)+' scoring" data-act="mstay"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
     '<div class="tsh">'+logo(team)+'<div><b>'+esc(team)+' scoring</b><small>vs '+esc(other)+' · '+esc(chi(g.kick,{weekday:'short',month:'short',day:'numeric'}))+'</small></div></div>'+body+'</div></div>';};
   shell('<p class="muted small">Loading…</p>');
   try{
@@ -3365,7 +3370,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=188,SITE_UPDATED='2026-11-29T22:12:00-06:00',SITE_NOTE='Extra point results in the scoring list';
+const SITE_VERSION=189,SITE_UPDATED='2026-11-29T22:16:00-06:00',SITE_NOTE='Page scrolls behind the scoring panel';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

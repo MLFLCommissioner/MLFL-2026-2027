@@ -2474,6 +2474,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
  [211,'Nov 29','Player ratings now start at 0 and build up from what each player did: about 5 is a solid game, the 8s great, the 9s special, 10.0 still only for a record.'],
@@ -2609,8 +2610,8 @@ function boxStats(bx,pos){
     if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made',(t.fgm||0)*3)+add(x,'FG from 50+',(t.lg||0)>=50?1:0)+add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*2)+add(x,(t.xpm||0)+' XP made',t.xpm||0)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*1.5);
     if(t.pn)pts+=add(x,t.pn+' punts',t.pn*0.5)+add(x,(t.pa||0)+' punt avg',((t.pa||0)-45)*0.15*t.pn)+add(x,(t.p20||0)+' inside the 20',t.p20||0)+add(x,(t.ptb||0)+' touchbacks',-(t.ptb||0)*0.5);
     pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*0.06)+add(x,'Return TD',((t.krt||0)+(t.prt||0))*6);x.pts=pts;x.r=rate(pts,9);
-    // A punter alone can't outrate real stars: punting-only games top out at 7.5.
-    if(t.pn&&!t.fga&&!t.xpa&&!t.kr&&!t.pr)x.r=Math.min(7.5,x.r);});
+    // A punter alone rarely swings a game: punting-only games are scaled down and top out at 5.0.
+    if(t.pn&&!t.fga&&!t.xpa&&!t.kr&&!t.pr)x.r=Math.min(5,Math.round(x.r*0.55*10)/10);});
   // 9.9 is the ceiling for any normal great game. 10.0 only for tying or breaking an NFL single-game record.
   const REC=[['passing yards',o=>o.py,554],['passing TDs',o=>o.ptd,7],['rushing yards',o=>o.ry,296],['rushing TDs',o=>o.rtd,6],['receiving yards',o=>o.wy,336],['catches',o=>o.rec,21],['receiving TDs',o=>o.wtd,5]];
   const RECD=[['sacks',d=>d.sk,7],['interceptions',d=>d.int,4]],RECS=[['field goals',t=>t.fgm,8],['longest field goal',t=>t.lg,66]];
@@ -2635,7 +2636,7 @@ function boxView(bkey,team){
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · about 5 is a solid game, 10 a record.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- Top 10 players of the week ----
-const RATE_V=3; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=4; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -3694,7 +3695,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=213,SITE_UPDATED='2026-11-29T23:24:00-06:00',SITE_NOTE='Punters toned down; ratings match on every device';
+const SITE_VERSION=214,SITE_UPDATED='2026-11-29T23:27:00-06:00',SITE_NOTE='Punters toned down further';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

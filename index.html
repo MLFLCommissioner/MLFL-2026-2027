@@ -2444,6 +2444,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [198,'Nov 29','Ratings curve: big games land in the 9s and a perfect 10.0 is almost out of reach; bad games bottom out near 3.'],
  [197,'Nov 29','Tap a player in the stats lists to see every stat from that game and how their rating was worked out.'],
  [196,'Nov 29','Defensive ratings: solo tackles count fully, assisted tackles count half. Tackle lines show the solo count.'],
  [195,'Nov 29','Player ratings out of 10 in the scoring panel (6.0 is an average game), with a star on the best player in each list.'],
@@ -2541,12 +2542,15 @@ function boxStats(bx,pos){
   });
   // Rating out of 10: every player starts at 6.0 (an ordinary game). Production pushes it up, mistakes pull it down,
   // scaled by role so a quarterback's 300 yards and a linebacker's 10 tackles land in the same range. Kept 3.0–10.0.
-  const rate=(pts,k)=>Math.round(Math.max(3,Math.min(10,6+pts/k))*10)/10;
+  // Curved: early production counts the most and each extra bit a little less, so a huge game lands in the 9s and
+  // 10.0 is almost out of reach. Bad games curve the same way toward 3.0.
+  const curve=v=>v>=0?4*Math.tanh(v/4.2):3*Math.tanh(v/3);
+  const rate=(pts,k)=>Math.round((6+curve(pts/k))*10)/10;
   // Each piece of the rating is kept (label, points) so tapping a player can show how it was built.
   const add=(x,lab,v)=>{if(v&&Math.abs(v)>=0.05)x.parts.push([lab,v]);return v||0;};
   off.forEach(x=>{const o=x.p.o;x.parts=[];let pts=0;
     if(o.att){const ypa=o.py/o.att,cp=o.cmp/o.att;
-      pts+=add(x,o.py+' passing yds',o.py*0.04)+add(x,o.ptd+' passing TD',o.ptd*4)+add(x,o.int+' INT thrown',-o.int*2.5)+add(x,(o.sk||0)+' sacked',-(o.sk||0)*0.5)
+      pts+=add(x,o.py+' passing yds',(o.py-Math.min(180,o.att*6))*0.04)+add(x,o.ptd+' passing TD',o.ptd*4)+add(x,o.int+' INT thrown',-o.int*2.5)+add(x,(o.sk||0)+' sacked',-(o.sk||0)*0.5)
         +add(x,ypa.toFixed(1)+' yds per throw',(ypa-6.5)*o.att*0.15)+add(x,Math.round(cp*100)+'% completions',(cp-0.62)*o.att*0.3);}
     if(o.car)pts+=add(x,o.ry+' rushing yds',o.ry*0.1)+add(x,o.rtd+' rushing TD',o.rtd*6)+add(x,(o.ry/o.car).toFixed(1)+' yds per carry',(o.ry/o.car-4)*o.car*0.2);
     if(o.rec||o.tgt)pts+=add(x,o.wy+' receiving yds',o.wy*0.1)+add(x,o.wtd+' receiving TD',o.wtd*6)+add(x,o.rec+' catches',o.rec*0.5)+add(x,Math.max(0,(o.tgt||0)-o.rec)+' missed targets',-Math.max(0,(o.tgt||0)-o.rec)*0.5);
@@ -2569,9 +2573,9 @@ function boxView(bkey,team){
   const rc=r=>r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
   const LAB={'C/ATT':'Comp/Att','YDS':'Yards','AVG':'Average','TD':'TD','INT':'INT','SACKS':'Sacked','QBR':'QBR','RTG':'Passer rating','CAR':'Carries','LONG':'Long','REC':'Catches','TGTS':'Targets','FUM':'Fumbles','LOST':'Lost','TOT':'Tackles','SOLO':'Solo','TFL':'Tackles for loss','PD':'Passes defended','QB HTS':'QB hits','FG':'FG','PCT':'FG %','XP':'Extra points','PTS':'Points','NO':'Number','TB':'Touchbacks','IN 20':'Inside 20'};
   const CAT={passing:'Passing',rushing:'Rushing',receiving:'Receiving',fumbles:'Fumbles',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting',kickreturns:'Kick returns',puntreturns:'Punt returns'};
-  const detail=x=>{const k=x.k2||6;
+  const detail=x=>{const k=x.k2||6,raw=x.parts.reduce((a,p)=>a+p[1],0)/k,sc=raw?(x.r-6)/raw:1;
     const cats=x.p.raw.map(c=>'<div class="bxc"><b>'+esc(CAT[c.cat]||c.cat)+'</b><div class="bxg">'+c.labels.map((l,i)=>c.stats[i]==null||c.stats[i]===''?'':'<span><small>'+esc(c.cat==='defensive'&&/^sacks$/i.test(l)?'Sacks':LAB[String(l).toUpperCase()]||l)+'</small>'+esc(c.stats[i])+'</span>').join('')+'</div></div>').join('');
-    const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k;return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
+    const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k*sc;return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
     return '<div class="bxd" data-act="mstay">'+cats+'<div class="bxc"><b>Rating '+x.r.toFixed(1)+'</b><div class="bxparts"><span>6.0 start</span>'+parts+'</div></div></div>';};
   const rows=list.map((x,i)=>{const ok=bkey+'|'+side+'|'+x.p.id,op=S.boxOpen&&S.boxOpen[ok];return '<li class="bxrow'+(x.td||x.big?' hl':'')+(op?' open':'')+'" data-act="boxp" data-k="'+esc(ok)+'"><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span>'+(op?detail(x):'')+'</li>';}).join('');
   return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+
@@ -3541,7 +3545,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=197,SITE_UPDATED='2026-11-29T22:50:00-06:00',SITE_NOTE='Tap a player for all their stats';
+const SITE_VERSION=198,SITE_UPDATED='2026-11-29T22:44:00-06:00',SITE_NOTE='Ratings curve so 10.0 is almost out of reach';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

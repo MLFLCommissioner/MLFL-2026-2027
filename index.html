@@ -736,6 +736,10 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .vercard .vnum{font-size:1.6rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
 .vercard .vtxt{display:flex;flex-direction:column;gap:2px}.vercard .vtxt small{opacity:.7}
 .vercard.warn{border-color:#e0a43a}.vercard.warn .vnum{color:#e0a43a}.vercard .vnew{opacity:1;font-weight:700}
+#verbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:70;width:min(440px,calc(100% - 20px))}
+#verbar .vb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid rgba(63,193,204,.6);border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#0d2a2e,#0c1416);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tdin .45s cubic-bezier(.2,1.3,.4,1)}
+#verbar .vbi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:900;background:rgba(63,193,204,.2);color:#8fe3ea}
+#verbar .vbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#verbar .vbt b{font-size:.95rem}#verbar .vbt small{opacity:.7;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -3272,14 +3276,28 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=181,SITE_UPDATED='2026-11-29T21:52:00-06:00',SITE_NOTE='Version shown as v1.81';
+const SITE_VERSION=182,SITE_UPDATED='2026-11-29T21:58:00-06:00',SITE_NOTE='Pop-up when a new version is out';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
   if(S.verChk&&Date.now()-S.verChk.at<120000)return;S.verChk={at:Date.now(),latest:S.verChk&&S.verChk.latest};
   try{const t=await tfetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'},8000).then(r=>r.ok?r.text():'');
-    const m=t.match(/const SITE_VERSION=(\d+),SITE_UPDATED='([^']*)',SITE_NOTE='([^']*)'/);if(m){S.verChk.latest={v:Number(m[1]),at:m[2],note:m[3]};requestRender();}}catch(e){}
+    const m=t.match(/const SITE_VERSION=(\d+),SITE_UPDATED='([^']*)',SITE_NOTE='([^']*)'/);if(m){S.verChk.latest={v:Number(m[1]),at:m[2],note:m[3]};verBanner();if(S.view==='commish')requestRender();}}catch(e){}
 }
+// For everyone: when a newer version is on the server, a banner drops down from the top. Tap it to reload into the
+// new version; × hides it until the next new version. Checked every 5 minutes and when coming back to the page.
+function verLoad(v){const u=new URL(location.href);u.searchParams.set('v',String(v));u.searchParams.delete('vcheck');location.href=u.toString();}
+function verBanner(){
+  const L=S.verChk&&S.verChk.latest;let box=$('#verbar');
+  const show=L&&L.v>SITE_VERSION&&(()=>{try{return sessionStorage.getItem('mlfl.verhide')}catch(e){return null}})()!==String(L.v);
+  if(!show){if(box)box.remove();return;}
+  if(!box){box=document.createElement('div');box.id='verbar';document.body.appendChild(box);}
+  const html='<button class="vb" data-act="verload" data-v="'+L.v+'"><span class="vbi" aria-hidden="true">↻</span><span class="vbt"><b>New version available · '+verTxt(L.v)+'</b><small>'+esc(L.note)+' · Tap to load it</small></span><span class="tdx" data-act="verhide" data-v="'+L.v+'" aria-label="Dismiss">×</span></button>';
+  if(box.dataset.v!==String(L.v)){box.dataset.v=String(L.v);box.innerHTML=html;}
+}
+setInterval(()=>{if(!document.hidden)checkVersion();},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkVersion,1500);});
+setTimeout(checkVersion,5000);
 function versionCard(){
   checkVersion();
   const L=S.verChk&&S.verChk.latest,newer=L&&L.v>SITE_VERSION;
@@ -3711,6 +3729,8 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
+  verload(el){verLoad(el.dataset.v);},
+  verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},
   tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},
   tdgo(el){const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(!a)return;a.gone=true;tdDraw();
     const card=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);

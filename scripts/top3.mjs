@@ -28,6 +28,8 @@ const { boxStats, fgPlays } = new Function(html.slice(a, b) + ';return {boxStats
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const etDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso)).replace(/-/g, '');
 const done = (g) => g.nc || (g.fin && g.sa != null && g.sh != null);
+// Weeks before Top 3 started don't need rankings (and some have games without a kickoff time).
+const T3FROM = (Number((data.cfg && data.cfg.season) || 0) > 2026) ? 1 : 13;
 
 // Every player's whole-game rating in one game (both teams), like the site's Top 10.
 function gameRatings(j) {
@@ -48,10 +50,10 @@ let changed = false;
 // ---- 1. Final rankings for finished weeks ----
 for (const [n, w] of Object.entries(data.weeks || {})) {
   const games = Object.values(w.games || {});
-  if (w.t3top || !games.length || !games.every(done)) continue;
+  if (w.t3top || !games.length || !games.every(done) || Number(n) < T3FROM) continue;
   const live = games.filter((g) => !g.nc);
   const ids = {};
-  for (const d of [...new Set(live.map((g) => etDay(g.kick)))]) {
+  for (const d of [...new Set(live.filter((g) => g.kick && !isNaN(Date.parse(g.kick))).map((g) => etDay(g.kick)))]) {
     const sb = await get(API + 'scoreboard?dates=' + d);
     for (const ev of (sb && sb.events) || []) {
       const cs = ((ev.competitions || [])[0] || {}).competitors || [];

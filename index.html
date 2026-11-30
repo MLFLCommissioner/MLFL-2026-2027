@@ -1275,7 +1275,12 @@ async function tdBackfill(g,m){
     const sp=j.scoringPlays||[],last=sp[sp.length-1];if(!last)return;
     const per=Number(last.period&&last.period.number),clk=String((last.clock&&last.clock.displayValue)||'');
     // The newest scoring play is this one if its time matches, or if its score is the score right now.
-    const scoreNow=last.awayScore!=null&&Number(last.awayScore)===Number(m.sa)&&Number(last.homeScore)===Number(m.sh);
+    // Matching the score only counts right after a score we already know about (the extra point is showing, or we saw
+    // the points go up but not who scored), and only if it was within 45 seconds of game clock. Otherwise a stoppage
+    // later on (two-minute warning, timeout) would bring back an old score.
+    const secs=x=>{const q=String(x||'').split(':');return q.length===2?Number(q[0])*60+Number(q[1]):NaN;};
+    const near=per===m.period&&Math.abs(secs(clk)-secs(m.clock))<=45;
+    const scoreNow=(k==='pat'||(cur.td&&!cur.td.who))&&near&&last.awayScore!=null&&Number(last.awayScore)===Number(m.sa)&&Number(last.homeScore)===Number(m.sh);
     if(!scoreNow&&(per!==m.period||clk!==m.clock))return;
     const tt=String((last.type&&last.type.text)||''),tx=String(last.text||''),tid=String((last.team&&last.team.id)||'');
     const st=String((last.scoringType&&(last.scoringType.name||last.scoringType.abbreviation))||'');

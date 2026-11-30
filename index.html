@@ -742,8 +742,8 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #verbar .vbi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:900;background:rgba(63,193,204,.2);color:#8fe3ea}
 #verbar .vbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#verbar .vbt b{font-size:.95rem}#verbar .vbt small{opacity:.7;font-size:.78rem}
 .mast .wrap{position:relative}
-.sitever{font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:color-mix(in srgb,var(--board-ink) 55%,transparent);font-variant-numeric:tabular-nums;pointer-events:none}
-.sitever:empty{display:none}
+.sitever{font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:color-mix(in srgb,var(--board-ink) 55%,transparent);font-variant-numeric:tabular-nums;cursor:pointer;font-family:inherit;line-height:1.2}
+.sitever:empty{display:none}.sitever:hover{color:var(--board-ink)}
 .mast .me[hidden]+.sitever{margin-left:auto}
 /* Phones: the title and the version share the first row; season and the sign-in pill go on the second. */
 @media (max-width:700px){.mast h1{order:0}.sitever{order:1;margin-left:auto}.mast .sub{order:2}.mast .me{order:3}}
@@ -763,10 +763,16 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tss{font-weight:900;font-variant-numeric:tabular-nums;font-size:.9rem}
 .tst small.pxy{color:#7fdc97;opacity:.85}.tst small.pxn{color:#ff8f84;opacity:.9}
 .overlay.ovpass{pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}.overlay.ovpass .dialog{pointer-events:auto}
+.clog .vnum{font-size:1.05rem;font-weight:900;color:var(--accent);padding:6px 10px;border-radius:999px;background:rgba(63,193,204,.12)}.clog .tsh small{display:block}
+.cll{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:65vh;overflow:auto;overscroll-behavior:contain}
+.cll>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:.86rem;line-height:1.35}
+.cll>li.cur{background:rgba(63,193,204,.12);box-shadow:inset 0 0 0 1px rgba(63,193,204,.35)}
+.clv{font-weight:900;font-variant-numeric:tabular-nums;color:#8fe3ea}.cll>li.early .clv{color:inherit;opacity:.6;font-size:.78rem}
+.clt small{display:block;opacity:.55;font-size:.72rem;font-weight:700;margin-bottom:2px}.clt ul{margin:2px 0 0;padding-left:16px;opacity:.85}
 </style>
 </head>
 <body>
-<div class="mast"><div class="wrap"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)"/><path d="M8.6 15.4l6.8-6.8M10 11.6l2.4 2.4M11.6 10l2.4 2.4M8.4 13.2l2.4 2.4"/></svg></span>MLFL <em>Pick'em</em></h1><span class="sub" id="season"></span><span class="me" id="me" hidden></span><span class="sitever" id="sitever" aria-label="Site version"></span></div></div>
+<div class="mast"><div class="wrap"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)"/><path d="M8.6 15.4l6.8-6.8M10 11.6l2.4 2.4M11.6 10l2.4 2.4M8.4 13.2l2.4 2.4"/></svg></span>MLFL <em>Pick'em</em></h1><span class="sub" id="season"></span><span class="me" id="me" hidden></span><button class="sitever" id="sitever" data-act="changelog" aria-label="Site version, tap for what's new"></button></div></div>
 <nav><div class="wrap" id="nav"></div></nav>
 <div class="wrap"><main id="view"><p class="muted">Loading the league…</p></main></div>
 <div id="modal"></div><div id="toast"></div>
@@ -2414,6 +2420,56 @@ function patText(x){
 // A tap outside the panel only closes it: it never presses whatever is underneath.
 document.addEventListener('click',e=>{const sh=document.querySelector('.ovpass .tsheet');if(!sh||sh.contains(e.target))return;
   e.preventDefault();e.stopPropagation();$('#modal').innerHTML='';},true);
+// ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
+const CHANGELOG=[
+ [190,'Nov 29','Changelog: tap the version number in the top right to see every update.'],
+ [189,'Nov 29','The page can be scrolled while a team\'s scoring panel is open; tapping outside it only closes it.'],
+ [188,'Nov 29','Scoring panel spells out the try after a touchdown: "Extra point good · Matt Gay", no good, blocked, or the 2-point try.'],
+ [187,'Nov 29','Kickoff penalties move the ball the right way and show on the play line. Games left colors each needed result green (hitting) or red (not). Version pill fits the header.'],
+ [186,'Nov 29','Tap a team\'s logo in the score to see its scoring plays and points by quarter. The new-version check now runs every minute.'],
+ [185,'Nov 29','Slightly bigger version number.'],
+ [184,'Nov 29','The new-version pop-up stays until it\'s tapped or the page is reloaded.'],
+ [183,'Nov 29','Faint version number in the top right corner.'],
+ [182,'Nov 29','Pop-up at the top when a new version is out; tap it to load the new version.'],
+ [181,'Nov 29','Version shown as v1.81 style.'],
+ [180,'Nov 29','Site version shown on the Commissioner tab, with a note when a newer one is live.'],
+ [179,'Nov 29','Race for 1st: players tied on points are ordered by their chance to win the week.'],
+ [178,'Nov 29','Updates now go straight to GitHub, no more downloading and uploading files.'],
+ [177,'Nov 29','Race for 1st moved under the week\'s scoreboard and starts open.'],
+ [176,'Nov 29','Scores no longer freeze after switching apps or locking the phone. New Race for 1st panel: path to 1st, everyone\'s chances, and the games left.'],
+ [175,'Nov 29','Path to 1st: every way the rest of the week can go, your chances to win or tie, must-have results and your best shot.'],
+ [174,'Nov 29','Ball spot and 1st & 10 after fumbles and interceptions, even before ESPN catches up.'],
+ [173,'Nov 29','Old scores no longer reappear as a new scoring banner at the two-minute warning or other stoppages.'],
+ [172,'Nov 29','Who scored now shows even when you open the page after a touchdown, including defensive and return touchdowns.'],
+ [171,'Nov 29','Final games no longer show a leftover scoring banner.'],
+ [170,'Nov 29','Touchdown alerts only for scores that happen while you\'re watching; no extra point line in the alert.'],
+ [169,'Nov 29','Turnover on downs is caught more reliably, including right after opening the page.'],
+ [168,'Nov 29','Replay outcomes on the play line: upheld, confirmed, call stands or reversed.'],
+ [167,'Nov 29','Touchdown alerts stay up 10 seconds.'],
+ [166,'Nov 29','Long scorer lines in touchdown alerts scroll so they can be read in full.'],
+ [165,'Nov 29','Touchdown alerts: a banner at the top with who scored, the new score and the spread.'],
+ [164,'Nov 29','Rooting guide starts closed. "Live games only" switch on the Picks tab.'],
+ [163,'Nov 29','"Turnover on downs" tag on the play.'],
+ [162,'Nov 29','Commissioner: history of every save, with preview and restore. Saves get clear labels.'],
+ [161,'Nov 29','Hall of Fame crowns the champion on its own once the Super Bowl is final.'],
+ [160,'Nov 29','Standings places use the tiebreakers: weeks won, then correct pick %.'],
+ [159,'Nov 29','Title race: silver and bronze bars for 2nd and 3rd.'],
+ [158,'Nov 29','Title race on Standings from Wild Card week: who can still win, who clinched, who is out.'],
+ [157,'Nov 29','Many more fun facts on player profiles.'],
+ [156,'Nov 29','Clearer points-by-week chart on profiles; fixed links that open straight to the Players tab.'],
+ [155,'Nov 29','New Players tab: a profile for each player with season stats, picking habits, best and worst teams, weekly chart and head to head.'],
+ [154,'Nov 29','Rooting guide: what each live game means for you and who you\'re up against.'],
+ [153,'Nov 27','Kickoff touchbacks use ESPN\'s ball spot (20 vs 35).'],
+ [152,'Nov 26','Down and distance catches up during timeouts and after replay reversals.'],
+];
+// What the site had before v1.52 (those updates weren't logged one by one).
+const CHANGELOG_EARLY=['Picks, 5-leg parlay, futures and postseason double points, with daily pick locks','Pick codes by email, passkeys, and visitor browsing','Live scores with a field view, down and distance, timeouts, last play and scoring banners','Rare plays: blocked kicks, returns, onside kicks, safeties, missed field goal returns and more','Injury reports, kickoff weather, TV channel and kickoff countdowns','Live projections and the week scoreboard','Score robot that saves finals, betting lines and futures results, plus automatic new weeks','No contest games, Standings, Futures and Hall of Fame pages'];
+function changelogOpen(){
+  const row=x=>'<li'+(x[0]===SITE_VERSION?' class="cur"':'')+'><span class="clv">'+verTxt(x[0])+'</span><span class="clt"><small>'+esc(x[1])+(x[0]===SITE_VERSION?' · you\'re on this one':'')+'</small>'+esc(x[2])+'</span></li>';
+  $('#modal').innerHTML='<div class="overlay ovpass"><div class="dialog tsheet clog" role="dialog" aria-modal="true" aria-label="Changelog"><button class="tdx mx" data-act="mclose" aria-label="Close">×</button>'+
+    '<div class="tsh"><span class="vnum">'+verTxt(SITE_VERSION)+'</span><div><b>What\'s new</b><small>Every update to the site, newest first</small></div></div>'+
+    '<ol class="cll">'+CHANGELOG.map(row).join('')+'<li class="early"><span class="clv">Before</span><span class="clt"><small>Before v1.52</small><ul>'+CHANGELOG_EARLY.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></span></li></ol></div></div>';
+}
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
   let g=null;Object.values(S.weeks||{}).some(w=>Object.values(w.games||{}).some(x=>{if(x.away+'|'+x.home+'|'+x.kick===key){g=x;return true;}return false;}));if(!g)return;
@@ -3370,7 +3426,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=189,SITE_UPDATED='2026-11-29T22:16:00-06:00',SITE_NOTE='Page scrolls behind the scoring panel';
+const SITE_VERSION=190,SITE_UPDATED='2026-11-29T22:25:00-06:00',SITE_NOTE='Changelog: tap the version number';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -3398,8 +3454,8 @@ function versionCard(){
   checkVersion();
   const L=S.verChk&&S.verChk.latest,newer=L&&L.v>SITE_VERSION;
   const when=x=>chi(x,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  return '<section class="card vercard'+(newer?' warn':'')+'"><div class="pad"><div class="verrow"><span class="vnum">'+verTxt(SITE_VERSION)+'</span><span class="vtxt"><b>'+(newer?'You\'re on an older version':'Site version')+'</b>'+
-    '<small>Updated '+esc(when(SITE_UPDATED))+' CT · '+esc(SITE_NOTE)+'</small>'+
+  return '<section class="card vercard'+(newer?' warn':'')+'" data-act="changelog" style="cursor:pointer" title="See what\'s new"><div class="pad"><div class="verrow"><span class="vnum">'+verTxt(SITE_VERSION)+'</span><span class="vtxt"><b>'+(newer?'You\'re on an older version':'Site version')+'</b>'+
+    '<small>Updated '+esc(when(SITE_UPDATED))+' CT · '+esc(SITE_NOTE)+' · tap for the full changelog</small>'+
     (newer?'<small class="vnew">'+verTxt(L.v)+' is live ('+esc(L.note)+'). <a href="?v='+L.v+location.hash+'">Load it</a></small>':L?'<small>This is the newest version.</small>':'')+'</span></div></div></section>';
 }
 function viewCommish(){
@@ -3828,6 +3884,7 @@ const acts={
   tscores(el){teamScores(el.dataset.k,el.dataset.side);},
   mclose(){$('#modal').innerHTML='';},
   mstay(){},
+  changelog(){changelogOpen();},
   verload(el){verLoad(el.dataset.v);},
   verhide(el){try{sessionStorage.setItem('mlfl.verhide',el.dataset.v);}catch(e){}verBanner();},
   tdx(el,e){if(e)e.stopPropagation();const a=(S.tdQ||[]).find(x=>x.key===el.dataset.k);if(a)a.gone=true;tdDraw();},

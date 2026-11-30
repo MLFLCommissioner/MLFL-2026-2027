@@ -2472,6 +2472,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [209,'Nov 29','Top 10: tapping a player opens their team panel straight to their full stats and rating breakdown.'],
  [208,'Nov 29','Rating breakdown: the points sit in their own badge so "+1.3" and "9.8 yds per carry" don\'t run together.'],
  [207,'Nov 29','Top 10 players: moved under the player chips, starts closed with a bigger header, and only loads when opened.'],
  [206,'Nov 29','Picks tab: Top 10 players of the week by rating, across every game. Tap one to open their team\'s panel.'],
@@ -2632,7 +2633,7 @@ function topRows(j,g){
   ((j.boxscore&&j.boxscore.players)||[]).forEach(bx=>{const tid=String((bx.team&&bx.team.id)||''),c=cs.find(x=>String((x.team&&x.team.id)||x.id||'')===tid)||{},tn=(c.team&&(c.team.name||c.team.shortDisplayName))||(bx.team&&bx.team.name)||'';
     const side=teamKey(tn)===teamKey(g.away)||teamKey(g.away).endsWith(teamKey(tn))?'away':'home',opp=side==='away'?g.home:g.away,team=side==='away'?g.away:g.home;
     const B=boxStats(bx,(S.posC&&S.posC[tid])||{}),best={};
-    [['off',B.off],['def',B.def],['spc',B.spc]].forEach(([k,l])=>l.forEach(x=>{const o=best[x.p.id];if(!o||x.r>o.r)best[x.p.id]={id:x.p.id,n:x.p.full||x.p.name,pos:x.p.pos,line:x.line,r:x.r,rec:x.record||'',tid,team,opp,side,k:g.away+'|'+g.home+'|'+g.kick};}));
+    [['off',B.off],['def',B.def],['spc',B.spc]].forEach(([k,l])=>l.forEach(x=>{const o=best[x.p.id];if(!o||x.r>o.r)best[x.p.id]={cat:k,id:x.p.id,n:x.p.full||x.p.name,pos:x.p.pos,line:x.line,r:x.r,rec:x.record||'',tid,team,opp,side,k:g.away+'|'+g.home+'|'+g.kick};}));
     Object.values(best).forEach(x=>out.push(x));});
   return out;
 }
@@ -2667,7 +2668,7 @@ function topCard(n){
   const T=S.top&&S.top[n];if(open&&(!T||Date.now()-T.at>=180000))setTimeout(()=>topLoad(n),0);
   const rc=r=>r>=10?'r0':r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
   const body=!T||(!T.rows.length&&T.busy!==false)?'<p class="muted small" style="margin:0 4px">Loading player ratings from every game…</p>':!T.rows.length?'<p class="muted small" style="margin:0 4px">No player stats yet.</p>':
-    '<ol class="t10">'+T.rows.map((x,i)=>'<li data-act="t10go" data-k="'+esc(x.k)+'" data-side="'+x.side+'"><span class="t10n">'+(i+1)+'</span>'+logo(x.team)+'<span class="t10w"><b>'+esc(x.n)+(x.rec?' <span class="bxrec">Record</span>':'')+'</b><small>'+(x.pos?esc(x.pos)+' · ':'')+esc(x.line)+' · vs '+esc(x.opp)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span></li>').join('')+'</ol>'+
+    '<ol class="t10">'+T.rows.map((x,i)=>'<li data-act="t10go" data-k="'+esc(x.k)+'" data-side="'+x.side+'" data-cat="'+esc(x.cat||'off')+'" data-id="'+esc(x.id)+'"><span class="t10n">'+(i+1)+'</span>'+logo(x.team)+'<span class="t10w"><b>'+esc(x.n)+(x.rec?' <span class="bxrec">Record</span>':'')+'</b><small>'+(x.pos?esc(x.pos)+' · ':'')+esc(x.line)+' · vs '+esc(x.opp)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span></li>').join('')+'</ol>'+
     '<p class="injnote" style="margin:6px 4px 0">Ratings out of 10 from each game\'s stats'+(Object.values(week.games).some(g=>kicked(g)&&!gscore(g,true))?' · games in progress update every few minutes':'')+'</p>';
   const lead=T&&T.rows&&T.rows[0];
   return '<section class="rgtop inj t10card'+(open?' open':'')+'"><button class="injbar t10bar" data-act="rgtog" data-g="top10" aria-expanded="'+open+'"><span class="t10i" aria-hidden="true">🏆</span><span class="t10h"><b>Top 10 players</b><small>'+esc(wname(n))+'</small></span>'+
@@ -3682,7 +3683,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=208,SITE_UPDATED='2026-11-29T23:08:00-06:00',SITE_NOTE='Easier-to-read rating breakdown';
+const SITE_VERSION=209,SITE_UPDATED='2026-11-29T23:12:00-06:00',SITE_NOTE='Top 10 opens the player\'s full stats';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -4137,7 +4138,13 @@ const acts={
   },
   wkstep(el){if(el.dataset.to==='')return;S.selWeek=Number(el.dataset.to);requestRender(true);setTimeout(liveTick,300);},
   awkstep(el){if(el.dataset.to==='')return;S.aWeek=Number(el.dataset.to);requestRender(true);},
-  t10go(el){teamScores(el.dataset.k,el.dataset.side);},
+  async t10go(el){
+    // Open the team's panel on the right list with this player already expanded, then scroll to them.
+    const d=el.dataset,bkey=d.k+'|'+d.side;S.boxSide=S.boxSide||{};S.boxOpen=S.boxOpen||{};
+    S.boxSide[bkey]=d.cat||'off';S.boxOpen[bkey+'|'+(d.cat||'off')+'|'+d.id]=true;
+    await teamScores(d.k,d.side);
+    const row=[...document.querySelectorAll('.tsheet .bxrow.open')].find(r=>r.dataset.k===bkey+'|'+(d.cat||'off')+'|'+d.id);
+    if(row)row.scrollIntoView({behavior:'smooth',block:'start'});},
   tscores(el){teamScores(el.dataset.k,el.dataset.side);},
   mclose(){$('#modal').innerHTML='';},
   mstay(){},

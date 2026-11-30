@@ -771,7 +771,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .clt small{display:block;opacity:.55;font-size:.72rem;font-weight:700;margin-bottom:2px}.clt ul{margin:2px 0 0;padding-left:16px;opacity:.85}
 .tsheet{max-height:88vh;overflow:auto;overscroll-behavior:contain}.tsheet .tsl{max-height:none;overflow:visible}
 .tsbx{margin-top:14px;display:flex;flex-direction:column;gap:10px}
-.tsbt{display:flex;gap:6px}.tsbt .pill{flex:1;justify-content:center;text-align:center;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.tsbt{display:flex;gap:6px}.tsbt .pill{flex:1;white-space:nowrap;justify-content:center;text-align:center;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
 .tsbt .pill.on{background:rgba(63,193,204,.18);border-color:rgba(63,193,204,.5);color:#8fe3ea}
 .tsbx .injt li{grid-template-columns:34px 1fr;align-items:start;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.035)}
 .tsbx .injt li.hl{background:rgba(242,201,76,.08)}
@@ -2434,6 +2434,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [194,'Nov 29','Scoring panel: a Special Teams button for kickers, punters and returners.'],
  [193,'Nov 29','Scoring panel: Offense and Defense buttons with every player\'s stats from that game.'],
  [192,'Nov 29','Race for 1st: whoever is leading sees "Stay in 1st": what they need to hold on. Games left marks best-shot results too.'],
  [191,'Nov 29','The page behind the scoring panel and the changelog stays still; only the window scrolls. Tap outside to close.'],
@@ -2493,16 +2494,20 @@ function boxStats(bx,pos){
   const num=v=>{const n=parseFloat(String(v).replace(/[^\d.-]/g,''));return isNaN(n)?0:n;};
   ((bx&&bx.statistics)||[]).forEach(c=>{const nm=String(c.name||'').toLowerCase();
     (c.athletes||[]).forEach(a=>{const at=a.athlete||{},id=String(at.id||at.displayName||''),st=a.stats||[],v=lab=>{const i=get(c,lab);return i<0?'':String(st[i]==null?'':st[i]);};
-      const p=P[id]=P[id]||{id,name:at.shortName||at.displayName||'',full:at.displayName||'',pos:pos[String(at.id)]||(at.position&&at.position.abbreviation)||'',o:{},d:{}};
+      const p=P[id]=P[id]||{id,name:at.shortName||at.displayName||'',full:at.displayName||'',pos:pos[String(at.id)]||(at.position&&at.position.abbreviation)||'',o:{},d:{},s:{}};
       if(nm==='passing'){const ca=v('C/ATT').split('/');p.o.cmp=num(ca[0]);p.o.att=num(ca[1]);p.o.py=num(v('YDS'));p.o.ptd=num(v('TD'));p.o.int=num(v('INT'));if(!p.pos)p.pos='QB';}
       if(nm==='rushing'){p.o.car=num(v('CAR'));p.o.ry=num(v('YDS'));p.o.rtd=num(v('TD'));}
       if(nm==='receiving'){p.o.rec=num(v('REC'));p.o.tgt=num(v('TGTS'));p.o.wy=num(v('YDS'));p.o.wtd=num(v('TD'));}
       if(nm==='fumbles'){p.o.fl=num(v('LOST'));}
       if(nm==='defensive'){p.d.tkl=num(v('TOT'));p.d.sk=num(v('SACKS'));p.d.tfl=num(v('TFL'));p.d.pd=num(v('PD'));p.d.qbh=num(v('QB HTS'));p.d.td=num(v('TD'));}
+      if(nm==='kicking'){const fg=v('FG').split('/'),xp=v('XP').split('/');p.s.fgm=num(fg[0]);p.s.fga=num(fg[1]);p.s.lg=num(v('LONG'));p.s.xpm=num(xp[0]);p.s.xpa=num(xp[1]);p.s.pts=num(v('PTS'));if(!p.pos)p.pos='K';}
+      if(nm==='punting'){p.s.pn=num(v('NO'));p.s.pa=num(v('AVG'));p.s.p20=num(v('IN 20'));p.s.ptb=num(v('TB'));p.s.plg=num(v('LONG'));if(!p.pos)p.pos='P';}
+      if(nm==='kickreturns'){p.s.kr=num(v('NO'));p.s.kry=num(v('YDS'));p.s.krl=num(v('LONG'));p.s.krt=num(v('TD'));}
+      if(nm==='puntreturns'){p.s.pr=num(v('NO'));p.s.pry=num(v('YDS'));p.s.prl=num(v('LONG'));p.s.prt=num(v('TD'));}
       if(nm==='interceptions'){p.d.int=num(v('INT'));p.d.iy=num(v('YDS'));p.d.itd=num(v('TD'));}
     });});
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
-  const off=[],def=[];
+  const off=[],def=[],spc=[];
   Object.values(P).forEach(p=>{const o=p.o,d=p.d,a=[],b=[];
     if(o.att)a.push(o.cmp+'/'+o.att+', '+o.py+' yds'+(o.ptd?', '+o.ptd+' TD':'')+(o.int?', '+o.int+' INT':''));
     if(o.car)a.push(pl(o.car,'carry').replace('carrys','carries')+', '+o.ry+' yds'+(o.rtd?', '+o.rtd+' TD':''));
@@ -2513,16 +2518,23 @@ function boxStats(bx,pos){
     if(d.int)b.push(d.int+' INT'+(d.iy?' ('+d.iy+' yds)':''));if(d.td||d.itd)b.push('TD');
     if(b.length)def.push({p,line:b.join(' · '),k:(d.tkl||0)+(d.sk||0)*4+(d.int||0)*5+(d.tfl||0)*2+(d.pd||0)+((d.td||0)+(d.itd||0))*6,td:(d.td||0)+(d.itd||0),big:(d.sk||0)+(d.int||0)});
   });
-  off.sort((x,y)=>y.k-x.k);def.sort((x,y)=>y.k-x.k);
-  return {off,def,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
+  Object.values(P).forEach(p=>{const t=p.s,c=[];
+    if(t.fga||t.xpa)c.push((t.fga?t.fgm+'/'+t.fga+' FG'+(t.lg?' (long '+t.lg+')':''):'')+(t.fga&&t.xpa?', ':'')+(t.xpa?t.xpm+'/'+t.xpa+' XP':'')+(t.pts?' · '+t.pts+' pts':''));
+    if(t.pn)c.push(t.pn+' punt'+(t.pn===1?'':'s')+', '+t.pa+' avg'+(t.p20?', '+t.p20+' inside 20':'')+(t.ptb?', '+t.ptb+' TB':'')+(t.plg?' (long '+t.plg+')':''));
+    if(t.kr)c.push(t.kr+' kick return'+(t.kr===1?'':'s')+', '+t.kry+' yds'+(t.krt?', TD':''));
+    if(t.pr)c.push(t.pr+' punt return'+(t.pr===1?'':'s')+', '+t.pry+' yds'+(t.prt?', TD':''));
+    if(c.length)spc.push({p,line:c.join(' · '),k:(t.fga||t.xpa?300:0)+(t.pn?200:0)+(t.kry||0)+(t.pry||0),td:(t.krt||0)+(t.prt||0),big:t.fga&&t.fgm===t.fga&&t.fga>=3?1:0});
+  });
+  off.sort((x,y)=>y.k-x.k);def.sort((x,y)=>y.k-x.k);spc.sort((x,y)=>y.k-x.k);
+  return {off,def,spc,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
 }
 function boxView(bkey,team){
   const B=S.boxC&&S.boxC[bkey];if(!B)return '';
-  const side=(S.boxSide&&S.boxSide[bkey])||'off',list=side==='off'?B.off:B.def;
+  const side=(S.boxSide&&S.boxSide[bkey])||'off',list=side==='off'?B.off:side==='spc'?B.spc:B.def;
   const tab=(k,l)=>'<button class="pill'+(side===k?' on':'')+'" data-act="boxside" data-k="'+esc(bkey)+'" data-s="'+k+'" aria-pressed="'+(side===k)+'">'+l+'</button>';
   const rows=list.map(x=>'<li'+(x.td||x.big?' class="hl"':'')+'><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+'<small>'+esc(x.line)+'</small></span></li>').join('');
-  return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+'</div>'+
-    (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div>':'<p class="muted small">No '+(side==='off'?'offensive':'defensive')+' stats yet.</p>')+'</div>';
+  return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+
+    (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
@@ -3488,7 +3500,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=193,SITE_UPDATED='2026-11-29T22:40:00-06:00',SITE_NOTE='Player stats in the scoring panel';
+const SITE_VERSION=194,SITE_UPDATED='2026-11-29T22:34:00-06:00',SITE_NOTE='Special teams stats';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

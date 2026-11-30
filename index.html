@@ -609,7 +609,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .rgc.now b:after{content:' · now';font-weight:700;font-size:.7rem;color:#7fdc97}
 .rgln{font-size:.8rem;opacity:.75;margin:0}
 .rgln.sw{opacity:1;background:rgba(63,193,204,.12);color:#9fe3e9;border-radius:9px;padding:6px 9px;font-weight:700}
-.rgtop{background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.14);margin:0 0 14px;overflow:hidden}
+.rgtop{margin-top:14px !important;background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.14);margin:0 0 14px;overflow:hidden}
 .rgtop .injbar{padding:12px 14px}
 .rgtop .injl{font-size:.7rem}
 .rgtop .rgsub{font-size:1rem;font-weight:800;opacity:1;letter-spacing:0;text-transform:none;flex:1;text-align:right}
@@ -714,6 +714,24 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tas{display:flex;gap:10px;align-items:baseline;font-size:.84rem;opacity:.85;font-variant-numeric:tabular-nums}.tas b{font-weight:700;opacity:.7}.tas b.hl{opacity:1;color:#f2c94c;font-weight:900}.tas small{opacity:.6;font-weight:700;margin-left:auto}
 .tdi{font-size:.76rem;opacity:.7;font-weight:700}
 .tdx{flex:none;align-self:flex-start;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;line-height:1;opacity:.6;background:rgba(255,255,255,.08)}
+.rgpath{margin-top:4px;border-radius:10px;padding:10px 12px;background:rgba(63,193,204,.1);border:1px solid rgba(63,193,204,.3);display:flex;flex-direction:column;gap:4px;font-size:.82rem}
+.rgpath b{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#8fe3ea}
+.rgpath .need{font-weight:800;color:#f2c94c}.rgpath .best{font-weight:700;opacity:.9}
+.rgpath.out{background:rgba(229,83,75,.1);border-color:rgba(229,83,75,.3)}.rgpath.out b{color:#ff8f84}
+.wr{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.wrh,.wrr{display:grid;grid-template-columns:minmax(0,1fr) 38px 50px 92px;gap:6px;align-items:center;margin:0;width:auto}
+.wrh{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.5;padding:0 8px 2px}.wrh span:not(:first-child){text-align:right}
+.wrr{border-radius:9px;padding:6px 8px;background:rgba(255,255,255,.04);cursor:pointer;font-size:.88rem}
+.wrr .lbname{font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrr .lbname small{opacity:.55;font-weight:700}
+.wrr .n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.wrr .n.o{font-size:.78rem;color:#8fe3ea}
+.wrr.mine{background:rgba(63,193,204,.14);box-shadow:inset 0 0 0 1px rgba(63,193,204,.35)}
+.wrr.out{opacity:.5}.wrr.out .n.o{color:#ff8f84}
+.wg{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.wgt{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.5;padding:0 8px}
+.wgr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.04);font-size:.84rem}
+.wgr .m{font-weight:800;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}.wgr .m .logo{width:18px;height:18px}.wgr .m small{opacity:.5}
+.wgr>span:nth-child(2){font-size:.76rem;opacity:.65;font-weight:700;text-align:right;white-space:nowrap}.wgr .lv{color:#ff9d93;opacity:1}
+.wgr .nd{grid-column:1 / -1;font-size:.8rem}.wgr .nd b.ok{color:#f2c94c}.wgr .nd i{opacity:.55;font-style:normal}
 </style>
 </head>
 <body>
@@ -1138,10 +1156,14 @@ function playLine(tt,tx,ath){
 }
 // Keeps "Touchdown / Field goal / Safety <team>" up from the score until the next kickoff (or any other real play).
 const SCORE_MIN={td:6,fg:3,sf:2};
+const clkSecs=x=>{const q=String(x||'').split(':');return q.length===2?Number(q[0])*60+Number(q[1]):NaN;};
 function tdTrack(g,m){
   S.tdm=S.tdm||new Map();const key=g.away+'|'+g.home+'|'+g.kick,prev=S.tdm.get(key)||{};
   let td=prev.td||null,inferred=false;const k=m.lp&&m.lp.kind;
   if(m.state!=='in')td=null;
+  // A score went back down (a touchdown taken away on review, or ESPN fixing a mistake): drop the scoring banner.
+  else if(prev.sa!=null&&(Number(m.sa)<Number(prev.sa)||Number(m.sh)<Number(prev.sh))){td=null;prev.killed=m.lp&&m.lp.id;}
+  else if(m.lp&&m.lp.id&&m.lp.id===prev.killed)td=null;
   else if(SCORE_MIN[k]&&m.lp.id&&m.lp.id===prev.lpId&&prev.td){if(m.lp.pat&&k==='td')td=Object.assign({},td,{pat:m.lp.pat});}
   else if(SCORE_MIN[k]){
     // Credit whoever's score just went up (covers defensive and return touchdowns and safeties), else the play's team.
@@ -1162,6 +1184,10 @@ function tdTrack(g,m){
     td={kind:'td',side:m.lp.side,who:'',pat:m.lp.pat||null};
   }
   else if(k==='other')td=null;
+  // Stamp new banners with the game clock, and drop one once the clock has run more than a minute past it (or the
+  // quarter changed): ESPN's "latest play" can sit on an extra point long after the drive that followed.
+  if(td&&!td.at&&m.period)td=Object.assign({},td,{at:{p:m.period,c:clkSecs(m.clock)}});
+  if(td&&td.at&&m.period&&(m.period!==td.at.p||(isFinite(td.at.c)&&isFinite(clkSecs(m.clock))&&td.at.c-clkSecs(m.clock)>60)))td=null;
   // The score went up but we never saw the scoring play (it came and went between checks, and a timeout followed).
   // Work out what it was from how much the score changed; the lookup below fills in who scored.
   if(!td&&m.state==='in'&&k!=='other'&&prev.sa!=null&&m.sa!=null){
@@ -1181,7 +1207,7 @@ function tdTrack(g,m){
   // play itself or the score jump right after it (not just the extra point showing up).
   const fresh=prev.t&&Date.now()-prev.t<20000&&document.visibilityState==='visible'&&!(S.awayUntil&&Date.now()<S.awayUntil);
   if(fresh&&td&&td.kind==='td'&&(k==='td'||inferred)&&prev.sa!=null&&(!prev.td||prev.td.kind!=='td'||prev.td.side!==td.side||prev.td.pre!==td.pre))tdAlert(g,key);
-  S.tdm.set(key,{td,sa:m.sa,sh:m.sh,lpId:m.lp&&m.lp.id,real,t:Date.now()});
+  S.tdm.set(key,{td,sa:m.sa,sh:m.sh,lpId:m.lp&&m.lp.id,real,t:Date.now(),killed:prev.killed});
   if(td)m.td=td;
 }
 // Opening the page during a TV timeout or the extra point after a score: the scoreboard's last play no longer shows
@@ -1194,7 +1220,7 @@ const ROSTER=id=>'https://site.api.espn.com/apis/site/v2/sports/football/nfl/tea
 function summaryFor(eid,stamp){
   S.sumC=S.sumC||{};const k=eid+'|'+stamp;
   if(!S.sumC[k]){const ks=Object.keys(S.sumC);if(ks.length>80)ks.slice(0,40).forEach(x=>delete S.sumC[x]);}
-  if(!S.sumC[k])S.sumC[k]=fetch(SUMMARY+encodeURIComponent(eid),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!S.sumC[k])S.sumC[k]=tfetch(SUMMARY+encodeURIComponent(eid),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>{delete S.sumC[k];return null;});
   return S.sumC[k];
 }
 // Opened the page during a timeout or the end of a quarter: we never saw the play before it, so look it up once.
@@ -1303,15 +1329,19 @@ function liveMatch(list,g){
 function liveNeeded(w){
   const now=Date.now();return Object.values((w&&w.games)||{}).filter(g=>!g.fin&&g.kick&&now>=new Date(g.kick).getTime()-10*60000&&now<=new Date(g.kick).getTime()+7*86400000);
 }
-let liveBusy=false;
+// A phone can pause the page in the middle of a request, and that request may then never finish. Give up after
+// 10 seconds so the next update can go ahead (otherwise the scores freeze until the app is reopened).
+function tfetch(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||10000);return fetch(url,Object.assign({},opt||{},{signal:c.signal})).finally(()=>clearTimeout(t));}
+let liveBusy=false,liveBusyAt=0;
 async function liveTick(){
+  if(liveBusy&&Date.now()-liveBusyAt>25000)liveBusy=false; // a check that got stuck: start over
   if(liveBusy||document.hidden||(S.view!=='picks'&&S.view!=='standings')||S.season!=='cur'||!S.weeks)return;
   const n=S.selWeek,w=S.weeks[n],need=liveNeeded(w);if(!need.length)return;
-  liveBusy=true;
+  liveBusy=true;liveBusyAt=Date.now();
   try{
     // ESPN refused a date range (error 400), so ask for this week's scoreboard first, then for single game days if anything is still missing.
     let list=[],errs=[];
-    const grab=async q=>{try{const r=await fetch(ESPN+q,{cache:'no-store'});if(!r.ok){errs.push('error '+r.status);return;}list=list.concat(espnGames(await r.json()));}catch(e){errs.push((e&&e.message)||'blocked');}};
+    const grab=async q=>{try{const r=await tfetch(ESPN+q,{cache:'no-store'});if(!r.ok){errs.push('error '+r.status);return;}list=list.concat(espnGames(await r.json()));}catch(e){errs.push((e&&e.message)||'blocked');}};
     await grab('');
     const days=[...new Set(need.filter(g=>!liveMatch(list,g)).map(g=>etDay(g.kick)))];
     for(const d of days)await grab('?dates='+d);
@@ -1353,7 +1383,8 @@ async function ownerFinals(){
   }finally{finalsBusy=false;}
 }
 setInterval(ownerFinals,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(liveTick,500);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(liveBusy&&Date.now()-liveBusyAt>12000)liveBusy=false;setTimeout(liveTick,500);}});
+window.addEventListener('pageshow',()=>{liveBusy=false;setTimeout(liveTick,500);});
 const S={season:'cur',got:{},cfg:null,weeks:{},entries:{},form:{},drafts:{},newRows:[],delRows:{},view:'picks',busy:false};
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1728,10 +1759,10 @@ function viewPicks(){
   // "Live games only": shown while any game this week is in progress; the choice is remembered on this device.
   const liveG=games.filter(([,g])=>kicked(g)&&!gscore(g,true)&&!g.nc&&!(g.live&&g.live.completed)&&((g.live&&g.live.state==='in')||Date.now()-new Date(g.kick).getTime()<5*3600e3)),liveOnly=liveG.length>0&&ls.get('mlfl.liveonly')==='1';
   if(liveG.length)h+='<div class="livebar"><button class="lvtog'+(liveOnly?' on':'')+'" data-act="liveonly" aria-pressed="'+liveOnly+'"><span class="sw" aria-hidden="true"><i></i></span>Live games only <small>'+liveG.length+' in progress</small></button>'+(liveOnly?'<span class="lvhid">'+(games.length-liveG.length)+' other game'+(games.length-liveG.length===1?'':'s')+' hidden</span>':'')+'</div>';
-  h+=rgTop(n,sel,week,games,visible);
   h+='<div class="games">'+(liveOnly?liveG:games).map(([gid,g])=>gameCard(gid,g,n,sel,sub,draft,sent,sc,open,visible)).join('')+'</div>';
   h+='<div class="two">'+parlayCard(week,n,sel,sub,draft,sc,open,visible)+'<div class="stack">'+(canAdd?(S.owner?'<button class="btn primary" data-act="submit">'+(S.isOwner?'Submit '+esc(pname(sel))+"'s picks":'Confirm picks')+'</button>':'<button class="btn primary" data-act="getcode">Confirm picks</button>'):'')+totalsCard(n,sel,sc,sub)+'</div></div>';
   h+=weekTable(week,n);
+  h+=weekRace(n,sel,week,games,visible);
   // Key, drawn with the same tiles the game cards use.
   h+='<div class="lgd" aria-label="Key">'+
     '<span><i class="lk pick">Pick</i>Your pick</span>'+
@@ -2069,7 +2100,100 @@ function rgTop(n,sel,week,games,visible){
     line=pos===1?(tots[1].t===mine.t?'Tied for 1st':'1st · up '+(mine.t-tots.find(x=>x.p.key!==sel).t)):ordinal(pos)+' · '+(tots[0].t-mine.t)+' behind '+tots[0].p.name;}
   const open=!!(S.rgOpen&&S.rgOpen.top);
   return '<section class="rgtop inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="top" aria-expanded="'+open+'"><span class="injl">'+(me?'Your rooting guide':'Rooting guide · '+esc(pname(sel)))+'</span><span class="injl rgsub">'+esc(line)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
-    (open?'<div class="rgrows">'+rows.map(r=>r.h).join('')+'</div>':'')+'</section>';
+    (open?'<div class="rgrows">'+rows.map(r=>r.h).join('')+rgPathHtml(n,sel,week,games,visible)+'</div>':'')+'</section>';
+}
+// ---- Race for 1st this week ----
+// Every way the week's unfinished games can end (each: which side covers × over or under) is scored for everyone,
+// including parlays that can still hit. From that, for each player: chance to finish 1st alone or tied (a tie shares
+// the week), results they must have, and the likeliest way there. Only with 6 or fewer games left (4^6 = 4,096
+// finishes), and only once every remaining pick is visible, so it never gives away hidden picks.
+function raceSetup(n,week,games){
+  const left=games.filter(([,g])=>!g.nc&&!gscore(g,true)),mult=weekMult(week);
+  const ppl=players().map(p=>({p,w:subWeek(p.key,n)})).filter(x=>x.w&&x.w.at);
+  const base={},par={},now={},max={};
+  ppl.forEach(({p,w})=>{const sc=scoreWeek(week,w,true);base[p.key]=sc.total;now[p.key]=scoreWeek(week,w,false).total;
+    const pj=hasParlay(week)&&(w.parlay||[]).length===5?projWeek(week,w,true):null;
+    if(pj&&pj.parlayAlive&&sc.parlayState!=='hit')par[p.key]={pay:pj.pay,legs:(w.parlay||[]).filter(l=>left.some(([gid])=>gid===l.g))};
+    // Best case: every unfinished game pays the most it still can (both picks, or a pick still to be made), plus the parlay.
+    let m=sc.total;left.forEach(([gid,g])=>{const pk=w.p&&w.p[gid];m+=Math.max(0,...rgOutcomes(g).map(o=>pk?rgPts(pk,o,mult):(started(g)?0:3*mult)));});
+    if(par[p.key])m+=par[p.key].pay;max[p.key]=m;});
+  return {left,mult,ppl,base,par,now,max};
+}
+function raceRun(n,week,games,visible){
+  const R=raceSetup(n,week,games),{left,mult,ppl,base,par}=R;
+  if(ppl.length<2||!left.length||left.length>6||left.some(([,g])=>!visible(g)))return Object.assign(R,{odds:null});
+  const outs=left.map(([gid,g])=>({gid,g,o:rgOutcomes(g),live:rgLive(g)}));
+  const prob=(G,o)=>{const ps=o[0]==null?1:pickChance(G.g,'s',o[0],null,G.live),po=o[1]==null?1:pickChance(G.g,'o',o[1],null,G.live);return (ps==null?.5:ps)*(po==null?.5:po);};
+  const judge=pick=>{const tot={};
+    ppl.forEach(({p,w})=>{let t=base[p.key];outs.forEach((G,k)=>{t+=rgPts(w.p&&w.p[G.gid],pick[k],mult);});
+      const P=par[p.key];if(P&&P.legs.every(l=>{const k=outs.findIndex(G=>G.gid===l.g);return pick[k][l.m==='s'?0:1]===l.v;}))t+=P.pay;tot[p.key]=t;});
+    const top=Math.max(...Object.values(tot)),n1=Object.values(tot).filter(v=>v===top).length,c={};
+    Object.keys(tot).forEach(k=>c[k]={c:tot[k]<top?0:n1===1?2:1,short:top-tot[k]});return c;};
+  const per={};ppl.forEach(({p})=>per[p.key]={win:0,tie:0,pWin:0,pTie:0,best:null,shortBy:Infinity,must:outs.map(()=>({s:new Set(),o:new Set()}))});
+  let total=0,pAll=0;const pick=new Array(outs.length);
+  const rec=i=>{
+    if(i===outs.length){total++;let pr=1;outs.forEach((G,k)=>{pr*=prob(G,pick[k]);});pAll+=pr;const J=judge(pick);
+      Object.entries(J).forEach(([k,r])=>{const P=per[k];
+        if(r.c){if(r.c===2){P.win++;P.pWin+=pr;}else{P.tie++;P.pTie+=pr;}outs.forEach((G,x)=>{P.must[x].s.add(pick[x][0]);P.must[x].o.add(pick[x][1]);});
+          if(!P.best||r.c>P.best.c||(r.c===P.best.c&&pr>P.best.pr))P.best={pr,c:r.c,pick:pick.map(x=>x.slice())};}
+        else P.shortBy=Math.min(P.shortBy,r.short);});
+      return;}
+    outs[i].o.forEach(o=>{pick[i]=o;rec(i+1);});
+  };
+  rec(0);
+  Object.entries(per).forEach(([k,P])=>{P.pWin=pAll?P.pWin/pAll:0;P.pTie=pAll?P.pTie/pAll:0;P.key=[];
+    // Results that matter in the best shot: flip each one; if it ends the same way, it doesn't matter.
+    if(P.best)outs.forEach((G,x)=>[0,1].forEach(m=>{const v=P.best.pick[x][m];if(v==null)return;
+      const alt=G.o.find(o=>o[m]!==v&&o[1-m]===P.best.pick[x][1-m]);if(!alt)return;
+      const p2=P.best.pick.map(y=>y.slice());p2[x]=alt.slice();if(judge(p2)[k].c<P.best.c)P.key.push({x,m,v});}));});
+  return Object.assign(R,{odds:{total,per,outs}});
+}
+function weekRace(n,sel,week,games,visible){
+  if(S.season!=='cur'||weekComplete(week)||!games.some(([,g])=>kicked(g)))return '';
+  const R=raceRun(n,week,games,visible);if(!R.ppl.length)return '';
+  const me=sel===S.me,who=me?'You':pname(sel),vb=(a,b)=>me?a:b,O=R.odds;
+  const side=(g,m,v)=>m==='s'?spreadLabel(g,v):ouLabel(g,v),pc=x=>x<=0?'0%':x<0.01?'<1%':Math.round(x*100)+'%';
+  const rows=R.ppl.map(({p})=>({p,now:R.now[p.key],max:R.max[p.key],o:O&&O.per[p.key]})).sort((a,b)=>b.now-a.now||b.max-a.max);
+  const lead=rows[0].now,mine=rows.find(r=>r.p.key===sel);
+  // Header: where the player stands right now.
+  let line='';if(mine){const pos=rows.filter(r=>r.now>mine.now).length+1,others=rows.filter(r=>r.p.key!==sel);
+    line=pos===1?(others.length&&others[0].now===mine.now?'Tied for 1st':'1st · up '+(mine.now-(others[0]?others[0].now:0))):ordinal(pos)+' · '+(lead-mine.now)+' behind '+rows[0].p.name;}
+  let body='';
+  // 1. Path to 1st for the selected player.
+  if(mine){
+    const P=mine.o;let ph='';
+    if(!O)ph='<span>'+(R.left.length>6?'Shows once 6 or fewer games are left this week.':'Shows once everyone\'s picks for the rest of the week are locked.')+'</span>'+(mine.max<lead?'':'<span>'+esc(who)+' can still reach '+mine.max+' · the leader has '+lead+' now</span>');
+    else if(!P||(!P.win&&!P.tie))ph='<span>'+esc(who)+' can\'t finish 1st this week anymore · best case '+(P&&isFinite(P.shortBy)?P.shortBy:'')+' short</span>';
+    else{
+      const need=[];O.outs.forEach((G,x)=>{const M=P.must[x];if(G.g.sp!=null&&M.s.size===1)need.push(side(G.g,'s',[...M.s][0]));if(G.g.tot!=null&&M.o.size===1&&G.o.some(o=>o[1]!==[...M.o][0]))need.push(side(G.g,'o',[...M.o][0]));});
+      const keys=P.key.map(k=>side(O.outs[k.x].g,k.m===0?'s':'o',k.v)),same=keys.length&&keys.length===need.length&&keys.every(k=>need.includes(k));
+      const odds=[P.win?vb('Win','Wins')+' outright in '+P.win+' of '+O.total+' ways the week can finish ('+pc(P.pWin)+')':'',P.tie?(P.win?'ties':vb('Tie','Ties'))+' for 1st in '+P.tie+' ('+pc(P.pTie)+')':''].filter(Boolean).join(' · ');
+      ph='<span>'+(me?'':esc(who)+': ')+esc(odds)+'</span>'+
+        (need.length?'<span class="need">'+(same?'Need all of these: ':'Must have: ')+need.map(esc).join(' · ')+'</span>':'')+
+        (!same&&keys.length?'<span class="best">'+(P.best.c===2?'Best shot to win it: ':'Best shot (a tie): ')+keys.map(esc).join(' · ')+'</span>':'')+
+        (P.best.c===2&&!keys.length?'<span class="best">'+vb('You win it','Wins it')+' whatever happens</span>':'');
+    }
+    body+='<div class="rgpath'+(O&&P&&!P.win&&!P.tie?' out':'')+'"><b>Path to 1st</b>'+ph+'</div>';
+  }
+  // 2. Everyone in the race.
+  body+='<div class="wr"><div class="wrh"><span>This week</span><span>Now</span><span>Best case</span><span>'+(O?'Win · tie':'')+'</span></div>'+rows.map(r=>{
+    const out=r.max<lead||(r.o&&!r.o.win&&!r.o.tie),c=r.p.key===sel?' mine':'';
+    return '<div class="wrr'+c+(out?' out':'')+'" data-act="selp" data-k="'+esc(r.p.key)+'"><span class="lbname">'+esc(r.p.name)+(r.p.key===S.me?' <small>(you)</small>':'')+'</span><span class="n">'+r.now+'</span><span class="n">'+r.max+'</span><span class="n o">'+(out?'Out':r.o?pc(r.o.pWin)+(r.o.pTie>=0.005?' · '+pc(r.o.pTie):''):'')+'</span></div>';}).join('')+'</div>';
+  // 3. The games still to finish: what the selected player needs from each.
+  if(mine){const w=subWeek(sel,n),P=mine.o;
+    body+='<div class="wg"><div class="wgt">Games left</div>'+R.left.map(([gid,g])=>{
+      const x=O?O.outs.findIndex(G=>G.gid===gid):-1,pk=w&&w.p&&w.p[gid];
+      let need='';
+      if(O&&P&&(P.win||P.tie)){const M=P.must[x],a=[];
+        if(g.sp!=null)a.push(M.s.size===1?'<b class="ok">'+esc(side(g,'s',[...M.s][0]))+'</b>':'<i>spread either way</i>');
+        if(g.tot!=null)a.push(M.o.size===1&&O.outs[x].o.some(o=>o[1]!==[...M.o][0])?'<b class="ok">'+esc(side(g,'o',[...M.o][0]))+'</b>':'<i>total either way</i>');
+        need=a.join(' · ');}
+      else if(pk)need=[pk.s&&g.sp!=null?esc(spreadLabel(g,pk.s)):'',pk.o&&g.tot!=null?esc(ouLabel(g,pk.o)):''].filter(Boolean).join(' · ')+' <i>(your picks)</i>';
+      const L=g.live,st=rgLive(g)&&L&&L.sa!=null?'<span class="lv">'+esc((L.aab||g.away)+' '+L.sa+' · '+(L.hab||g.home)+' '+L.sh)+'</span>':'<span>'+esc(chi(g.kick,{weekday:'short',hour:'numeric',minute:'2-digit'}))+'</span>';
+      return '<div class="wgr"><span class="m">'+logo(g.away)+esc(g.away)+' <small>vs</small> '+logo(g.home)+esc(g.home)+'</span>'+st+'<span class="nd">'+(need||'<i>no picks</i>')+'</span></div>';}).join('')+'</div>';}
+  const open=!(S.rgOpen&&S.rgOpen.race===false); // open unless closed
+  return '<section class="rgtop inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="race" aria-expanded="'+open+'"><span class="injl">'+(me?'Race for 1st':'Race · '+esc(pname(sel)))+'</span><span class="injl rgsub">'+esc(line)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    (open?'<div class="rgrows">'+body+'</div>':'')+'</section>';
 }
 function injBlock(gid,g){
   const r=S.inj&&S.inj[wxKey(g)];if(!r||kicked(g))return '';
@@ -3569,7 +3693,7 @@ const acts={
     const card=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);
     if(card)card.scrollIntoView({behavior:'smooth',block:'center'});else{S.view='picks';if(location.hash!=='#picks')history.pushState(null,'','#picks');requestRender(true);setTimeout(()=>{const c=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},300);}},
   liveonly(){ls.set('mlfl.liveonly',ls.get('mlfl.liveonly')==='1'?'0':'1');requestRender(true);},
-  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=!S.rgOpen[k];requestRender(true);},
+  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=k==='race'?S.rgOpen.race===false:!S.rgOpen[k];requestRender(true);},
   injtog(el){S.injOpen=S.injOpen||{};S.injOpen[el.dataset.g]=!S.injOpen[el.dataset.g];requestRender(true);},
   pkhide(el){if(S.pkShow)delete S.pkShow[el.dataset.k];requestRender(true);},
   async pkcopy(el){const pw=pkLocal(players().find(x=>x.key===el.dataset.k));try{await navigator.clipboard.writeText(pw);toast('Copied.');}catch(e){toast('Press and hold the passkey to copy it.');}},

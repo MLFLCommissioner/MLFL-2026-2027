@@ -650,16 +650,16 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .pfh2h .r{font-weight:800;font-variant-numeric:tabular-nums}.pfh2h .r.up{color:#7fdc97}.pfh2h .r.dn{color:#ff8f84}
 .pfh2h .lbname{display:flex;align-items:center;gap:8px}
 .pffacts{margin:0 6px;padding-left:18px;font-size:.88rem;line-height:1.55;opacity:.9}
-.pfcols{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding:0 4px 2px}
-.pfcol{flex:1 1 0;min-width:30px;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 auto}
+.pfcols{display:flex;gap:3px;align-items:stretch;overflow-x:auto;padding:0 4px 2px}
+.pfcol{flex:1 1 0;min-width:22px;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 auto}
 .pfplot{width:100%;height:172px;padding-top:24px;box-sizing:border-box}.pfin{position:relative;height:100%;display:flex;align-items:flex-end}
 .pfbarv{width:100%;border-radius:6px 6px 3px 3px;background:var(--accent);position:relative;min-height:2px}
-.pfbarv b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);text-align:center;font-size:.78rem;font-weight:800;font-variant-numeric:tabular-nums;background:var(--board);border-radius:5px;padding:0 4px;line-height:1.35;z-index:2}
+.pfbarv b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);text-align:center;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums;background:var(--board);border-radius:5px;padding:0 4px;line-height:1.35;z-index:2}
 .pfcol.win .pfbarv{background:#f2c94c}.pfcol.win .pfbarv b{color:#f2c94c}
 .pfcol.dn .pfbarv{background:color-mix(in srgb,var(--accent) 38%,transparent)}
 .pfavg{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed rgba(255,255,255,.6);z-index:1;pointer-events:none}
-.pfwk{font-size:.7rem;font-weight:800;opacity:.6}
-.pfpl{font-size:.62rem;font-weight:800;border-radius:5px;padding:1px 4px;background:rgba(255,255,255,.07);opacity:.85;white-space:nowrap}
+.pfwk{font-size:.64rem;font-weight:800;opacity:.6}
+.pfpl{font-size:.56rem;font-weight:800;border-radius:5px;padding:1px 2px;background:rgba(255,255,255,.07);opacity:.85;white-space:nowrap}
 .pfpl.p1{background:rgba(242,201,76,.2);color:#f2c94c;opacity:1}
 .pfkey{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.72rem;opacity:.75;margin-top:10px}
 .pfkey span{display:inline-flex;align-items:center;gap:5px}
@@ -2458,6 +2458,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [204,'Nov 29','Players tab: the points-by-week chart fits the whole season on a phone, including this week\'s live bar.'],
  [203,'Nov 29','Players tab updates live: stats count each game as soon as it ends, and the weekly chart shows this week so far. Fun facts update once the week is over.'],
  [202,'Nov 29','Final alert: when a game ends, a banner shows who won, the final score, who covered, over or under, and what your picks earned.'],
  [201,'Nov 29','Record alert: the player line wraps instead of getting cut off.'],
@@ -3614,7 +3615,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=203,SITE_UPDATED='2026-11-29T23:15:00-06:00',SITE_NOTE='Players tab updates live';
+const SITE_VERSION=204,SITE_UPDATED='2026-11-29T23:20:00-06:00',SITE_NOTE='Weekly chart fits the whole season on a phone';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

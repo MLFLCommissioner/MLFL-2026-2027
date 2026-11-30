@@ -780,6 +780,7 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .bxr{align-self:center;min-width:40px;text-align:center;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.08)}
 .bxr.r1{background:#2f9e5b;color:#fff}.bxr.r2{background:rgba(92,201,120,.3);color:#b7f0c5}.bxr.r3{background:rgba(242,201,76,.2);color:#f2c94c}.bxr.r4{background:rgba(255,255,255,.08)}.bxr.r5{background:rgba(229,83,75,.25);color:#ff9d93}
 .bxstar{color:#f2c94c;font-size:.85rem}
+.bxr.r0{background:linear-gradient(135deg,#f2c94c,#e0a43a);color:#1a1200}.bxrec{font-size:.58rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:#f2c94c;color:#1a1200;border-radius:5px;padding:1px 5px;vertical-align:2px}
 .bxrow{cursor:pointer}.bxrow.open{background:rgba(63,193,204,.08)!important;box-shadow:inset 0 0 0 1px rgba(63,193,204,.3)}
 .bxd{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);cursor:default}
 .bxc b{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
@@ -2444,6 +2445,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [199,'Nov 29','Ratings top out at 9.9. A 10.0 is only for tying or breaking an NFL single-game record, marked with a Record badge.'],
  [198,'Nov 29','Ratings curve: big games land in the 9s and a perfect 10.0 is almost out of reach; bad games bottom out near 3.'],
  [197,'Nov 29','Tap a player in the stats lists to see every stat from that game and how their rating was worked out.'],
  [196,'Nov 29','Defensive ratings: solo tackles count fully, assisted tackles count half. Tackle lines show the solo count.'],
@@ -2563,6 +2565,11 @@ function boxStats(bx,pos){
     if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made',(t.fgm||0)*3)+add(x,'FG from 50+',(t.lg||0)>=50?1:0)+add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*2)+add(x,(t.xpm||0)+' XP made',t.xpm||0)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*1.5);
     if(t.pn)pts+=add(x,(t.pa||0)+' punt avg',((t.pa||0)-44)*0.5*t.pn)+add(x,(t.p20||0)+' inside the 20',t.p20||0)+add(x,(t.ptb||0)+' touchbacks',-(t.ptb||0)*0.5);
     pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*0.06)+add(x,'Return TD',((t.krt||0)+(t.prt||0))*6);x.k2=5;x.r=rate(pts,5);});
+  // 9.9 is the ceiling for any normal great game. 10.0 only for tying or breaking an NFL single-game record.
+  const REC=[['passing yards',o=>o.py,554],['passing TDs',o=>o.ptd,7],['rushing yards',o=>o.ry,296],['rushing TDs',o=>o.rtd,6],['receiving yards',o=>o.wy,336],['catches',o=>o.rec,21],['receiving TDs',o=>o.wtd,5]];
+  const RECD=[['sacks',d=>d.sk,7],['interceptions',d=>d.int,4]],RECS=[['field goals',t=>t.fgm,8],['longest field goal',t=>t.lg,66]];
+  const top=(list,set,f)=>list.forEach(x=>{x.r=Math.min(9.9,x.r);const hit=set.find(([,g,m])=>(g(f(x))||0)>=m);if(hit){x.r=10;x.record=hit[0];x.parts.push(['Ties or breaks the NFL record for '+hit[0]+' in a game',0]);}});
+  top(off,REC,x=>x.p.o);top(def,RECD,x=>x.p.d);top(spc,RECS,x=>x.p.s);
   const byR=(x,y)=>y.r-x.r||y.k-x.k;off.sort(byR);def.sort(byR);spc.sort(byR);
   return {off,def,spc,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
 }
@@ -2570,14 +2577,14 @@ function boxView(bkey,team){
   const B=S.boxC&&S.boxC[bkey];if(!B)return '';
   const side=(S.boxSide&&S.boxSide[bkey])||'off',list=side==='off'?B.off:side==='spc'?B.spc:B.def;
   const tab=(k,l)=>'<button class="pill'+(side===k?' on':'')+'" data-act="boxside" data-k="'+esc(bkey)+'" data-s="'+k+'" aria-pressed="'+(side===k)+'">'+l+'</button>';
-  const rc=r=>r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
+  const rc=r=>r>=10?'r0':r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
   const LAB={'C/ATT':'Comp/Att','YDS':'Yards','AVG':'Average','TD':'TD','INT':'INT','SACKS':'Sacked','QBR':'QBR','RTG':'Passer rating','CAR':'Carries','LONG':'Long','REC':'Catches','TGTS':'Targets','FUM':'Fumbles','LOST':'Lost','TOT':'Tackles','SOLO':'Solo','TFL':'Tackles for loss','PD':'Passes defended','QB HTS':'QB hits','FG':'FG','PCT':'FG %','XP':'Extra points','PTS':'Points','NO':'Number','TB':'Touchbacks','IN 20':'Inside 20'};
   const CAT={passing:'Passing',rushing:'Rushing',receiving:'Receiving',fumbles:'Fumbles',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting',kickreturns:'Kick returns',puntreturns:'Punt returns'};
   const detail=x=>{const k=x.k2||6,raw=x.parts.reduce((a,p)=>a+p[1],0)/k,sc=raw?(x.r-6)/raw:1;
     const cats=x.p.raw.map(c=>'<div class="bxc"><b>'+esc(CAT[c.cat]||c.cat)+'</b><div class="bxg">'+c.labels.map((l,i)=>c.stats[i]==null||c.stats[i]===''?'':'<span><small>'+esc(c.cat==='defensive'&&/^sacks$/i.test(l)?'Sacks':LAB[String(l).toUpperCase()]||l)+'</small>'+esc(c.stats[i])+'</span>').join('')+'</div></div>').join('');
-    const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k*sc;return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
+    const parts=x.parts.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(p=>{const v=p[1]/k*sc;if(!p[1]&&/NFL record/.test(p[0]))return '<span class="pp">'+esc(p[0])+' · 10.0</span>';return Math.abs(v)<0.05?'':'<span class="'+(v>0?'pp':'pn')+'">'+(v>0?'+':'−')+Math.abs(v).toFixed(1)+' '+esc(p[0])+'</span>';}).join('');
     return '<div class="bxd" data-act="mstay">'+cats+'<div class="bxc"><b>Rating '+x.r.toFixed(1)+'</b><div class="bxparts"><span>6.0 start</span>'+parts+'</div></div></div>';};
-  const rows=list.map((x,i)=>{const ok=bkey+'|'+side+'|'+x.p.id,op=S.boxOpen&&S.boxOpen[ok];return '<li class="bxrow'+(x.td||x.big?' hl':'')+(op?' open':'')+'" data-act="boxp" data-k="'+esc(ok)+'"><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span>'+(op?detail(x):'')+'</li>';}).join('');
+  const rows=list.map((x,i)=>{const ok=bkey+'|'+side+'|'+x.p.id,op=S.boxOpen&&S.boxOpen[ok];return '<li class="bxrow'+(x.td||x.big?' hl':'')+(op?' open':'')+'" data-act="boxp" data-k="'+esc(ok)+'"><span class="ist bxp">'+esc(x.p.pos||'–')+'</span><span class="inm">'+esc(x.p.full||x.p.name)+(i===0&&x.r>=7?' <span class="bxstar" title="Best in this list">★</span>':'')+(x.record?' <span class="bxrec" title="NFL single-game record: '+esc(x.record)+'">Record</span>':'')+'<small>'+esc(x.line)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span>'+(op?detail(x):'')+'</li>';}).join('');
   return '<div class="tsbx"><div class="tsbt">'+tab('off','Offense')+tab('def','Defense')+tab('spc','Special Teams')+'</div>'+
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · 6.0 is an average game.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
@@ -3545,7 +3552,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=198,SITE_UPDATED='2026-11-29T22:44:00-06:00',SITE_NOTE='Ratings curve so 10.0 is almost out of reach';
+const SITE_VERSION=199,SITE_UPDATED='2026-11-29T22:48:00-06:00',SITE_NOTE='10.0 only for a single-game record';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

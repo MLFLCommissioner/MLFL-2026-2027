@@ -796,7 +796,13 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .tda.fin .tdi.fm{color:#f2c94c;opacity:1;font-weight:800}
 .pfcol.now .pfbarv{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 70%,transparent) 0 5px,color-mix(in srgb,var(--accent) 35%,transparent) 5px 10px)}
 .pfpl.nowl{background:rgba(229,83,75,.2);color:#ff9d93;opacity:1}
-.t10card{margin-top:14px !important}
+.t10card{margin-top:0 !important;margin-bottom:16px !important}
+.t10bar{padding:12px 14px !important;gap:12px !important}
+.t10i{font-size:1.5rem;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(242,201,76,.14);flex:none}
+.t10h{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.t10h b{font-size:1.02rem;font-weight:900;white-space:nowrap}.t10h small{font-size:.74rem;opacity:.6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t10p{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.84rem;white-space:nowrap}.t10p .logo{width:20px;height:20px}.t10p .bxr{min-width:0;padding:3px 6px;font-size:.78rem}
+.t10c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}.t10c svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .2s}
+.t10card.open .t10c svg{transform:rotate(180deg)}.t10bar>svg{display:none}
 .t10{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .t10 li{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer}
 .t10 li:first-child{background:rgba(242,201,76,.1);box-shadow:inset 0 0 0 1px rgba(242,201,76,.3)}
@@ -1807,9 +1813,9 @@ function viewPicks(){
   if(!S.selPlayer||!ps.some(p=>p.key===S.selPlayer)){const rem=S.me||ls.get('mlfl.sel');S.selPlayer=ps.some(p=>p.key===rem)?rem:(ps[0]&&ps[0].key);}
   const sel=S.selPlayer,open=week.open!==false,sub=subWeek(sel,n);
   const mk=Object.values(week.games||{}).reduce((a,g)=>a+(g.sp!=null?1:0)+(g.tot!=null?1:0),0);
-  h+=topCard(n);
   h+=roster('selp',ps.map(p=>{const c=countPicks(subWeek(p.key,n));return {key:p.key,name:p.name,ab:abbr(p),sel:p.key===sel,me:p.key===S.me,
     st:!c?'none':c>=mk?'all':'some',sub:!c?'No picks':c>=mk?'All in':c+' of '+mk};}));
+  h+=topCard(n);
   const pend=S.curPend=pendingFor(n,sel);
   const games=sortedGames(week),nLegs=((sub&&sub.parlay&&sub.parlay.length)||0)+pend.legs.length,parlayDead=scoreWeek(week,sub,false).parlayState==='miss',lockedParlay=nLegs===5||parlayDead,nLocked=countPicks(sub);
   // Picks lock one by one. Anything not yet picked stays open until that game kicks off.
@@ -2465,6 +2471,7 @@ function patText(x){
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
 const CHANGELOG=[
+ [207,'Nov 29','Top 10 players: moved under the player chips, starts closed with a bigger header, and only loads when opened.'],
  [206,'Nov 29','Picks tab: Top 10 players of the week by rating, across every game. Tap one to open their team\'s panel.'],
  [205,'Nov 29','Ratings retuned so the 9s are for truly special games (a 184-yard, 1 TD day is about 9.1). Fumble recoveries labeled correctly.'],
  [204,'Nov 29','Players tab: the points-by-week chart fits the whole season on a phone, including this week\'s live bar.'],
@@ -2654,13 +2661,15 @@ async function topLoad(n){
 }
 function topCard(n){
   const week=S.weeks[n];if(!week||S.season!=='cur'||!Object.values(week.games||{}).some(g=>kicked(g)))return '';
-  const T=S.top&&S.top[n];if(!T||Date.now()-T.at>=180000)setTimeout(()=>topLoad(n),0);
-  const open=!(S.rgOpen&&S.rgOpen.top10===false);
+  const open=!!(S.rgOpen&&S.rgOpen.top10);
+  const T=S.top&&S.top[n];if(open&&(!T||Date.now()-T.at>=180000))setTimeout(()=>topLoad(n),0);
   const rc=r=>r>=10?'r0':r>=8.5?'r1':r>=7.5?'r2':r>=6.5?'r3':r>=5.5?'r4':'r5';
   const body=!T||(!T.rows.length&&T.busy!==false)?'<p class="muted small" style="margin:0 4px">Loading player ratings from every game…</p>':!T.rows.length?'<p class="muted small" style="margin:0 4px">No player stats yet.</p>':
     '<ol class="t10">'+T.rows.map((x,i)=>'<li data-act="t10go" data-k="'+esc(x.k)+'" data-side="'+x.side+'"><span class="t10n">'+(i+1)+'</span>'+logo(x.team)+'<span class="t10w"><b>'+esc(x.n)+(x.rec?' <span class="bxrec">Record</span>':'')+'</b><small>'+(x.pos?esc(x.pos)+' · ':'')+esc(x.line)+' · vs '+esc(x.opp)+'</small></span><span class="bxr '+rc(x.r)+'">'+x.r.toFixed(1)+'</span></li>').join('')+'</ol>'+
     '<p class="injnote" style="margin:6px 4px 0">Ratings out of 10 from each game\'s stats'+(Object.values(week.games).some(g=>kicked(g)&&!gscore(g,true))?' · games in progress update every few minutes':'')+'</p>';
-  return '<section class="rgtop inj t10card'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="top10" aria-expanded="'+open+'"><span class="injl">Top 10 players · '+esc(wname(n))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(open?'<div class="rgrows">'+body+'</div>':'')+'</section>';
+  const lead=T&&T.rows&&T.rows[0];
+  return '<section class="rgtop inj t10card'+(open?' open':'')+'"><button class="injbar t10bar" data-act="rgtog" data-g="top10" aria-expanded="'+open+'"><span class="t10i" aria-hidden="true">🏆</span><span class="t10h"><b>Top 10 players</b><small>'+esc(wname(n))+' · by rating</small></span>'+
+    (lead?'<span class="t10p">'+logo(lead.team)+'<span>'+esc(lead.n.split(' ').slice(-1)[0])+'</span><b class="bxr '+rc(lead.r)+'">'+lead.r.toFixed(1)+'</b></span>':'')+'<span class="t10c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>'+(open?'<div class="rgrows">'+body+'</div>':'')+'</section>';
 }
 // ---- A team's scoring plays in one game (tap a logo in the score) ----
 async function teamScores(key,side){
@@ -3671,7 +3680,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=206,SITE_UPDATED='2026-11-29T23:45:00-06:00',SITE_NOTE='Top 10 players of the week';
+const SITE_VERSION=207,SITE_UPDATED='2026-11-29T23:05:00-06:00',SITE_NOTE='Top 10 moved under the players, starts closed';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -4142,7 +4151,7 @@ const acts={
     const card=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);
     if(card)card.scrollIntoView({behavior:'smooth',block:'center'});else{S.view='picks';if(location.hash!=='#picks')history.pushState(null,'','#picks');requestRender(true);setTimeout(()=>{const c=[...document.querySelectorAll('.card.game')].find(c=>c.dataset.key===a.key);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},300);}},
   liveonly(){ls.set('mlfl.liveonly',ls.get('mlfl.liveonly')==='1'?'0':'1');requestRender(true);},
-  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=k==='race'||k==='top10'?S.rgOpen[k]===false:!S.rgOpen[k];requestRender(true);},
+  rgtog(el){S.rgOpen=S.rgOpen||{};const k=el.dataset.g;S.rgOpen[k]=k==='race'?S.rgOpen[k]===false:!S.rgOpen[k];requestRender(true);},
   injtog(el){S.injOpen=S.injOpen||{};S.injOpen[el.dataset.g]=!S.injOpen[el.dataset.g];requestRender(true);},
   pkhide(el){if(S.pkShow)delete S.pkShow[el.dataset.k];requestRender(true);},
   async pkcopy(el){const pw=pkLocal(players().find(x=>x.key===el.dataset.k));try{await navigator.clipboard.writeText(pw);toast('Copied.');}catch(e){toast('Press and hold the passkey to copy it.');}},

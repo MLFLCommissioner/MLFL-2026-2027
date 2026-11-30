@@ -2473,7 +2473,7 @@ function patText(x){
   const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
-const CHANGELOG=[[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
+const CHANGELOG=[[222,'2026-11-30','Total yards shown first for players who gained yards more than one way. Fixed a kick or punt return TD being counted twice (ESPN also lists it under defense).'],[221,'2026-11-30','Player stat lines say what each number is (rush yds, rec TD, punt return TD…), offense first.'],[220,'2026-11-30','Returns: ordinary kick and punt returns now count very little and return TDs a lot, like Real. Players with stats on more than one side show their whole game on every tab.'],[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
  [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
@@ -2582,6 +2582,8 @@ function boxStats(bx,pos,fgs){
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   const off=[],def=[],spc=[];
   Object.values(P).forEach(p=>{const o=p.o,d=p.d,a=[],b=[];
+    // ESPN also lists a kick or punt return TD in the defense table: count it once, as a return TD.
+    if(d.td&&((p.s.krt||0)+(p.s.prt||0)))d.td=Math.max(0,d.td-(p.s.krt||0)-(p.s.prt||0));
     if(o.att)a.push(o.cmp+'/'+o.att+', '+o.py+' pass yds'+(o.ptd?', '+o.ptd+' pass TD':'')+(o.int?', '+o.int+' INT':''));
     if(o.car)a.push(pl(o.car,'carry').replace('carrys','carries')+', '+o.ry+' rush yds'+(o.rtd?', '+o.rtd+' rush TD':''));
     if(o.rec||o.tgt)a.push(o.rec+' rec'+(o.tgt?' ('+o.tgt+' tgt)':'')+', '+o.wy+' rec yds'+(o.wtd?', '+o.wtd+' rec TD':''));
@@ -2634,6 +2636,9 @@ function boxStats(bx,pos,fgs){
   [['off',off],['def',def],['spc',spc]].forEach(([k,l])=>l.forEach(x=>{(all[x.p.id]=all[x.p.id]||[]).push([k,x]);}));
   Object.values(all).forEach(g=>{if(g.length<2)return;const rec=g.find(([,x])=>x.record),sum=Math.round(g.reduce((a,[,x])=>a+x.r,0)*10)/10;
     g.forEach(([,x])=>{x.own=x.r;});const full=['off','def','spc'].map(c=>g.filter(([k])=>k===c).map(([,y])=>y.line)).flat().join(' · ');g.forEach(([,x])=>{x.full=full;});g.forEach(([k,x])=>{x.extra=g.filter(([,y])=>y!==x).map(([k2,y])=>[NM[k2],y.own,y.line]);x.r=rec?10:Math.min(9.9,sum);if(rec&&!x.record)x.record=rec[1].record;});});
+  // Total yards up front when a player gained yards in more than one way (rushing, receiving, returns).
+  [off,def,spc].forEach(l=>l.forEach(x=>{const o=x.p.o,t=x.p.s,src=[o.ry,o.wy,t.kry,t.pry].filter(v=>v),tot=src.reduce((a,v)=>a+v,0);
+    x.full=(src.length>=2?tot+' total yds · ':'')+(x.full||x.line);}));
   const byR=(x,y)=>y.r-x.r||y.k-x.k;off.sort(byR);def.sort(byR);spc.sort(byR);
   return {off,def,spc,ok:!!(bx&&bx.statistics&&bx.statistics.length)};
 }
@@ -2654,7 +2659,7 @@ function boxView(bkey,team){
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · about 5 is a solid game, 10 a record.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- Top 10 players of the week ----
-const RATE_V=11; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=12; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -3713,7 +3718,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=221,SITE_UPDATED='2026-11-30T00:20:00-06:00',SITE_NOTE='Clearer player stat lines';
+const SITE_VERSION=222,SITE_UPDATED='2026-11-30T00:25:00-06:00',SITE_NOTE='Total yards; return TD fix';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

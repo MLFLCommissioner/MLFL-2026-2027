@@ -2473,7 +2473,7 @@ function patText(x){
   const unlock=()=>{if(y===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y);y=null;};
   const watch=()=>{const m=$('#modal');if(!m)return setTimeout(watch,200);new MutationObserver(()=>{m.querySelector('.overlay')?lock():unlock();}).observe(m,{childList:true});};watch();})();
 // ---- Changelog: newest first. Tap the version pill (top right) or the version card on the Commissioner tab. ----
-const CHANGELOG=[[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
+const CHANGELOG=[[219,'2026-11-30','Kicker ratings now use the distance of every made field goal (from the scoring plays), like Real, plus a bonus for a late game-winning kick.'],[218,'2026-11-29','Ratings now cover a player\'s whole game, like Real: a player who scores on offense and on a return gets both added together (the breakdown shows the part from the other side).'],[217,'2026-11-29','Ratings re-fitted with another batch of Real app games (about 190 players total): 100+ yard games get a boost so big days reach the 8s, QB rushing TDs count a lot, return TDs now match Real.'],[216,'2026-11-29','Defensive ratings re-tuned to match the Real app (fitted to about 60 defenders): interceptions, defensive TDs, sacks and passes defended count the most; assisted tackles barely count; a shared half sack counts as a full sack.'],[215,'2026-11-29','Player ratings re-tuned to match the Real app: fitted to about 60 Real ratings from Week 13 across QBs, runners, receivers, kickers, punters and defense. Big passing yards matter less, interceptions more; kickers get credit for long field goals.'],
  [214,'Nov 29','Punters toned down further: punting-only games top out at 5.0.'],
  [213,'Nov 29','Punter ratings toned way down (top out at 7.5). Saved Top 10 ratings now refresh whenever the rating formula changes, so phone and PC match.'],
  [212,'Nov 29','New Titans logo.'],
@@ -2549,7 +2549,18 @@ function changelogOpen(){
 // ---- Player stats for one team in one game, from ESPN's box score ----
 // Each player gets one row: position, name, and a short line of what they did. Offense: passing, rushing, receiving
 // (and fumbles lost). Defense: tackles, sacks, tackles for loss, passes defended, QB hits, interceptions, touchdowns.
-function boxStats(bx,pos){
+// Every made field goal for one team, from the game's scoring plays: distance, and whether it was the late kick that won the game.
+function fgPlays(j,tid){try{
+  const cs=(((j.header&&j.header.competitions)||[])[0]||{}).competitors||[],me=cs.find(c=>String((c.team&&c.team.id)||c.id||'')===String(tid));if(!me)return [];
+  const home=me.homeAway==='home',sp=(j.scoringPlays||[]).map(p=>({p,m:Number(home?p.homeScore:p.awayScore)||0,t:Number(home?p.awayScore:p.homeScore)||0}));
+  const fin=sp[sp.length-1]||{m:0,t:0};
+  return sp.map((x,i)=>{const p=x.p,st=String((p.scoringType&&(p.scoringType.name||p.scoringType.abbreviation))||'')+' '+String((p.type&&p.type.text)||'');
+    if(String((p.team&&p.team.id)||'')!==String(tid)||!/field.?goal|^fg/i.test(st))return null;
+    const tx=String(p.text||''),d=Number((tx.match(/(\d+)\s*(?:Yd|Yard)/i)||[])[1])||0,per=Number(p.period&&p.period.number)||0,ck=String((p.clock&&p.clock.displayValue)||'');
+    const sec=(+(ck.split(':')[0])||0)*60+(+(ck.split(':')[1])||0),late=per>=5||per===4&&sec<=120;
+    const gw=late&&x.m-3<=x.t&&x.m>x.t&&fin.m>fin.t&&sp.slice(i+1).every(y=>y.m>y.t);
+    return {tx,d,gw};}).filter(Boolean);}catch(e){return [];}}
+function boxStats(bx,pos,fgs){
   const P={};const get=(c,lab)=>{const i=(c.labels||[]).findIndex(l=>String(l).toUpperCase()===lab);return i};
   const num=v=>{const n=parseFloat(String(v).replace(/[^\d.-]/g,''));return isNaN(n)?0:n;};
   ((bx&&bx.statistics)||[]).forEach(c=>{const nm=String(c.name||'').toLowerCase();
@@ -2561,7 +2572,8 @@ function boxStats(bx,pos){
       if(nm==='receiving'){p.o.rec=num(v('REC'));p.o.tgt=num(v('TGTS'));p.o.wy=num(v('YDS'));p.o.wtd=num(v('TD'));}
       if(nm==='fumbles'){p.o.fl=num(v('LOST'));}
       if(nm==='defensive'){p.d.tkl=num(v('TOT'));p.d.solo=num(v('SOLO'));p.d.sk=num(v('SACKS'));p.d.tfl=num(v('TFL'));p.d.pd=num(v('PD'));p.d.qbh=num(v('QB HTS'));p.d.td=num(v('TD'));}
-      if(nm==='kicking'){const fg=v('FG').split('/'),xp=v('XP').split('/');p.s.fgm=num(fg[0]);p.s.fga=num(fg[1]);p.s.lg=num(v('LONG'));p.s.xpm=num(xp[0]);p.s.xpa=num(xp[1]);p.s.pts=num(v('PTS'));if(!p.pos)p.pos='K';}
+      if(nm==='kicking'){const fg=v('FG').split('/'),xp=v('XP').split('/');p.s.fgm=num(fg[0]);p.s.fga=num(fg[1]);p.s.lg=num(v('LONG'));p.s.xpm=num(xp[0]);p.s.xpa=num(xp[1]);p.s.pts=num(v('PTS'));{const ln=String(at.displayName||'').split(' ').slice(-1)[0].toLowerCase(),mine=(fgs||[]).filter(f=>ln&&f.tx.toLowerCase().includes(ln));
+        if(p.s.fgm&&mine.length===p.s.fgm){p.s.fgy=mine.reduce((a,f)=>a+f.d,0);p.s.fgl=mine.map(f=>f.d);p.s.gw=mine.filter(f=>f.gw).length;}else p.s.fgy=p.s.fgm?p.s.lg+(p.s.fgm-1)*37:0;}if(!p.pos)p.pos='K';}
       if(nm==='punting'){p.s.pn=num(v('NO'));p.s.pa=num(v('AVG'));p.s.p20=num(v('IN 20'));p.s.ptb=num(v('TB'));p.s.plg=num(v('LONG'));if(!p.pos)p.pos='P';}
       if(nm==='kickreturns'){p.s.kr=num(v('NO'));p.s.kry=num(v('YDS'));p.s.krl=num(v('LONG'));p.s.krt=num(v('TD'));}
       if(nm==='puntreturns'){p.s.pr=num(v('NO'));p.s.pry=num(v('YDS'));p.s.prl=num(v('LONG'));p.s.prt=num(v('TD'));}
@@ -2606,7 +2618,9 @@ function boxStats(bx,pos){
       +add(x,(d.pd||0)+' passes defended',(d.pd||0)*1.45)+add(x,(d.qbh||0)+' QB hits',(d.qbh||0)*0.15)+add(x,(d.int||0)+' INT',(d.int||0)*10)+add(x,'Defensive TD',Math.max(d.td||0,d.itd||0)*10);
     x.pts=pts;x.r=rate(pts,34,1.06);});
   spc.forEach(x=>{const t=x.p.s;x.parts=[];let pts=0;
-    if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made',(t.fgm||0)*1.86)+add(x,'Long FG of '+(t.lg||0),t.fgm&&(t.lg||0)>40?((t.lg||0)-40)*0.31:0)+add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*2.06)+add(x,(t.xpm||0)+' XP made',(t.xpm||0)*0.59)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*2);
+    // Kicks: like Real, each made field goal is worth its distance, so 3 short ones count less than 4 long ones. A late kick that wins the game gets extra.
+    if(t.fga||t.xpa)pts+=add(x,(t.fgm||0)+' FG made'+(t.fgl&&t.fgl.length?' ('+t.fgl.join(', ')+' yds)':t.fgm?' ('+(t.fgy||0)+' total yds)':''),(t.fgy||0)*0.059)+add(x,'Game-winning FG',(t.gw||0)*1.93)
+      +add(x,((t.fga||0)-(t.fgm||0))+' FG missed',-((t.fga||0)-(t.fgm||0))*1.08)+add(x,(t.xpm||0)+' XP made',(t.xpm||0)*0.56)+add(x,((t.xpa||0)-(t.xpm||0))+' XP missed',-((t.xpa||0)-(t.xpm||0))*0.98);
     if(t.pn)pts+=add(x,t.pn+' punts',t.pn*0.66)+add(x,(t.pa||0)+' punt avg',((t.pa||0)-45)*0.022*t.pn)+add(x,(t.p20||0)+' inside the 20',(t.p20||0)*0.21);
     pts+=add(x,((t.kry||0)+(t.pry||0))+' return yds',((t.kry||0)+(t.pry||0))*0.05)+add(x,'Return TD',((t.krt||0)+(t.prt||0))*4);x.pts=pts;x.r=rate(pts,12.5);});
   // 9.9 is the ceiling for any normal great game. 10.0 only for tying or breaking an NFL single-game record.
@@ -2639,7 +2653,7 @@ function boxView(bkey,team){
     (!B.ok?'<p class="muted small">ESPN hasn\'t posted player stats for this game yet.</p>':rows?'<div class="injt"><ul>'+rows+'</ul></div><p class="injnote">Rating out of 10 from this game\'s stats · about 5 is a solid game, 10 a record.</p>':'<p class="muted small">No '+(side==='off'?'offensive':side==='spc'?'special teams':'defensive')+' stats yet.</p>')+'</div>';
 }
 // ---- Top 10 players of the week ----
-const RATE_V=8; // bump whenever the rating formula changes, so saved ratings are worked out again
+const RATE_V=9; // bump whenever the rating formula changes, so saved ratings are worked out again
 try{Object.keys(localStorage).forEach(k=>{if(/^mlfl\.top\./.test(k)&&!k.startsWith('mlfl.top.'+RATE_V+'.'))localStorage.removeItem(k);});}catch(e){}
 // Ratings from every game's box score (the same ones as the scoring panel). Finished games are saved on the device
 // so they're downloaded once; games in progress are refreshed every 3 minutes while the page is open.
@@ -2647,7 +2661,7 @@ function topRows(j,g){
   const out=[],cs=(((j.header&&j.header.competitions)||[])[0]||{}).competitors||[];
   ((j.boxscore&&j.boxscore.players)||[]).forEach(bx=>{const tid=String((bx.team&&bx.team.id)||''),c=cs.find(x=>String((x.team&&x.team.id)||x.id||'')===tid)||{},tn=(c.team&&(c.team.name||c.team.shortDisplayName))||(bx.team&&bx.team.name)||'';
     const side=teamKey(tn)===teamKey(g.away)||teamKey(g.away).endsWith(teamKey(tn))?'away':'home',opp=side==='away'?g.home:g.away,team=side==='away'?g.away:g.home;
-    const B=boxStats(bx,(S.posC&&S.posC[tid])||{}),best={};
+    const B=boxStats(bx,(S.posC&&S.posC[tid])||{},fgPlays(j,tid)),best={};
     [['off',B.off],['def',B.def],['spc',B.spc]].forEach(([k,l])=>l.forEach(x=>{const o=best[x.p.id],own=x.own!=null?x.own:x.r;if(!o||own>o.own)best[x.p.id]={own,cat:k,id:x.p.id,n:x.p.full||x.p.name,pos:x.p.pos,line:[x.line].concat((x.extra||[]).map(e=>e[2])).join(' · '),r:x.r,rec:x.record||'',tid,team,opp,side,k:g.away+'|'+g.home+'|'+g.kick};}));
     Object.values(best).forEach(x=>out.push(x));});
   return out;
@@ -2725,7 +2739,7 @@ async function teamScores(key,side){
     const bx=((j.boxscore&&j.boxscore.players)||[]).find(x=>String((x.team&&x.team.id)||'')===tid);
     if(tid&&!S.posC[tid]){try{const rj=await tfetch(ROSTER(tid),{cache:'no-store'},8000).then(r=>r.ok?r.json():null);const mp={};
       ((rj&&rj.athletes)||[]).forEach(grp=>(grp.items||[grp]).forEach(a=>{if(a&&a.id)mp[String(a.id)]=(a.position&&a.position.abbreviation)||'';}));S.posC[tid]=mp;}catch(e){S.posC[tid]={};}}
-    const bkey=key+'|'+side;S.boxC[bkey]=boxStats(bx,S.posC[tid]||{});S.boxSide=S.boxSide||{};
+    const bkey=key+'|'+side;S.boxC[bkey]=boxStats(bx,S.posC[tid]||{},fgPlays(j,tid));S.boxSide=S.boxSide||{};
     const boxHtml=()=>boxView(bkey,team);
     S.boxRender=()=>{const el=$('#tsbox');if(el)el.innerHTML=boxHtml();};
     shell(quarters+(rows?'<ol class="tsl">'+rows+'</ol>':'<p class="muted small">No points yet for the '+esc(team)+' in this game.</p>')+'<div id="tsbox">'+boxHtml()+'</div>');
@@ -3698,7 +3712,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=218,SITE_UPDATED='2026-11-29T23:58:00-06:00',SITE_NOTE='Whole-game ratings';
+const SITE_VERSION=219,SITE_UPDATED='2026-11-30T00:10:00-06:00',SITE_NOTE='Kickers rated by every kick';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

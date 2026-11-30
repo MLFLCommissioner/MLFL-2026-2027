@@ -740,10 +740,12 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #verbar .vb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid rgba(63,193,204,.6);border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#0d2a2e,#0c1416);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tdin .45s cubic-bezier(.2,1.3,.4,1)}
 #verbar .vbi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:900;background:rgba(63,193,204,.2);color:#8fe3ea}
 #verbar .vbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#verbar .vbt b{font-size:.95rem}#verbar .vbt small{opacity:.7;font-size:.78rem}
+.mast .wrap{position:relative}
+.sitever{position:absolute;top:6px;right:max(12px,env(safe-area-inset-right,0px));font-size:.62rem;font-weight:700;letter-spacing:.06em;opacity:.28;font-variant-numeric:tabular-nums;pointer-events:none}
 </style>
 </head>
 <body>
-<div class="mast"><div class="wrap"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)"/><path d="M8.6 15.4l6.8-6.8M10 11.6l2.4 2.4M11.6 10l2.4 2.4M8.4 13.2l2.4 2.4"/></svg></span>MLFL <em>Pick'em</em></h1><span class="sub" id="season"></span><span class="me" id="me" hidden></span></div></div>
+<div class="mast"><div class="wrap"><h1><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)"/><path d="M8.6 15.4l6.8-6.8M10 11.6l2.4 2.4M11.6 10l2.4 2.4M8.4 13.2l2.4 2.4"/></svg></span>MLFL <em>Pick'em</em></h1><span class="sub" id="season"></span><span class="me" id="me" hidden></span><span class="sitever" id="sitever" aria-label="Site version"></span></div></div>
 <nav><div class="wrap" id="nav"></div></nav>
 <div class="wrap"><main id="view"><p class="muted">Loading the league…</p></main></div>
 <div id="modal"></div><div id="toast"></div>
@@ -3276,7 +3278,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=182,SITE_UPDATED='2026-11-29T21:58:00-06:00',SITE_NOTE='Pop-up when a new version is out';
+const SITE_VERSION=183,SITE_UPDATED='2026-11-29T22:00:00-06:00',SITE_NOTE='Version number in the top right corner';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){
@@ -3298,6 +3300,7 @@ function verBanner(){
 setInterval(()=>{if(!document.hidden)checkVersion();},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkVersion,1500);});
 setTimeout(checkVersion,5000);
+setTimeout(()=>{const e=$('#sitever');if(e)e.textContent=verTxt(SITE_VERSION);},0);
 function versionCard(){
   checkVersion();
   const L=S.verChk&&S.verChk.latest,newer=L&&L.v>SITE_VERSION;

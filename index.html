@@ -730,7 +730,8 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 .wgt{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.5;padding:0 8px}
 .wgr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.04);font-size:.84rem}
 .wgr .m{font-weight:800;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}.wgr .m .logo{width:18px;height:18px}.wgr .m small{opacity:.5}
-.wgr>span:nth-child(2){font-size:.76rem;opacity:.65;font-weight:700;text-align:right;white-space:nowrap}.wgr .lv{color:#ff9d93;opacity:1}
+.wgr>span:nth-child(2){font-size:.76rem;opacity:.65;font-weight:700;text-align:right;white-space:nowrap}.wgr .lv{opacity:1;color:var(--board-ink)}.wgr .lv.on{color:#7fdc97}.wgr .lv.off{color:#ff8f84}
+.wgr .nd b.ok.on{color:#7fdc97}.wgr .nd b.ok.off{color:#ff8f84}
 .wgr .nd{grid-column:1 / -1;font-size:.8rem}.wgr .nd b.ok{color:#f2c94c}.wgr .nd i{opacity:.55;font-style:normal}
 .vercard .verrow{display:flex;align-items:center;gap:14px}
 .vercard .vnum{font-size:1.6rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -741,7 +742,11 @@ nav a[aria-current="page"]{color:var(--board-ink);background:color-mix(in srgb,v
 #verbar .vbi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:900;background:rgba(63,193,204,.2);color:#8fe3ea}
 #verbar .vbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#verbar .vbt b{font-size:.95rem}#verbar .vbt small{opacity:.7;font-size:.78rem}
 .mast .wrap{position:relative}
-.sitever{position:absolute;top:6px;right:max(12px,env(safe-area-inset-right,0px));font-size:.8rem;font-weight:700;letter-spacing:.05em;opacity:.4;font-variant-numeric:tabular-nums;pointer-events:none}
+.sitever{font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:color-mix(in srgb,var(--board-ink) 55%,transparent);font-variant-numeric:tabular-nums;pointer-events:none}
+.sitever:empty{display:none}
+.mast .me[hidden]+.sitever{margin-left:auto}
+/* Phones: the title and the version share the first row; season and the sign-in pill go on the second. */
+@media (max-width:700px){.mast h1{order:0}.sitever{order:1;margin-left:auto}.mast .sub{order:2}.mast .me{order:3}}
 .sblogo{all:unset;cursor:pointer;display:inline-grid;place-items:center;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .sblogo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.sblogo:active{transform:scale(.94)}
 .tsheet{position:relative;max-width:460px;width:calc(100% - 24px);background:var(--board);color:var(--board-ink);border:1px solid rgba(255,255,255,.1)}
@@ -1164,7 +1169,11 @@ function playLine(tt,tx,ath){
   // Completed pass: anything can sit between the receiver and the yards ("pushed ob at NYG 13", "ran ob at", "to KC 40").
   if((m=t.match(R('^N pass\\b[^.]*?\\bto N\\b[^.]*? for (-?\\d+|no gain) yards?')))||(m=t.match(R('^N pass\\b[^.]*?\\bto N\\b[^.]*? for (no gain)'))))return nm(m[2])+' · '+(/no gain/i.test(m[3])?'no gain catch':yds(m[3])+'catch')+' from '+nm(m[1]);
   if((m=t.match(R('^N (?:kicks|kicked) (\\d+) yards')))){
-    if(/touchback/i.test(t))return 'Kickoff · touchback';
+    // A flag on the kickoff: "PENALTY on CLE-J.Doe, Offensive Holding, 10 yards, enforced at CLE 25." ("No Play" = kicked again).
+    const pen=t.match(/PENALTY on ([A-Z]{2,3})-?[^,]*, ([^,]+?), (\d+) yards?/i),pn=pen?' · '+pen[2].trim().toLowerCase()+' on '+pen[1]+' ('+pen[3]+' yds)'+(/no play/i.test(t)?', kick again':''):'';
+    if(/no play/i.test(t)&&pen)return 'Kickoff'+pn;
+    if(/touchback/i.test(t))return 'Kickoff · touchback'+pn;
+    if(pen){const r0=t.match(R('\\. N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'))||t.match(R(', N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'));return 'Kickoff'+(r0?' · '+nm(r0[1])+' '+yds(r0[2])+'return':'')+pn;}
     const r=t.match(R('\\. N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'))||t.match(R(', N (?:to|ran|pushed)[^.]*?for (-?\\d+) yards?'));
     return r?'Kickoff · '+nm(r[1])+' '+yds(r[2])+'return':'Kickoff';
   }
@@ -2208,13 +2217,19 @@ function weekRace(n,sel,week,games,visible){
   if(mine){const w=subWeek(sel,n),P=mine.o;
     body+='<div class="wg"><div class="wgt">Games left</div>'+R.left.map(([gid,g])=>{
       const x=O?O.outs.findIndex(G=>G.gid===gid):-1,pk=w&&w.p&&w.p[gid];
-      let need='';
+      // Each result needed is green if it's hitting right now, red if not (games in progress); the score takes the
+      // color of the whole picture: green if everything needed is hitting, red if any of it isn't.
+      const L=g.live,isLive=rgLive(g)&&L&&L.sa!=null,LV=isLive?Object.assign({},g,{sa:L.sa,sh:L.sh}):null;
+      const st0=(m,v)=>{if(!LV)return '';const r=m==='s'?evalSpread(LV,v):evalOU(LV,v);return r===true?' on':r===false?' off':'';};
+      let need='',marks=[];
+      const item=(m,v)=>{const c=st0(m,v);if(c)marks.push(c);return '<b class="ok'+c+'">'+esc(side(g,m,v))+(c===' on'?' ✓':'')+'</b>';};
       if(O&&P&&(P.win||P.tie)){const M=P.must[x],a=[];
-        if(g.sp!=null)a.push(M.s.size===1?'<b class="ok">'+esc(side(g,'s',[...M.s][0]))+'</b>':'<i>spread either way</i>');
-        if(g.tot!=null)a.push(M.o.size===1&&O.outs[x].o.some(o=>o[1]!==[...M.o][0])?'<b class="ok">'+esc(side(g,'o',[...M.o][0]))+'</b>':'<i>total either way</i>');
+        if(g.sp!=null)a.push(M.s.size===1?item('s',[...M.s][0]):'<i>spread either way</i>');
+        if(g.tot!=null)a.push(M.o.size===1&&O.outs[x].o.some(o=>o[1]!==[...M.o][0])?item('o',[...M.o][0]):'<i>total either way</i>');
         need=a.join(' · ');}
-      else if(pk)need=[pk.s&&g.sp!=null?esc(spreadLabel(g,pk.s)):'',pk.o&&g.tot!=null?esc(ouLabel(g,pk.o)):''].filter(Boolean).join(' · ')+' <i>(your picks)</i>';
-      const L=g.live,st=rgLive(g)&&L&&L.sa!=null?'<span class="lv">'+esc((L.aab||g.away)+' '+L.sa+' · '+(L.hab||g.home)+' '+L.sh)+'</span>':'<span>'+esc(chi(g.kick,{weekday:'short',hour:'numeric',minute:'2-digit'}))+'</span>';
+      else if(pk)need=[pk.s&&g.sp!=null?item('s',pk.s):'',pk.o&&g.tot!=null?item('o',pk.o):''].filter(Boolean).join(' · ')+' <i>(your picks)</i>';
+      const tone=!marks.length?'':marks.every(c=>c===' on')?' on':' off';
+      const st=isLive?'<span class="lv'+tone+'">'+esc((L.aab||g.away)+' '+L.sa+' · '+(L.hab||g.home)+' '+L.sh)+'</span>':'<span>'+esc(chi(g.kick,{weekday:'short',hour:'numeric',minute:'2-digit'}))+'</span>';
       return '<div class="wgr"><span class="m">'+logo(g.away)+esc(g.away)+' <small>vs</small> '+logo(g.home)+esc(g.home)+'</span>'+st+'<span class="nd">'+(need||'<i>no picks</i>')+'</span></div>';}).join('')+'</div>';}
   const open=!(S.rgOpen&&S.rgOpen.race===false); // open unless closed
   return '<section class="rgtop inj'+(open?' open':'')+'"><button class="injbar" data-act="rgtog" data-g="race" aria-expanded="'+open+'"><span class="injl">'+(me?'Race for 1st':'Race · '+esc(pname(sel)))+'</span><span class="injl rgsub">'+esc(line)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
@@ -2310,7 +2325,7 @@ function fieldIdle(L){
     :'Next play coming up';
   const ticks=[0,10,20,30,40,50,60,70,80,90,100].map(t=>'<i style="left:'+t+'%"></i>').join('');
   return '<div class="field idle" role="status"><div class="track">'+ticks+'</div>'+
-    '<div class="yd">'+[[0,'E'],[20,'20'],[50,'50'],[80,'20'],[100,'E']].map(([p,t])=>'<span style="left:'+p+'%">'+t+'</span>').join('')+'</div><div class="dd">'+msg+'</div>'+(/kickoff|next play/i.test(msg)?lastPlayRow(L):L.lp&&L.lp.endq&&L.lp.prevPlay?'<div class="lastplay">'+esc(L.lp.prevPlay)+'</div>':'')+'</div>';
+    '<div class="yd">'+[[0,'E'],[20,'20'],[50,'50'],[80,'20'],[100,'E']].map(([p,t])=>'<span style="left:'+p+'%">'+t+'</span>').join('')+'</div><div class="dd">'+msg+'</div>'+(/kickoff|next play/i.test(msg)?(msg==='Kickoff'&&L.lp&&L.lp.play==='Kickoff'?'':lastPlayRow(L)):L.lp&&L.lp.endq&&L.lp.prevPlay?'<div class="lastplay">'+esc(L.lp.prevPlay)+'</div>':'')+'</div>';
 }
 function tdWhoRow(td){
   const p=td.pat,pt=p?'<span class="pat '+(p.ok?'ok':'bad')+'">'+(p.two?'2-pt '+(p.ok?'good':'failed'):'Extra point '+(p.ok?'good':'no good'))+'</span>':'';
@@ -2430,6 +2445,15 @@ function kickSpot(L){
   const t=String(lp.raw||''),from=(t.match(/kicks[^.]*? from ([A-Z]{2,3}) -?\d+/)||[])[1];if(!from)return null;
   const side=nk(from)===A?'home':nk(from)===H?'away':null;if(!side)return null;
   const spots=[...t.matchAll(/\b(?:to|at)(?: the)? ([A-Z]{2,3}) (\d{1,2})\b/g)].filter(x=>nk(x[1])===A||nk(x[1])===H);
+  // A flag on the kickoff: walk it off from where it's enforced. "No Play" means it gets kicked again: nothing to place yet.
+  const pen=t.match(/PENALTY on ([A-Z]{2,3})-?[^,]*, [^,]+?, (\d+) yards?, enforced at ([A-Z]{2,3}) (\d{1,2})/i);
+  if(/PENALTY/i.test(t)&&/no play/i.test(t))return null;
+  if(pen&&!/recovered by/i.test(t)){
+    const rcv=side==='away'?A:H,own=nk(pen[3])===rcv?Number(pen[4]):100-Number(pen[4]),y=Number(pen[2]);
+    let o=nk(pen[1])===rcv?own-y:own+y;if(nk(pen[1])===rcv&&y>=own)o=Math.ceil(own/2); // half the distance to the goal
+    o=Math.max(1,Math.min(99,o));const ab=side==='away'?L.aab:L.hab,oab=side==='away'?L.hab:L.aab;
+    return {poss:side,spot:side==='away'?o:100-o,dd:'1st & 10 at '+(o===50?'50':o<50?ab+' '+o:oab+' '+(100-o))};
+  }
   // Touchback on a kickoff (current rules): kicked into the end zone in the air = own 35; landed short of the goal line
   // and rolled or was downed in the end zone = own 20. Kicked out of bounds = own 40.
   if(/touchback|out of bounds/i.test(t)){
@@ -3326,7 +3350,7 @@ function signInCard(){
   return '<h2 class="weekhead">Commissioner</h2><section class="card"><h3>Commissioner sign-in</h3><div class="pad stack"><p>Only the commissioner needs this. Everyone else can use the other tabs without signing in.</p><label for="gh-owner">GitHub username <input type="text" id="gh-owner" data-f value="'+esc(GH.owner)+'" autocomplete="off"></label><label for="gh-repo">Repository name <input type="text" id="gh-repo" data-f value="'+esc(GH.repo)+'" autocomplete="off"></label><label for="gh-token">Access token <input type="password" id="gh-token" data-f autocomplete="off" size="40"></label><div><button class="btn primary" data-act="signin">Sign in</button></div><p class="muted small">The token is kept in this browser only. It is what lets this page save picks and scores to your repository.</p></div></section>';
 }
 // Site version: goes up by one with every update (the same number to put after ?v= in the address).
-const SITE_VERSION=186,SITE_UPDATED='2026-11-29T22:20:00-06:00',SITE_NOTE='Tap a team logo for its scoring plays';
+const SITE_VERSION=187,SITE_UPDATED='2026-11-29T22:15:00-06:00',SITE_NOTE='Kickoff penalties and green/red Games left';
 const verTxt=v=>'v'+(v/100).toFixed(2); // 181 → v1.81
 // Compare with the copy on the server, so the Commissioner tab can say when a newer version is waiting.
 async function checkVersion(){

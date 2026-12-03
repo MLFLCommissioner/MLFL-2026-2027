@@ -7276,6 +7276,114 @@
      ],
      "at": "2026-11-25T18:30:14.267Z",
      "upd": "2026-11-25T18:30:14.267Z"
+    },
+    "13": {
+     "p": {
+      "06e52a676b516186989e3b181a37c8a7": {
+       "s": "away",
+       "o": "over"
+      },
+      "c94419ba8fb818fc36a5b21b526aab75": {
+       "s": "away",
+       "o": "under"
+      },
+      "0236f9aa68d65ea03bd1ca025b749c20": {
+       "s": "home",
+       "o": "over"
+      },
+      "b447fab53534af892f98a74eae26c1c6": {
+       "s": "away",
+       "o": "over"
+      },
+      "1ccb61b811b7aae4270df22a67e6459f": {
+       "s": "away",
+       "o": "over"
+      },
+      "f8a92363386bd337975650879086cca6": {
+       "s": "away",
+       "o": "over"
+      },
+      "a5495c3360b3bb13da76ba23a675c9ef": {
+       "s": "home",
+       "o": "over"
+      },
+      "ae3429e95ee704c7fd001cade20072d0": {
+       "s": "away",
+       "o": "over"
+      },
+      "f4897f48a5351881280f7598bd826408": {
+       "s": "home",
+       "o": "over"
+      },
+      "9a55467e1cd6310ae2af20d8154612e1": {
+       "s": "home",
+       "o": "over"
+      },
+      "4116dbff75ab7957b69c2152f204b74d": {
+       "s": "away",
+       "o": "over"
+      },
+      "c186c605febd6370b292469c9151cfb3": {
+       "s": "home",
+       "o": "over"
+      },
+      "26bf8e165d2d273ed0772a355f07ab16": {
+       "s": "away",
+       "o": "over"
+      },
+      "0db4646c964ecdff19957373fe707546": {
+       "s": "away",
+       "o": "over"
+      }
+     },
+     "parlay": [
+      {
+       "g": "06e52a676b516186989e3b181a37c8a7",
+       "m": "o",
+       "v": "over"
+      },
+      {
+       "g": "0236f9aa68d65ea03bd1ca025b749c20",
+       "m": "s",
+       "v": "home"
+      },
+      {
+       "g": "b447fab53534af892f98a74eae26c1c6",
+       "m": "s",
+       "v": "away"
+      },
+      {
+       "g": "1ccb61b811b7aae4270df22a67e6459f",
+       "m": "o",
+       "v": "over"
+      },
+      {
+       "g": "26bf8e165d2d273ed0772a355f07ab16",
+       "m": "s",
+       "v": "away"
+      }
+     ],
+     "at": "2026-12-03T19:35:14.564Z",
+     "upd": "2026-12-03T19:35:14.564Z",
+     "t3": {
+      "ids": [
+       "4431611",
+       "4429795",
+       "4362628"
+      ],
+      "nm": [
+       "Caleb Williams",
+       "Jahmyr Gibbs",
+       "Ja'Marr Chase"
+      ],
+      "tm": [
+       "Bears",
+       "Lions",
+       "Bengals"
+      ],
+      "at": "2026-12-03T19:35:14.564Z",
+      "upd": "2026-12-03T19:35:14.564Z"
+     }
     }
    },
    "futures": {

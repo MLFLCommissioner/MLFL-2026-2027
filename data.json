@@ -5019,6 +5019,54 @@
       "06e52a676b516186989e3b181a37c8a7": {
        "s": "away",
        "o": "under"
+      },
+      "c94419ba8fb818fc36a5b21b526aab75": {
+       "s": "away",
+       "o": "over"
+      },
+      "0236f9aa68d65ea03bd1ca025b749c20": {
+       "s": "home",
+       "o": "over"
+      },
+      "1ccb61b811b7aae4270df22a67e6459f": {
+       "s": "away",
+       "o": "under"
+      },
+      "f8a92363386bd337975650879086cca6": {
+       "s": "home",
+       "o": "over"
+      },
+      "a5495c3360b3bb13da76ba23a675c9ef": {
+       "s": "away",
+       "o": "under"
+      },
+      "ae3429e95ee704c7fd001cade20072d0": {
+       "s": "away",
+       "o": "over"
+      },
+      "f4897f48a5351881280f7598bd826408": {
+       "s": "away",
+       "o": "over"
+      },
+      "9a55467e1cd6310ae2af20d8154612e1": {
+       "s": "home",
+       "o": "under"
+      },
+      "4116dbff75ab7957b69c2152f204b74d": {
+       "s": "away",
+       "o": "over"
+      },
+      "c186c605febd6370b292469c9151cfb3": {
+       "s": "home",
+       "o": "under"
+      },
+      "26bf8e165d2d273ed0772a355f07ab16": {
+       "s": "home",
+       "o": "under"
+      },
+      "0db4646c964ecdff19957373fe707546": {
+       "s": "home",
+       "o": "over"
       }
      },
      "parlay": [
@@ -5029,7 +5077,27 @@
       }
      ],
      "at": "2026-12-03T19:32:37.203Z",
-     "upd": "2026-12-03T19:32:37.203Z"
+     "upd": "2026-12-04T19:53:25.159Z",
+     "t3": {
+      "ids": [
+       "4429795",
+       "4430878",
+       "3918298"
+      ],
+      "nm": [
+       "Jahmyr Gibbs",
+       "Jaxon Smith-Njigba",
+       "Josh Allen"
+      ],
+      "tm": [
+       "Lions",
+       "Seahawks",
+       "Bills"
+      ],
+      "at": "2026-12-04T19:53:25.159Z",
+      "upd": "2026-12-04T19:53:25.159Z"
+     },
+     "via": "relay"
     }
    },
    "futures": {

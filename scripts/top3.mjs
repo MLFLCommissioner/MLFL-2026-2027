@@ -6,7 +6,7 @@
 // Ratings come from the site's own code (boxStats in index.html), so they always match what the site shows.
 import fs from 'node:fs';
 
-const FILE = 'data.json', PFILE = 'players.json';
+const FILE = 'data.json', PFILE = 'players.json', TFILE = 'teams.json';
 const HDR = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json', 'Referer': 'https://www.espn.com/nfl/scoreboard', 'Origin': 'https://www.espn.com' };
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
 const key = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -85,7 +85,7 @@ if (changed) fs.writeFileSync(FILE, JSON.stringify(data, null, 1));
 // ---- 2. Season list: players.json ----
 let old = null; try { old = JSON.parse(fs.readFileSync(PFILE, 'utf8')); } catch (e) {}
 const today = new Date().toISOString().slice(0, 10);
-if (!changed && old && old.day === today && !process.env.FORCE) { console.log('players.json is up to date.'); process.exit(0); }
+if (!changed && old && old.day === today && fs.existsSync(TFILE) && !process.env.FORCE) { console.log('players.json is up to date.'); process.exit(0); }
 const season = Number((data.cfg && data.cfg.season) || new Date().getUTCFullYear());
 const events = [];
 for (const [st, max] of [[2, 18], [3, 5]]) {
@@ -106,8 +106,27 @@ for (const t of ((((teams || {}).sports || [])[0] || {}).leagues || [])[0]?.team
 }
 console.log(`Rosters: ${Object.keys(roster).length} players.`);
 const P = {}, NUM = ['cmp','att','py','ptd','int','car','ry','rtd','rec','tgt','wy','wtd','fl','tkl','solo','sk','tfl','pd','td','itd','fgm','fga','xpm','xpa','pn','kr','kry','krt','pr','pry','prt'];
+// Team totals, both sides of every game, for the offense and defense rankings (teams.json).
+const TM = {};
+const tstat = (t, n) => { const st = ((t && t.statistics) || []).find((x) => x.name === n); return st ? Number(String(st.displayValue).replace(/[^\d.-]/g, '')) || 0 : 0; };
+function teamGame(j) {
+  const comp = ((j.header && j.header.competitions) || [])[0] || {}, cs = comp.competitors || [], ts = (j.boxscore && j.boxscore.teams) || [];
+  if (cs.length !== 2) return;
+  const sc = (c) => Number(c.score) || 0;
+  for (const c of cs) {
+    const o = cs.find((x) => x !== c), id = String((c.team && c.team.id) || c.id || ''), oid = String((o.team && o.team.id) || o.id || '');
+    const me = ts.find((x) => String((x.team && x.team.id) || '') === id), op = ts.find((x) => String((x.team && x.team.id) || '') === oid);
+    const tds = (tid) => (j.scoringPlays || []).filter((p) => /touchdown/i.test(String((p.scoringType && p.scoringType.name) || '')) && String((p.team && p.team.id) || '') === tid).length;
+    const a = TM[id] = TM[id] || { id, n: (c.team && c.team.name) || '', ab: (c.team && c.team.abbreviation) || '', g: 0, pf: 0, pa: 0, py: 0, ry: 0, td: 0, to: 0, opy: 0, ory: 0, otd: 0, oto: 0, sk: 0 };
+    a.g++; a.pf += sc(c); a.pa += sc(o); a.td += tds(id); a.otd += tds(oid);
+    if (me && op) { a.py += tstat(me, 'netPassingYards'); a.ry += tstat(me, 'rushingYards'); a.to += tstat(me, 'turnovers'); a.opy += tstat(op, 'netPassingYards'); a.ory += tstat(op, 'rushingYards'); a.oto += tstat(op, 'turnovers'); }
+    for (const bx of (j.boxscore && j.boxscore.players) || []) if (String((bx.team && bx.team.id) || '') === id)
+      for (const cat of bx.statistics || []) if (cat.name === 'defensive') { const i = (cat.labels || []).indexOf('SACKS'); for (const at of cat.athletes || []) a.sk += Number(at.stats && at.stats[i]) || 0; }
+  }
+}
 for (const id of events) {
   const j = await get(API + 'summary?event=' + id); if (!j) continue;
+  teamGame(j);
   for (const x of gameRatings(j)) {
     const a = P[x.id] = P[x.id] || { id: x.id, n: x.n, g: 0, sum: 0, o: {}, d: {}, s: {} };
     a.g++; a.sum += x.r;
@@ -131,3 +150,24 @@ const list = Object.values(P).filter((a) => roster[a.id] && a.sum > 0).map((a) =
   .sort((x, y) => y.avg - x.avg || y.g - x.g);
 fs.writeFileSync(PFILE, JSON.stringify({ day: today, at: new Date().toISOString(), season, games: events.length, players: list }));
 console.log(`players.json: ${list.length} players.`);
+
+// ---- 3. Team rankings: teams.json ----
+// Per game: points, passing and rushing yards, TDs, turnovers (offense) and the same allowed (defense), each ranked 1-32.
+// Offense rank: average of the points and total-yards ranks (points break ties). Defense rank: the same for points and yards allowed.
+{
+  const T = Object.values(TM).filter((t) => t.g);
+  const per = (t, k) => t[k] / t.g;
+  const stats = { pf: 1, py: 1, ry: 1, yds: 1, td: 1, to: -1, pa: -1, opy: -1, ory: -1, oyds: -1, otd: -1, oto: 1, sk: 1 };
+  T.forEach((t) => { t.yds = t.py + t.ry; t.oyds = t.opy + t.ory; });
+  const val = (t, k) => (k === 'td' || k === 'otd' || k === 'sk') ? t[k] : per(t, k);
+  const rk = {};
+  for (const [k, dir] of Object.entries(stats)) { const v = T.map((t) => val(t, k)); T.forEach((t) => { const me = val(t, k); (rk[t.id] = rk[t.id] || {})[k] = 1 + v.filter((x) => dir > 0 ? x > me + 1e-9 : x < me - 1e-9).length; }); }
+  const overall = (a, b) => { const sc = T.map((t) => ({ t, s: rk[t.id][a] + rk[t.id][b], p: rk[t.id][a] })).sort((x, y) => x.s - y.s || x.p - y.p); sc.forEach((x, i) => { x.r = i + 1; }); return Object.fromEntries(sc.map((x) => [x.t.id, x.r])); };
+  const OFF = overall('pf', 'yds'), DEF = overall('pa', 'oyds');
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const out = T.map((t) => ({ id: t.id, n: t.n, ab: t.ab, g: t.g, off: OFF[t.id], def: DEF[t.id],
+    s: { pf: r1(per(t, 'pf')), py: r1(per(t, 'py')), ry: r1(per(t, 'ry')), yds: r1(per(t, 'yds')), td: t.td, to: r1(per(t, 'to')), pa: r1(per(t, 'pa')), opy: r1(per(t, 'opy')), ory: r1(per(t, 'ory')), oyds: r1(per(t, 'oyds')), otd: t.otd, oto: r1(per(t, 'oto')), sk: r1(t.sk) },
+    r: rk[t.id] })).sort((a, b) => a.off - b.off);
+  fs.writeFileSync(TFILE, JSON.stringify({ day: today, at: new Date().toISOString(), season, teams: out }));
+  console.log(`teams.json: ${out.length} teams.`);
+}

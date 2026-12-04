@@ -2968,7 +2968,7 @@ function top3Card(n,sel,open){
   const lk=L?L.ids:[],outIdx=t3OutIdx(n,L,true),edit=may&&mine,swapping=edit&&t3OutIdx(n,L).length>0,draft=edit?t3Draft(n,sel):[],adds=draft.filter(d=>d.slot==null);
   const rm=d=>edit?'<button class="t3x" data-act="t3rm" data-d="'+draft.indexOf(d)+'" aria-label="Remove">×</button>':'';
   const newSlot=(i,d,extra)=>{const q=t3Ent(d.id);return '<div class="t3slot new"><span class="t3n">'+(i+1)+'</span>'+logo(q.t)+'<span class="t3who"><b>'+esc(q.n)+tag(q)+'</b><small>'+esc(t3Pos(q.pos)+' · '+gl(q))+(extra||'')+'</small></span>'+rm(d)+'</div>';};
-  // Once you've locked all three of your own MVP picks, you can see everyone else's locked picks too.
+  // Everyone's locked MVP picks show once every player has locked in all three (before that, each one shows when that player's game kicks off).
   const meDone=players().every(q=>{const x=t3Locked(n,q.key);return !!(x&&x.ids&&x.ids.length>=3);}); // everyone's MVP picks show once all players have locked in all 3
   let slots='';
   for(let i=0;i<3;i++){

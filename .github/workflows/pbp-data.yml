@@ -11,8 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p espn
-          for d in 20261126 20261127; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=$d" -o espn/sb-$d.json || true; done
-          ids=$(python3 -c "import json,glob;print(' '.join(e['id'] for f in glob.glob('espn/sb-*.json') for e in json.load(open(f)).get('events',[]) if 'DET' in e.get('shortName','')))")
+          for d in 20261119 20261120 20261121 20261122 20261123 20261124; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=$d" -o espn/sb-$d.json || true; done
+          ids=$(python3 -c "import json,glob;print(' '.join(e['id'] for f in glob.glob('espn/sb-*.json') for e in json.load(open(f)).get('events',[]) if 'PHI' in e.get('shortName','')))")
           echo "ids: $ids"
           for id in $ids; do curl -sfL "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=$id" -o espn/g-$id.json; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
